@@ -30,20 +30,12 @@ export const viewport: Viewport = {
   themeColor: "#101d36",
 };
 
-// Adds `js` to <html> before first paint so CSS can hide [data-reveal]
-// elements that JS will animate in. Without JS they stay visible.
-const jsFlag = `document.documentElement.classList.add('js')`;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${sora.variable} ${interTight.variable} antialiased`}
-      suppressHydrationWarning // the inline script adds a class before hydration
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: jsFlag }} />
-      </head>
       <body className="min-h-svh">
         <a
           href="#main"
@@ -51,13 +43,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        {/* Fixed-position UI lives outside SmoothScroll, which transforms its content. */}
+        <SmoothScroll />
         <Preloader />
         <Navbar />
-        <SmoothScroll>
-          {children}
-          <Footer />
-        </SmoothScroll>
+        {children}
+        <Footer />
       </body>
     </html>
   );

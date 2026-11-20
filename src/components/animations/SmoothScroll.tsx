@@ -1,34 +1,65 @@
 "use client";
 
-import { useRef } from "react";
-import { ScrollSmoother, useGSAP } from "@/lib/gsap";
+import { Suspense, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import Lenis from "lenis";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { REDUCED_MOTION } from "@/lib/animations";
+import { getLenis, resetScroll, setLenis } from "@/lib/scroll";
 
 /**
- * Wraps page content in GSAP ScrollSmoother. Fixed-position UI (Navbar,
- * MenuOverlay, Preloader) must be rendered OUTSIDE this component, since
- * ScrollSmoother transforms its content.
+ * Lenis smooth scrolling, synced to GSAP:
+ * - Lenis is driven by gsap.ticker (one RAF loop for everything).
+ * - Every Lenis scroll updates ScrollTrigger.
+ * - Native scroll is untouched: no transformed wrapper, so position: fixed,
+ *   position: sticky and ScrollTrigger pinning behave normally.
+ * - Disabled entirely under prefers-reduced-motion (plain native scroll).
+ * - Touch devices keep native scrolling (syncTouch off by default).
+ * Renders nothing.
  */
-export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const wrapper = useRef<HTMLDivElement>(null);
-  const content = useRef<HTMLDivElement>(null);
+export function SmoothScroll() {
+  useEffect(() => {
+    // Fonts change line breaks and section heights, so re-measure triggers once they load.
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
-  useGSAP(() => {
     if (window.matchMedia(REDUCED_MOTION).matches) return;
-    // Killed automatically when useGSAP's context reverts on unmount.
-    ScrollSmoother.create({
-      wrapper: wrapper.current!,
-      content: content.current!,
-      smooth: 1.1,
-      effects: true, // enables data-speed / data-lag attributes
-    });
-  });
 
+    const lenis = new Lenis({
+      lerp: 0.1,
+      anchors: { offset: -96 }, // clear the floating nav when jumping to #anchors
+      stopInertiaOnNavigate: true,
+    });
+    setLenis(lenis);
+
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      setLenis(null);
+    };
+  }, []);
+
+  // usePathname is URL data: keep it inside Suspense so it never blocks the
+  // route's static App Shell (Partial Prefetching).
   return (
-    <div ref={wrapper} id="smooth-wrapper">
-      <div ref={content} id="smooth-content" className="flex min-h-screen flex-col">
-        {children}
-      </div>
-    </div>
+    <Suspense fallback={null}>
+      <RouteScrollSync />
+    </Suspense>
   );
+}
+
+/** On every route change: jump to top and re-measure ScrollTriggers. */
+function RouteScrollSync() {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (getLenis()) resetScroll();
+    // Wait a frame so the new page's layout exists before measuring.
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [pathname]);
+  return null;
 }

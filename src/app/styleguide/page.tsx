@@ -6,6 +6,15 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SampleBadge } from "@/components/ui/SampleBadge";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { ButtonLink } from "@/components/ui/Button";
+import Image from "next/image";
+import { TextReveal } from "@/components/animations/TextReveal";
+import { Reveal } from "@/components/animations/Reveal";
+import { ImageReveal } from "@/components/animations/ImageReveal";
+import { Parallax } from "@/components/animations/Parallax";
+import { CountUp } from "@/components/animations/CountUp";
+import { MagneticButton } from "@/components/animations/MagneticButton";
+import { Emblem, Logo } from "@/components/ui/Logo";
+import { images } from "@/data/images";
 
 // Dev-only design system reference. 404s in production builds.
 export const metadata: Metadata = { title: "Style guide", robots: { index: false } };
@@ -81,8 +90,54 @@ export default function StyleguidePage() {
       <section data-theme="dark" className="bg-background py-24 text-foreground">
         <Container>
           <Specimen />
+          <div className="mt-16 flex items-center gap-10">
+            <Logo />
+            <Emblem className="w-24" />
+          </div>
         </Container>
       </section>
+      <MotionLab />
     </main>
+  );
+}
+
+/** Phase 4 motion primitives, each in isolation, for QA. */
+function MotionLab() {
+  return (
+    <Container className="space-y-40 py-40">
+      <p className="text-eyebrow uppercase text-subtle">Motion lab: scroll to trigger</p>
+      <TextReveal as="h2" split="chars" className="font-display text-display-lg" id="lab-chars">
+        Characters reveal
+      </TextReveal>
+      <TextReveal as="h2" split="words" className="font-display text-display-md" id="lab-words">
+        Words rise into their line masks, one after another.
+      </TextReveal>
+      <TextReveal className="max-w-2xl text-lead text-subtle" id="lab-lines">
+        Lines reveal for paragraphs. Each line is masked so the text rises from behind an invisible edge,
+        which keeps long copy readable while it animates.
+      </TextReveal>
+      <Reveal stagger className="grid grid-cols-3 gap-6" >
+        {["One", "Two", "Three"].map((t) => (
+          <div key={t} data-reveal-item className="rounded-sm bg-mist-deep p-10 font-display text-display-sm">
+            {t}
+          </div>
+        ))}
+      </Reveal>
+      <div className="grid gap-10 md:grid-cols-2">
+        <ImageReveal className="aspect-[4/5] rounded-sm">
+          <Image src={images.aboutColumns.src} alt={images.aboutColumns.alt} fill sizes="50vw" className="object-cover" />
+        </ImageReveal>
+        <Parallax className="aspect-[4/5] rounded-sm" speed={14}>
+          <Image src={images.securityArches.src} alt={images.securityArches.alt} fill sizes="50vw" className="object-cover" />
+        </Parallax>
+      </div>
+      <p className="font-display text-display-lg" id="lab-count">
+        <CountUp value={4.8} />
+        <span className="text-accent">/5</span>
+      </p>
+      <MagneticButton>
+        <ButtonLink href="#">Magnetic button</ButtonLink>
+      </MagneticButton>
+    </Container>
   );
 }

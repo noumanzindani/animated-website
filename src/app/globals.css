@@ -137,17 +137,52 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-/* Elements revealed by JS start hidden only when JS + motion are available.
-   The `js` class is added by an inline script in layout.tsx; without it
-   (no JS) or under reduced motion, content is always visible. */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
-    visibility: hidden;
+/* ── Route transitions (React <ViewTransition>, see PageTransition.tsx) ──
+   Outgoing page dims and sinks; incoming page wipes up over it. */
+::view-transition {
+  pointer-events: none; /* clicks pass through to the live page */
+}
+::view-transition-old(.page-exit) {
+  animation: page-sink 0.7s var(--ease-in-out-quart) both;
+}
+::view-transition-new(.page-enter) {
+  animation: page-wipe 0.8s var(--ease-in-out-quart) both;
+}
+@keyframes page-sink {
+  to {
+    opacity: 0.35;
+    scale: 0.96;
+    translate: 0 -2%;
   }
+}
+@keyframes page-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* Floating nav stays put above the transition. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
 }
 
 /* Reduced motion: neutralise CSS transitions/animations site-wide. */
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
   *,
   *::before,
   *::after {

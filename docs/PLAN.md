@@ -145,6 +145,37 @@ The brief was written for a generic corporate firm. For a money-transfer app the
 
 - Server-side validation with JS disabled. It uses the same schema, but hasn't been exercised separately.
 
-## Phases 4–9
+## Phase 4: Brand integration and animation infrastructure ✅ (2026-11-20)
+
+### 4a: Brand identity (client supplied the logo and palette)
+
+- **Name:** Fastrans. The supplied wordmark image reads "FASTARNS", which the client confirmed is a typo. The wordmark is set in type (Sora, bold, tracked uppercase) instead of using the image.
+- **Palette:** Midnight Navy `#101d36` (dark sections), Premium Teal `#00bfa6`, Growth Lime `#a6e85b`, plus Mist neutrals. AA text variants: `teal-ink` `#007366` (5.3:1 on mist), `slate` `#5a6475` (5.5:1), `slate-light` `#97a3b8` (6.6:1 on navy). Teal and Lime are decoration-only on light surfaces.
+- **Typography:** the client chose a geometric sans over the brief's editorial serif. Display is Sora 600 (no italic, so emphasis is colour-only). Display scale reduced about 15% for Sora's width.
+- **Logo:** emblem traced to SVG paths from the supplied PNG and verified by overlay (`components/ui/Logo.tsx`). The top bar uses `currentColor` so it works on navy. Favicon is `src/app/icon.svg`; the old `favicon.ico` was removed.
+- **Nav:** floating mist pill with the full-colour logo, which keeps brand colours intact over any section (replaces `mix-blend-difference`), plus a "Get early access" CTA. Footer ends in an emblem and wordmark lockup.
+
+### 4b: Animation infrastructure
+
+- **Lenis** replaces ScrollSmoother (removed entirely). One instance (`src/lib/scroll.ts`), driven by `gsap.ticker`, feeding `ScrollTrigger.update`, with anchor offset for the nav. Skipped under reduced motion; touch keeps native scroll. The route-change sync (inside Suspense, because `usePathname` is URL data) resets scroll and refreshes triggers. The menu overlay locks scroll.
+- **`useGsap`** wraps `useGSAP` and `gsap.matchMedia`: reduced motion means nothing runs, and `desktopOnly` is available for pin, parallax and horizontal effects.
+- **Primitives:** `TextReveal` (masked lines, words or chars via SplitText with `autoSplit`; SplitText keeps an `aria-label`), `Reveal` (fade and rise with item stagger), `ImageReveal` (clip-path wipe plus settle), `Parallax`, `CountUp` (server renders the final value), `MagneticButton` (wrapper, fine pointer only).
+- **Removed the CSS pre-hide** (`.js [data-reveal]`) and the inline `js` script. Content can never be stranded invisible: GSAP hides it in a layout effect only when it is about to animate, and the preloader covers above-the-fold content on first load.
+- **Page transitions:** React `<ViewTransition>` in `template.tsx`. The old page sinks and dims while the new page wipes up (CSS). The nav is anchored through `viewTransitionName`. Pointer events pass through. Reduced motion gives an instant swap.
+- **`/styleguide` motion lab** exercises every primitive.
+
+### Validation
+
+- `tsc`, lint and `next build` (24 pages) pass.
+- **Motion on (Chromium):** Lenis active; chars split with `aria-label` intact; CountUp ends exactly on 4.8; navigation home → /services → /services/wallet fires a view transition, resets scroll to 0, and produces no console errors or instant-navigation warnings.
+- **Reduced motion:** Lenis off, no split, CountUp shows the real value, zero hidden elements.
+- Console errors seen mid-session were from HMR while files were being edited (stale `ScrollSmoother` import) and are gone on a fresh load.
+- **Unreproduced:** one browser-automation evaluate stalled for about 5 minutes under reduced motion. Re-running it found normal timer latency (505ms for a 500ms timer) and a 55ms longest task. Most likely an automation-bridge stall. Watch for it in Phase 9 QA.
+
+### Note for later phases
+
+Primitives exist but are not yet applied to sections. Phases 5 and 6 apply them. The Preloader is still the Phase 1 counter: Phase 5 rebuilds it around the emblem, with real readiness instead of a fixed delay.
+
+## Phases 5–9
 
 Plans are written at the start of each phase.

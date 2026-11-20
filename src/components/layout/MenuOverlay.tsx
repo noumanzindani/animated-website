@@ -6,6 +6,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { REDUCED_MOTION, duration, ease, stagger } from "@/lib/animations";
 import { legalNav, mainNav } from "@/data/navigation";
 import { CONTACT_EMAIL } from "@/lib/constants";
+import { lockScroll } from "@/lib/scroll";
 
 type Props = { open: boolean; onClose: () => void };
 
@@ -31,6 +32,9 @@ export function MenuOverlay({ open, onClose }: Props) {
   useEffect(() => {
     if (open) tl.current?.play();
     else tl.current?.reverse();
+    // The page behind must not scroll while the menu covers it.
+    lockScroll(open);
+    return () => lockScroll(false);
   }, [open]);
 
   useEffect(() => {

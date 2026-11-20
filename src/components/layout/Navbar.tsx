@@ -19,7 +19,8 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 px-gutter pt-4">
+      {/* Named view transition: the nav stays anchored while pages wipe beneath it. */}
+      <header className="fixed inset-x-0 top-0 z-50 px-gutter pt-4" style={{ viewTransitionName: "site-header" }}>
         <div
           className={cn(
             "mx-auto flex max-w-site items-center justify-between rounded-full py-2.5 pl-5 pr-2.5 transition-colors duration-(--duration-fast)",

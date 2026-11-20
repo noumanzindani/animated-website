@@ -1,69 +1,53 @@
 "use client";
 
-import Link from "next/link";
 import { useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { REDUCED_MOTION } from "@/lib/animations";
-import { cn } from "@/lib/utils";
+import { useGsap } from "@/hooks/useGsap";
+import { FINE_POINTER } from "@/lib/animations";
 
-type Props = {
+/**
+ * Magnetic hover: the wrapped control drifts toward the pointer and springs
+ * back on leave. Wraps any button/link, so the child keeps its own semantics
+ * and styling. Active only with a fine pointer (mouse/trackpad) and without
+ * reduced motion. Touch devices get a normal button.
+ */
+export function MagneticButton({
+  children,
+  strength = 0.3,
+  className,
+}: {
   children: React.ReactNode;
-  href?: string;
-  className?: string;
-  /** 0..1, fraction of the pointer offset the button follows. */
+  /** Fraction of the pointer offset to follow (0..1). */
   strength?: number;
-} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
 
-/** Button or link that drifts toward the pointer and springs back on leave. */
-export function MagneticButton({ children, href, className, strength = 0.35, ...buttonProps }: Props) {
-  const ref = useRef<HTMLElement>(null);
-  const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
-  const reduced = useMediaQuery(REDUCED_MOTION);
-  const enabled = finePointer && !reduced;
+  useGsap(
+    ({ gsap, scope }) => {
+      if (!window.matchMedia(FINE_POINTER).matches) return;
+      const xTo = gsap.quickTo(scope, "x", { duration: 0.5, ease: "power3.out" });
+      const yTo = gsap.quickTo(scope, "y", { duration: 0.5, ease: "power3.out" });
 
-  const onMove = (e: React.PointerEvent) => {
-    const el = ref.current;
-    if (!enabled || !el) return;
-    const r = el.getBoundingClientRect();
-    gsap.to(el, {
-      x: (e.clientX - (r.left + r.width / 2)) * strength,
-      y: (e.clientY - (r.top + r.height / 2)) * strength,
-      duration: 0.4,
-      ease: "power3.out",
-    });
-  };
-  const onLeave = () => {
-    if (ref.current) gsap.to(ref.current, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.4)" });
-  };
+      const onMove = (e: PointerEvent) => {
+        const r = scope.getBoundingClientRect();
+        xTo((e.clientX - (r.left + r.width / 2)) * strength);
+        yTo((e.clientY - (r.top + r.height / 2)) * strength);
+      };
+      const onLeave = () => gsap.to(scope, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.45)" });
 
-  const classes = cn(
-    "inline-flex h-14 items-center justify-center rounded-full bg-foreground px-8 font-medium text-background",
-    className,
+      scope.addEventListener("pointermove", onMove);
+      scope.addEventListener("pointerleave", onLeave);
+      return () => {
+        scope.removeEventListener("pointermove", onMove);
+        scope.removeEventListener("pointerleave", onLeave);
+      };
+    },
+    ref,
   );
 
-  if (href) {
-    return (
-      <Link
-        ref={ref as React.Ref<HTMLAnchorElement>}
-        href={href}
-        className={classes}
-        onPointerMove={onMove}
-        onPointerLeave={onLeave}
-      >
-        {children}
-      </Link>
-    );
-  }
   return (
-    <button
-      ref={ref as React.Ref<HTMLButtonElement>}
-      className={classes}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      {...buttonProps}
-    >
+    <span ref={ref} className={className ?? "inline-block will-change-transform"}>
       {children}
-    </button>
+    </span>
   );
 }

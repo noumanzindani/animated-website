@@ -1,44 +1,55 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
 import { useGsap } from "@/hooks/useGsap";
-import { duration, ease } from "@/lib/animations";
+import { duration, ease, trigger } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
-type Props = {
-  src?: string;
-  alt: string;
-  className?: string;
-  sizes?: string;
+type Direction = "up" | "left" | "right";
+
+const masks: Record<Direction, string> = {
+  up: "inset(100% 0% 0% 0%)",
+  left: "inset(0% 100% 0% 0%)",
+  right: "inset(0% 0% 0% 100%)",
 };
 
 /**
- * Clip-path wipe plus scale-down when scrolled into view. Without `src`,
- * renders a neutral placeholder block so layouts work before real images exist.
+ * Mask reveal for media. Wraps server-rendered content (usually next/image):
+ * the frame wipes open with clip-path while the media inside settles from
+ * a slight zoom. Put the sizing/aspect classes on this wrapper.
  */
-export function ImageReveal({ src, alt, className, sizes = "(min-width: 768px) 50vw, 100vw" }: Props) {
-  const root = useRef<HTMLDivElement>(null);
+export function ImageReveal({
+  children,
+  className,
+  direction = "up",
+  onScroll = true,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  direction?: Direction;
+  onScroll?: boolean;
+  delay?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
 
-  useGsap(({ gsap }) => {
-    gsap
-      .timeline({ scrollTrigger: { trigger: root.current, start: "top 80%", once: true } })
-      .from(root.current, { clipPath: "inset(100% 0% 0% 0%)", duration: duration.slow, ease: ease.inOut })
-      .from("[data-reveal-media]", { scale: 1.25, duration: duration.slow * 1.4, ease: ease.out }, 0);
-  }, root);
+  useGsap(
+    ({ gsap, scope }) => {
+      const media = scope.querySelectorAll("img, video, [data-media]");
+      gsap
+        .timeline({
+          delay,
+          scrollTrigger: onScroll ? { trigger: scope, start: trigger.media, once: true } : undefined,
+        })
+        .from(scope, { clipPath: masks[direction], duration: duration.slow, ease: ease.inOut })
+        .from(media, { scale: 1.18, duration: duration.slow * 1.5, ease: ease.out }, 0);
+    },
+    ref,
+  );
 
   return (
-    <div ref={root} className={cn("relative overflow-hidden", className)}>
-      {src ? (
-        <Image data-reveal-media src={src} alt={alt} fill sizes={sizes} className="object-cover" />
-      ) : (
-        <div
-          data-reveal-media
-          role="img"
-          aria-label={alt}
-          className="absolute inset-0 bg-gradient-to-br from-zinc-200 to-zinc-400 dark:from-zinc-800 dark:to-zinc-600"
-        />
-      )}
+    <div ref={ref} className={cn("relative overflow-hidden", className)}>
+      {children}
     </div>
   );
 }

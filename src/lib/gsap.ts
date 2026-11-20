@@ -2,12 +2,11 @@
 // (client components only), never directly from "gsap".
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
 if (typeof window !== "undefined") {
-  gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother, SplitText);
+  gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 }
 
-export { gsap, ScrollTrigger, ScrollSmoother, SplitText, useGSAP };
+export { gsap, ScrollTrigger, SplitText, useGSAP };
