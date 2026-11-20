@@ -1,20 +1,27 @@
 import { Hero } from "@/components/sections/Hero";
+import { BrandIntro } from "@/components/sections/BrandIntro";
 import { About } from "@/components/sections/About";
 import { Services } from "@/components/sections/Services";
 import { Projects } from "@/components/sections/Projects";
-import { Expertise } from "@/components/sections/Expertise";
 import { Approach } from "@/components/sections/Approach";
+import { Statistics } from "@/components/sections/Statistics";
+import { Testimonials } from "@/components/sections/Testimonials";
+import { Insights } from "@/components/sections/Insights";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 
+// Preloader, navigation and footer are rendered by the root layout.
 export default function Home() {
   return (
     <main id="main" className="flex-1">
       <Hero />
+      <BrandIntro />
       <About />
       <Services />
       <Projects />
-      <Expertise />
       <Approach />
+      <Statistics />
+      <Testimonials />
+      <Insights />
       <ContactCTA />
     </main>
   );

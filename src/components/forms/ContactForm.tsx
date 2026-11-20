@@ -1,0 +1,162 @@
+// Form controls use border-subtle (5.2:1), not border-line: WCAG 1.4.11 needs 3:1 for input boundaries.
+"use client";
+
+import { startTransition, useActionState, useEffect, useRef } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight, CircleCheck, LoaderCircle } from "lucide-react";
+import { submitContact } from "@/app/contact/actions";
+import {
+  CONTACT_TOPICS,
+  contactSchema,
+  type ContactField,
+  type ContactInput,
+  type ContactState,
+} from "@/lib/validation/contact";
+import { buttonClasses } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
+
+const initialState: ContactState = { status: "idle" };
+
+const fieldClass =
+  "mt-3 w-full border-0 border-b border-subtle bg-transparent px-0 py-3 text-lg text-foreground placeholder:text-subtle/70 " +
+  "transition-colors focus:border-foreground focus:outline-none focus-visible:outline-none aria-[invalid=true]:border-[#9b3b2f]";
+
+/**
+ * Progressive enhancement: the <form> posts to the server action natively
+ * without JS. With JS, React Hook Form validates instantly on the client
+ * first, then submits the same FormData through the action.
+ */
+export function ContactForm() {
+  const [state, formAction, pending] = useActionState(submitContact, initialState);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ContactInput>({
+    resolver: zodResolver(contactSchema),
+    mode: "onTouched",
+    defaultValues: { topic: "early-access", consent: false },
+  });
+
+  const serverErrors = state.status === "error" ? state.fieldErrors : {};
+  const errorFor = (field: ContactField) => errors[field]?.message ?? serverErrors[field]?.[0];
+
+  if (state.status === "validated") return <SubmittedMessage />;
+
+  // RHF passes the submit event; read the form from it (no ref needed).
+  const onValid = (_values: ContactInput, event?: React.BaseSyntheticEvent) => {
+    const data = new FormData(event?.target as HTMLFormElement);
+    startTransition(() => formAction(data));
+  };
+
+  return (
+    <form action={formAction} onSubmit={handleSubmit(onValid)} noValidate className="space-y-10">
+      {/* Honeypot (spam trap). Hidden from people and assistive tech. */}
+      <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">
+        <label>
+          Company <input type="text" name="company" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+
+      <div className="grid gap-10 sm:grid-cols-2">
+        <Field label="Name" id="name" error={errorFor("name")}>
+          <input id="name" type="text" autoComplete="name" className={fieldClass} {...aria("name", errorFor("name"))} {...register("name")} />
+        </Field>
+        <Field label="Email" id="email" error={errorFor("email")}>
+          <input id="email" type="email" autoComplete="email" className={fieldClass} {...aria("email", errorFor("email"))} {...register("email")} />
+        </Field>
+      </div>
+
+      <fieldset>
+        <legend className="text-eyebrow uppercase text-subtle">Topic</legend>
+        <div className="mt-5 flex flex-wrap gap-3">
+          {CONTACT_TOPICS.map((t) => (
+            <label key={t.value} className="cursor-pointer">
+              <input type="radio" value={t.value} className="peer sr-only" {...register("topic")} />
+              <span className="inline-flex rounded-full border border-subtle px-5 py-2.5 text-sm transition-colors peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent hover:border-foreground">
+                {t.label}
+              </span>
+            </label>
+          ))}
+        </div>
+        {errorFor("topic") && <ErrorText id="topic-error">{errorFor("topic")}</ErrorText>}
+      </fieldset>
+
+      <Field label="Message" id="message" error={errorFor("message")}>
+        <textarea id="message" rows={5} className={cn(fieldClass, "resize-y")} {...aria("message", errorFor("message"))} {...register("message")} />
+      </Field>
+
+      <div>
+        <label className="flex cursor-pointer items-start gap-4 text-sm text-subtle">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--accent)]"
+            {...aria("consent", errorFor("consent"))}
+            {...register("consent")}
+          />
+          <span>I agree that Fastrans may use these details to reply to my message, as described in the Privacy Policy.</span>
+        </label>
+        {errorFor("consent") && <ErrorText id="consent-error">{errorFor("consent")}</ErrorText>}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-6 border-t border-line pt-10">
+        <button type="submit" disabled={pending} className={buttonClasses("solid", "disabled:opacity-60")}>
+          {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
+          {pending ? "Checking…" : "Send message"}
+          {!pending && <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />}
+        </button>
+        <p className="text-xs text-subtle">Sample form: messages are validated but not delivered.</p>
+      </div>
+    </form>
+  );
+}
+
+function aria(field: string, error?: string) {
+  return {
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? `${field}-error` : undefined,
+  } as const;
+}
+
+function Field({ label, id, error, children }: { label: string; id: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="text-eyebrow uppercase text-subtle">
+        {label}
+      </label>
+      {children}
+      {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}
+    </div>
+  );
+}
+
+function ErrorText({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} className="mt-2 text-sm text-[#9b3b2f] [[data-theme=dark]_&]:text-[#e8a597]">
+      {children}
+    </p>
+  );
+}
+
+/**
+ * Replaces the form after a valid submission. Focus moves here so keyboard and
+ * screen-reader users hear the result and the message scrolls into view (the
+ * form it replaces is much taller).
+ */
+function SubmittedMessage() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
+  return (
+    <div ref={ref} tabIndex={-1} role="status" className="scroll-mt-32 border-t border-line pt-10 focus:outline-none">
+      <CircleCheck className="size-8 text-accent" strokeWidth={1.25} aria-hidden />
+      <p className="mt-6 font-display text-display-sm">Your message looks good.</p>
+      <p className="mt-4 max-w-md text-subtle">
+        This is a sample site, so the message was checked but <strong className="text-foreground">not sent</strong>.
+        Nobody will receive it yet.
+      </p>
+    </div>
+  );
+}

@@ -1,20 +1,37 @@
 import { cn } from "@/lib/utils";
 
-/** Consistent section spacing and optional eyebrow label for home sections. */
+type Tone = "light" | "deep" | "dark";
+
+const tones: Record<Tone, string> = {
+  light: "",
+  deep: "[--background:var(--color-ivory-deep)]",
+  dark: "",
+};
+
+/**
+ * Page section. `tone` sets the colour theme for everything inside via the
+ * semantic tokens (background/foreground/subtle/accent/line).
+ */
 export function Section({
   id,
-  eyebrow,
+  tone = "light",
   className,
   children,
+  "aria-labelledby": labelledBy,
 }: {
   id?: string;
-  eyebrow?: string;
+  tone?: Tone;
   className?: string;
   children: React.ReactNode;
+  "aria-labelledby"?: string;
 }) {
   return (
-    <section id={id} className={cn("mx-auto w-full max-w-6xl px-6 py-24 sm:py-32", className)}>
-      {eyebrow && <p className="mb-8 text-xs uppercase tracking-widest text-zinc-500">{eyebrow}</p>}
+    <section
+      id={id}
+      aria-labelledby={labelledBy}
+      data-theme={tone === "dark" ? "dark" : undefined}
+      className={cn("relative bg-background py-section text-foreground", tones[tone], className)}
+    >
       {children}
     </section>
   );

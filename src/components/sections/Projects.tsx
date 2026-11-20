@@ -1,30 +1,25 @@
-import Link from "next/link";
-import { ImageReveal } from "@/components/animations/ImageReveal";
+import { Container } from "@/components/ui/Container";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { AnimatedLink } from "@/components/ui/AnimatedLink";
+import { StoryCard } from "@/components/ui/StoryCard";
 import { Section } from "@/components/ui/Section";
 import { projects } from "@/data/projects";
 
+/** Use-case stories. Phase 6 turns this into a horizontal gallery on desktop. */
 export function Projects() {
   return (
-    <Section id="projects" eyebrow="Selected work">
-      <ul className="grid gap-16 md:grid-cols-2">
-        {projects.map((project, i) => (
-          // Offset every other card for a staggered editorial grid.
-          <li key={project.slug} className={i % 2 === 1 ? "md:mt-32" : undefined}>
-            <Link href={`/projects/${project.slug}`} className="group block">
-              <ImageReveal src={project.image.src} alt={project.image.alt} className="aspect-[4/3]" />
-              <div className="mt-4 flex items-baseline justify-between">
-                <h3 className="text-2xl font-medium group-hover:underline">{project.title}</h3>
-                <span className="text-sm text-zinc-500">
-                  {project.audience}
-                </span>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Link href="/projects" className="mt-16 inline-block underline underline-offset-4">
-        All projects
-      </Link>
+    <Section id="stories" aria-labelledby="stories-title">
+      <Container>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <SectionHeading eyebrow="Stories" index="04" title={<span id="stories-title">Where Fastrans fits.</span>} />
+          <AnimatedLink href="/projects">All stories</AnimatedLink>
+        </div>
+        <div className="mt-20 grid gap-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+          {projects.map((story, i) => (
+            <StoryCard key={story.slug} story={story} index={i} className={i === 1 ? "lg:mt-32" : i === 2 ? "lg:mt-16" : undefined} />
+          ))}
+        </div>
+      </Container>
     </Section>
   );
 }

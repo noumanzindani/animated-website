@@ -113,6 +113,38 @@ The brief was written for a generic corporate firm. For a money-transfer app the
 - Navbar, Footer, sections and inner pages still use scaffold styling (Phase 3).
 - ScrollSmoother is still in place, and the switch to Lenis happens in Phase 4. It also breaks full-page screenshots, so use viewport screenshots for now.
 
-## Phases 3–9
+## Phase 3: Static website ✅ (2026-11-20)
+
+### Done
+
+- **Home**, in order: Hero (dark), BrandIntro (manifesto with inline image chips), About (deep), Services/Product (dark), Projects/Stories, Approach/Security (dark), Statistics (deep), Testimonials, Insights/Journal, ContactCTA (dark silk), Footer (dark, oversized wordmark). Light, deep and dark tones alternate for rhythm.
+- **Layout:** Navbar (`mix-blend-difference`, legible over any tone, animated underlines), MenuOverlay (numbered serif links, Escape closes, `inert` when closed).
+- **New UI:** `Section` (tone), `PageShell` (editorial page header), `TransferCard` (illustrative product UI with no fees, rates or timings), `InlineImage`, `StoryCard`, `InsightCard`, `StatsGrid`, `ServiceList`, `NextLink`, `Prose`.
+- **Inner pages:**
+  - About: story plus reused Security, Numbers and CTA sections.
+  - Product: index and detail with a features list.
+  - Stories: index and detail.
+  - Journal: index and article.
+  - Contact: form and details.
+  - Privacy: a clearly labelled sample outline that needs legal review.
+- **Contact form:** RHF + Zod (`src/lib/validation/contact.ts`, shared by client and server), with a `useActionState` server action in `src/app/contact/actions.ts`. Works without JS. Includes a honeypot field. Success says "checked but **not sent**", and focus moves to it. Delivery is a marked TODO.
+- Removed `Expertise.tsx` (became `Statistics`) and `CardGrid`. Installed RHF 7.92, Zod 4.6, `@hookform/resolvers` 7.0 and Lucide 1.76.
+
+### Validation and fixes
+
+- `tsc`, lint and `next build` (24 pages) pass.
+- Checked in a browser at 1440 and 390px with reduced-motion emulation (which disables ScrollSmoother, so full-page screenshots work). Fixed:
+  - Mobile hero overlap: the image now flows in the layout below `lg`.
+  - A stranded full stop after an inline image.
+  - The form success message scrolling out of view.
+  - Detail-page LCP images not loaded eagerly. Uses Next 16 `preload` (`priority` is deprecated) and `loading="eager"`.
+  - Form control borders at 1.29:1, below WCAG 1.4.11's 3:1. They now use `border-subtle` at 5.2:1.
+- No horizontal overflow at 390px. Mobile menu, client validation (errors linked with `aria-describedby`, focus on the first invalid field) and server action round trip all verified.
+
+### Not yet verified
+
+- Server-side validation with JS disabled. It uses the same schema, but hasn't been exercised separately.
+
+## Phases 4–9
 
 Plans are written at the start of each phase.

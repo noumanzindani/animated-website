@@ -1,9 +1,15 @@
+import { Container } from "./Container";
+
 /** Suspense fallback for detail pages while URL-dependent content streams in. */
 export function PageSkeleton() {
   return (
-    <main aria-busy="true" className="mx-auto w-full max-w-6xl flex-1 animate-pulse px-6 pb-24 pt-36">
-      <div className="h-16 w-2/3 rounded bg-black/10 dark:bg-white/10" />
-      <div className="mt-6 h-6 w-1/2 rounded bg-black/10 dark:bg-white/10" />
+    <main id="main" aria-busy="true" className="flex-1 pb-section">
+      <Container className="animate-pulse pt-40 sm:pt-48">
+        <div className="h-3 w-32 rounded-full bg-line" />
+        <div className="mt-8 h-24 w-3/4 max-w-3xl rounded-sm bg-line" />
+        <div className="mt-12 h-px w-full bg-line" />
+        <div className="mt-8 h-5 w-1/2 max-w-xl rounded-full bg-line" />
+      </Container>
     </main>
   );
 }

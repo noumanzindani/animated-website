@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/ui/PageShell";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
+import { Container } from "@/components/ui/Container";
+import { Prose } from "@/components/ui/Prose";
+import { NextLink } from "@/components/ui/NextLink";
+import { SampleBadge } from "@/components/ui/SampleBadge";
 import { insights, getInsight } from "@/data/insights";
+import { formatDate } from "@/lib/utils";
 
 export function generateStaticParams() {
   return insights.map((item) => ({ slug: item.slug }));
@@ -11,7 +17,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/insights/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  return { title: getInsight(slug)?.title ?? "Not found" };
+  const item = getInsight(slug);
+  return { title: item?.title ?? "Not found", description: item?.summary };
 }
 
 // params are read inside Suspense so the route's App Shell stays URL-independent
@@ -28,14 +35,40 @@ async function InsightDetail({ params }: Pick<PageProps<"/insights/[slug]">, "pa
   const { slug } = await params;
   const item = getInsight(slug);
   if (!item) notFound();
+  const next = insights[(insights.indexOf(item) + 1) % insights.length];
 
   return (
-    <PageShell title={item.title} intro={item.summary}>
-      <div className="max-w-2xl space-y-6 leading-7">
-        {item.body.map((p) => (
-          <p key={p}>{p}</p>
-        ))}
-      </div>
+    <PageShell
+      eyebrow={`Journal · ${item.category}`}
+      title={item.title}
+      lead={item.summary}
+      aside={
+        <dl className="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <dt className="text-subtle">Published</dt>
+            <dd className="mt-1">
+              <time dateTime={item.date}>{formatDate(item.date)}</time>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-subtle">Reading time</dt>
+            <dd className="mt-1">{item.readingMinutes} minutes</dd>
+          </div>
+          <div className="col-span-2">
+            <SampleBadge show={item.isSample} />
+          </div>
+        </dl>
+      }
+    >
+      <Container>
+        <figure className="relative aspect-[16/9] overflow-hidden rounded-sm lg:ml-[16.666%] lg:w-2/3">
+          <Image src={item.image.src} alt={item.image.alt} fill loading="eager" sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" />
+        </figure>
+        <article className="mt-20 lg:ml-[25%]">
+          <Prose paragraphs={item.body} />
+        </article>
+      </Container>
+      <NextLink href={`/insights/${next.slug}`} label="Read next" title={next.title} />
     </PageShell>
   );
 }
