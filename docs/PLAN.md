@@ -61,12 +61,32 @@ Motion budget:
 - **Cache Components**: interactive pieces must stay client leaves. Sections stay server components.
 - **LCP**: the hero media is the LCP element. It needs `priority`/`fetchPriority`, responsive `sizes`, and must not be hidden behind the preloader in a way that delays LCP. The preloader overlays the hero; it must not gate its render.
 
-### Open questions (blocking Phase 2)
+### Answers from the user (2026-11-20)
 
-1. Brand name, industry, and positioning.
-2. Imagery source.
-3. Contact form destination.
-4. Whether to checkpoint-commit the current scaffold before refactoring.
+1. **Brand: Fastrans**, a fintech app for transferring money.
+2. **Imagery: free stock (Unsplash), downloaded** into `public/images` and served through `next/image`.
+3. **Contact form**: React Hook Form + Zod with server-action validation. Sending is marked TODO until a provider is chosen. No fake success state.
+4. **Git**: work on branch `feature/premium-redesign`, with one commit per phase. The scaffold checkpoint is `21f9291`.
+
+### What "Fastrans" changes in the brief
+
+The brief was written for a generic corporate firm. For a money-transfer app the 13 sections map like this:
+
+| Brief section | Fastrans version |
+|---|---|
+| Brand introduction | Manifesto: money that moves at the speed of a message |
+| About | Company story and mission (sample) |
+| Services and expertise | Product capabilities: send, receive, multi-currency wallet, business payouts |
+| Selected projects | "How it works" product showcase / transfer corridors (horizontal gallery). A fintech has no client portfolio. `/projects` becomes product and use-case stories. |
+| Approach / methodology | Security and trust: encryption, compliance, fraud monitoring (pinned storytelling) |
+| Statistics | Sample metrics, clearly marked "Sample" |
+| Testimonials | Sample customer quotes, clearly marked "Sample" |
+| Insights | Editorial: money, remittance, product updates (sample articles) |
+| Contact CTA | Download the app / talk to sales |
+
+**Compliance guardrail:** no real fees, exchange rates, transfer times, licences, regulators, supported countries or security certifications. Every such claim stays labelled sample until the user provides real ones. Financial claims carry legal weight.
+
+**Design direction:** minimal luxury stays, in the "private banking" register, using Obsidian, Ivory and Champagne from the brief. Fraunces + Inter Tight still fits. Imagery is cinematic, human and architectural (cities, hands, light) rather than stock "phone with app" shots. A device frame showing a styled UI mock can appear in the hero and the product showcase.
 
 ## Phases 2–9
 
