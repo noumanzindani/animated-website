@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { duration, ease } from "@/lib/animations";
-import { lockScroll } from "@/lib/scroll";
+import { lockScroll, resetScroll } from "@/lib/scroll";
 import { INTRO_ATTR, INTRO_STORAGE_KEY, introPlaying, revealIntro } from "@/lib/intro";
 import { EMBLEM_PATHS, EMBLEM_VIEWBOX } from "@/components/ui/Logo";
 
@@ -54,7 +54,7 @@ export function Preloader() {
     // JS has taken over: cancel the CSS failsafe, and undo any scrolling done
     // under the overlay before hydration (nothing was visible anyway).
     el.style.animation = "none";
-    if (!location.hash) window.scrollTo(0, 0);
+    if (!location.hash) resetScroll();
 
     const release = lockScroll();
     let cancelled = false;

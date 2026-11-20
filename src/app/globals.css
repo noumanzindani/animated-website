@@ -156,8 +156,9 @@ html:has(#menu-overlay:not([inert])) {
   display: none;
 }
 /* Scroll is locked by JS (lockScroll) once it takes over, not here: a CSS
-   lock would outlive a failed bundle, since overflow can't be animated off
-   by the failsafe. */
+   lock would outlive a failed bundle. (An attempt to release it with a
+   delayed keyframe failed: the animation declaration and its keyframes were
+   absent from the served CSS; the exact cause wasn't isolated.) */
 html[data-intro="play"] {
   background: var(--color-navy); /* the reserved scrollbar gutter matches the overlay */
 }

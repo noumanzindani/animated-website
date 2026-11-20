@@ -209,13 +209,20 @@ Primitives exist but are not yet applied to sections. Phases 5 and 6 apply them.
 
 - The hero played under the preloader in dev: a timeout-based "first pass" guard lost the race with Strict Mode's re-run. Replaced it with the deterministic `hasNavigated()`.
 - The nav never hid after a mouse click on a nav link, because the click leaves focus in the header. The visibility rule now checks `:focus-visible` only.
-- With a CSS scroll lock, a failed bundle left the page unscrollable: the CSS compiler drops `overflow` from keyframes, so the failsafe couldn't release it. Scroll locking moved to JS.
+- With a CSS scroll lock, a failed bundle left the page unscrollable. A delayed keyframe meant to release it never took effect: its `animation` declaration and the whole `@keyframes` block were missing from the served CSS (cause not isolated). Scroll locking moved to JS.
 - The reserved scrollbar gutter showed as a light strip beside the open menu (desktop-style scrollbars). Fixed with `html:has(#menu-overlay:not([inert]))`.
 
 ### Not yet verified
 
-- Production-build timing in a real browser. Browser automation dropped at the end of the session. Re-check in Phase 9, including on throttled CPU and network.
+- Production-build timing in a real browser. Browser automation dropped at the end of the session (all Node processes were force-stopped, including the browser tool's). Re-check, including on throttled CPU and network.
+- Hero at 390px after the markup change (card wrapper, oversized parallax layer). No screenshot was taken.
+- Menu under reduced motion (open now forces an immediate render before moving focus).
+- First visit landing on an inner page (preloader with no hero image to wait for).
 - Safari and Firefox.
+
+### Risk carried into Phase 6
+
+`TextReveal`, `Reveal` and `ImageReveal` create their `gsap.from` and ScrollTrigger at mount. Anything already in view at load fires immediately on hydration: on a reload, visible server HTML flashes out and back; on a first visit, it plays unseen under the preloader. This is the bug fixed in the hero. Extract the hero's gate (hydration check, `hasNavigated()`, `introPlaying()` and `onIntroReveal`) into a shared hook before adding above-the-fold reveals.
 
 ## Phases 6–9
 
