@@ -50,3 +50,5 @@ export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 export const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 /** Desktop-only choreography (pinning, horizontal galleries, cursor). */
 export const DESKTOP = "(min-width: 1024px)";
+/** Pinned frames need vertical room; shorter windows keep native layouts. */
+export const TALL_ENOUGH_TO_PIN = "(min-height: 560px)";

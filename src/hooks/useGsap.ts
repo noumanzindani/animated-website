@@ -9,6 +9,8 @@ type Options = {
   dependencies?: unknown[];
   /** Run only at desktop widths (pinning, horizontal scroll, parallax). Reverted on resize below. */
   desktopOnly?: boolean;
+  /** Extra media condition, ANDed in (e.g. a minimum height for pinned frames). */
+  media?: string;
   /**
    * The callback creates an entrance (content starts hidden). Gate it so
    * server HTML that is already on screen never flashes out and back:
@@ -64,7 +66,7 @@ export function useWasHydrated() {
 export function useGsap(
   callback: (ctx: Ctx) => Cleanup,
   scope: RefObject<HTMLElement | null>,
-  { dependencies = [], desktopOnly = false, entrance = false }: Options = {},
+  { dependencies = [], desktopOnly = false, media, entrance = false }: Options = {},
 ) {
   const wasHydrated = useWasHydrated();
 
@@ -73,7 +75,7 @@ export function useGsap(
       const el = scope.current;
       if (!el) return;
       const mm = gsap.matchMedia();
-      const query = desktopOnly ? `${DESKTOP} and (prefers-reduced-motion: no-preference)` : "(prefers-reduced-motion: no-preference)";
+      const query = [desktopOnly && DESKTOP, media, "(prefers-reduced-motion: no-preference)"].filter(Boolean).join(" and ");
       // Under reduced motion no query matches, so content keeps its natural, visible state.
       mm.add(query, (_context, contextSafe) => {
         const safe: Safe = (fn) => (contextSafe ? (contextSafe(fn) as typeof fn) : fn);

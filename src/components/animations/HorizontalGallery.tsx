@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { useGsap } from "@/hooks/useGsap";
-import { ease } from "@/lib/animations";
+import { TALL_ENOUGH_TO_PIN, ease } from "@/lib/animations";
 import { getLenis } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
  * Desktop horizontal gallery: the section pins and vertical scrolling moves
  * the track sideways.
  *
- * Without it (below desktop width, reduced motion, no JS) the track is a
+ * Without it (below desktop width, windows shorter than 560px, reduced
+ * motion, no JS) the track is a
  * native horizontal scroll container at desktop sizes and stacks naturally
  * below, so every card is always reachable.
  *
@@ -55,6 +56,21 @@ export function HorizontalGallery({
       });
       const st = tween.scrollTrigger as ScrollTrigger;
 
+      // Pinning adds the travel distance as spacing below the section. If the
+      // section is already above the viewport (reload restored mid-page,
+      // resize across the breakpoint), keep what's on screen in place by
+      // shifting the scroll position by the same amount; undo it on revert.
+      const compensate = (sign: 1 | -1) => {
+        if (pinTarget.getBoundingClientRect().bottom > 0) return;
+        const by = sign * (st.end - st.start);
+        const lenis = getLenis();
+        // Lenis caches the page height; refresh it so the new limit isn't clamped.
+        lenis?.resize();
+        if (lenis) lenis.scrollTo(window.scrollY + by, { immediate: true, force: true });
+        else window.scrollTo(0, window.scrollY + by);
+      };
+      compensate(1);
+
       const onFocusIn = (e: FocusEvent) => {
         const item = (e.target as HTMLElement).closest<HTMLElement>("[data-gallery-item]");
         if (!item || !st) return;
@@ -66,10 +82,14 @@ export function HorizontalGallery({
         else window.scrollTo(0, y);
       };
       scope.addEventListener("focusin", onFocusIn);
-      return () => scope.removeEventListener("focusin", onFocusIn);
+      return () => {
+        scope.removeEventListener("focusin", onFocusIn);
+        // Runs before the pin is reverted: spacing is about to disappear.
+        compensate(-1);
+      };
     },
     ref,
-    { desktopOnly: true },
+    { desktopOnly: true, media: TALL_ENOUGH_TO_PIN },
   );
 
   return (

@@ -50,6 +50,9 @@ The build plan, phase log and decisions are in `docs/PLAN.md`. Read it before st
 - Anything that creates animations *later* (signal callbacks, event handlers, timeouts) must be wrapped in the `contextSafe` that `useGsap` passes, or it won't be reverted on unmount or Activity hide.
 - **First-load intro** (`src/lib/intro.ts`): an inline `<head>` script sets `html[data-intro="play"]` before paint (JS on, no reduced motion, first visit this session). Otherwise the preloader stays `display:none`. Components that should enter after it use `introPlaying()` and `onIntroReveal(cb)`. A hydrated component must **not** replay an entrance on the document's first paint when no intro ran, because the server HTML is already visible. See `HeroMotion` (`useSyncExternalStore` hydration check plus `hasNavigated()`).
 - `lockScroll()` returns a release function and is reference counted. Always call the release in cleanup.
+- `useGsap` options: `desktopOnly`, `media` (an extra media condition, e.g. `TALL_ENOUGH_TO_PIN` for pinned frames) and `entrance`. Size pinned or sticky frames by viewport **height** too (`svh`), and validate at real browser heights (about 650–800px on laptops), not just 900.
+- Anything that adds layout above the visible area after hydration (pin spacers) must compensate the scroll position. See `HorizontalGallery`. Call `lenis.resize()` before `lenis.scrollTo` past the old limit.
+- The reduced-motion CSS sets transitions to `0s`, not `0.01ms`, so script-shown elements are focusable in the same frame. Under reduced motion, toggle overlays directly instead of playing zero-length timelines.
 
 ## Things that differ from older Next.js / Tailwind setups
 

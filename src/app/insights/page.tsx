@@ -22,7 +22,7 @@ export default function InsightsPage() {
       lead="Guides, essays and product notes on moving money across borders, written plainly."
     >
       <Container className="grid gap-16 lg:grid-cols-12 lg:gap-10">
-        <InsightCard article={feature} feature headingLevel="h2" className="lg:col-span-7" />
+        <InsightCard article={feature} feature eager headingLevel="h2" className="lg:col-span-7" />
         <div className="grid gap-16 lg:col-span-4 lg:col-start-9">
           {rest.map((article) => (
             <InsightCard key={article.slug} article={article} headingLevel="h2" />

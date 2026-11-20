@@ -8,11 +8,14 @@ import { cn, formatDate } from "@/lib/utils";
 export function InsightCard({
   article,
   feature = false,
+  eager = false,
   headingLevel: H = "h3",
   className,
 }: {
   article: Insight;
   feature?: boolean;
+  /** Load immediately: set on a card that is the page's largest above-the-fold image. */
+  eager?: boolean;
   headingLevel?: "h2" | "h3";
   className?: string;
 }) {
@@ -23,6 +26,7 @@ export function InsightCard({
           src={article.image.src}
           alt={article.image.alt}
           fill
+          loading={eager ? "eager" : undefined}
           sizes={feature ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"}
           className="object-cover transition-transform duration-(--duration-base) ease-(--ease-out-expo) group-hover:scale-[1.03]"
         />

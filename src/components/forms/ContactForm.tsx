@@ -91,7 +91,7 @@ export function ContactForm() {
         <label className="flex cursor-pointer items-start gap-4 text-sm text-subtle">
           <input
             type="checkbox"
-            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--accent)]"
+            className="-mt-0.5 size-6 shrink-0 cursor-pointer accent-[var(--accent)]"
             {...aria("consent", errorFor("consent"))}
             {...register("consent")}
           />

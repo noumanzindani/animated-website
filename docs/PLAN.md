@@ -278,6 +278,48 @@ Headless Chrome via a local Playwright script (the browser MCP stayed disconnect
 - Dev-only LCP warnings appeared during tests for mid-page images. They are an artefact of programmatic scrolling with no user input. Real scrolling ends LCP measurement.
 - Still unverified from Phase 5: menu under reduced motion, first visit landing on an inner page, Safari and Firefox.
 
-## Phases 7–9
+## Phase 7: Responsive refinement ✅ (2026-11-20)
+
+### Done
+
+- **Real window heights.** Phase 6 was validated in a full 1440×900 headless window, but a browser on a 1440×900 laptop leaves about 790px. Measured at 1440×790, 1536×730 and 1366×650, the pinned Stories cards ran 80–110px off the bottom of the screen, and the sticky Security image was cut off.
+  - Gallery cards are now sized by height as well as width: `min(26vw, (100svh − 21rem) × 0.8)`. Section padding and stagger offset are reduced.
+  - The gallery pins only at `(min-height: 560px)` (`TALL_ENOUGH_TO_PIN`, via the new `useGsap` `media` option). Shorter windows keep the native scroller.
+  - The Security image is capped at `100svh − 9rem`.
+- **Pin spacing vs restored scroll.** Pinning adds the travel distance as spacing below the gallery. A reload or `/#hash` landing below it put content 761px off (worse in dev). `HorizontalGallery` now shifts the scroll by the same amount when the pin is added or removed while the section is above the viewport, calling `lenis.resize()` first so Lenis doesn't clamp to the old page height. Crossing the desktop breakpoint uses the same path.
+- **Reload keeps its position.** `RouteScrollSync` reset scroll to the top on its first mount, so every reload jumped back to the top (since Phase 4). It now resets only on actual route changes.
+- **Reduced-motion menu.** The menu never opened: a zero-length timeline doesn't render when played. Under reduced motion it now has no timeline and toggles visibility directly. Focus moves on the next frame, because a touch tap can refocus the toggle afterwards.
+- **Global reduced-motion rule.** Transitions are now `0s`, not `0.01ms`. The near-zero transition made every property transition, including visibility, so an element shown by script was still "hidden" in that frame and couldn't take focus.
+- **Hero 1024–1279px.** On short tablet and laptop screens the overhanging transfer card covered the headline. In that range it now sits inside the photo's lower-left corner at 90%.
+- **Statistics:** 2 columns up to 1280px, then 4. At 1024 the 4-column labels wrapped tightly beside their badges.
+- **Tap targets:** footer "Privacy" link given a 24px hit area; consent checkbox 24px (WCAG 2.5.8).
+- **LCP:** the first Stories card on `/projects` and the feature card on `/insights` load eagerly (they were the LCP elements).
+
+### Validation (headless Chrome via local Playwright; production build unless noted)
+
+| Check | Result |
+|---|---|
+| Gallery fit (card bottom / viewport) | 1440×790 718/790 · 1536×730 663/730 · 1366×650 583/650 · 1920×950 879/950 · 1024×700 615/700 · 1440×900 780/900 · 1366×540 not pinned (native) |
+| Sticky Security image bottom | Within the viewport at all sizes above |
+| 10 routes × 320/390/768/1024/1280/1920 | No horizontal overflow; nothing outside the viewport except the deliberately off-screen honeypot |
+| Mid-page reload at #numbers | Position kept, heading unsplit, figures stay at their values (no flash, no 0s) |
+| Direct `/#numbers` | Same |
+| Resize 900 → 1366 | Pin created; the section below still reveals on its own entry |
+| Menu, reduced motion, touch, 390 | Opens instantly, focus on first link, scroll locked; Escape hides it, returns focus, unlocks |
+| Menu, motion, touch, 390 | Same, animated |
+| First visit landing on /about | Preloader clears at about 3.2s; h1 animates after, label intact |
+| Accessibility tree, unrevealed About | Paragraphs and link exposed (opacity-only reveals confirmed) |
+| Hero 1366×650, 1024×700, 1180×820 | No collisions; card clear of the headline |
+| Console | Clean |
+
+- `tsc`, lint and `next build` (24 pages) pass.
+
+### Still unverified
+
+- Real touch devices, iOS Safari (address-bar `svh` behaviour with the pin), Firefox.
+- In dev, a mid-page reload is still off by one pin distance, because Strict Mode's mount, unmount, mount sequence fights the compensation. Production is exact.
+- Reveal burst on first visit under CPU throttling (Phase 8).
+
+## Phases 8–9
 
 Plans are written at the start of each phase.

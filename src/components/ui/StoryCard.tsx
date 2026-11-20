@@ -6,7 +6,18 @@ import { SampleBadge } from "./SampleBadge";
 import { cn } from "@/lib/utils";
 
 /** Use-case story card: tall image, audience, title, summary. */
-export function StoryCard({ story, index, className }: { story: Project; index: number; className?: string }) {
+export function StoryCard({
+  story,
+  index,
+  eager = false,
+  className,
+}: {
+  story: Project;
+  index: number;
+  /** Load immediately: set on a card that is the page's largest above-the-fold image. */
+  eager?: boolean;
+  className?: string;
+}) {
   return (
     <article className={cn("group relative", className)}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-mist-deep">
@@ -14,6 +25,7 @@ export function StoryCard({ story, index, className }: { story: Project; index: 
           src={story.image.src}
           alt={story.image.alt}
           fill
+          loading={eager ? "eager" : undefined}
           sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition-transform duration-(--duration-base) ease-(--ease-out-expo) group-hover:scale-[1.03]"
         />

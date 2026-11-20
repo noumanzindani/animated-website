@@ -28,29 +28,34 @@ const BACKGROUND = "body > *:not(header):not(#menu-overlay):not(script):not(next
 export function MenuOverlay({ open, onClose, returnFocusRef }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline>(null);
+  const reducedRef = useRef(false);
 
   useGSAP(
     () => {
-      const reduced = window.matchMedia(REDUCED_MOTION).matches;
-      const d = reduced ? 0 : duration.overlay;
+      // Reduced motion: no timeline at all; the effect below shows/hides instantly.
+      reducedRef.current = window.matchMedia(REDUCED_MOTION).matches;
+      if (reducedRef.current) return;
       tl.current = gsap
         .timeline({ paused: true })
         .set(root.current, { autoAlpha: 1 })
-        .from(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: d, ease: ease.inOut })
-        .from("[data-menu-item]", { yPercent: 110, duration: reduced ? 0 : duration.base, ease: ease.out, stagger: stagger.lines }, "-=0.35")
-        .from("[data-menu-rule]", { scaleX: 0, transformOrigin: "left center", duration: reduced ? 0 : duration.base, ease: ease.out }, "<0.1")
-        .from("[data-menu-meta]", { autoAlpha: 0, y: 12, duration: reduced ? 0 : duration.fast }, "-=0.5");
+        .from(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: duration.overlay, ease: ease.inOut })
+        .from("[data-menu-item]", { yPercent: 110, duration: duration.base, ease: ease.out, stagger: stagger.lines }, "-=0.35")
+        .from("[data-menu-rule]", { scaleX: 0, transformOrigin: "left center", duration: duration.base, ease: ease.out }, "<0.1")
+        .from("[data-menu-meta]", { autoAlpha: 0, y: 12, duration: duration.fast }, "-=0.5");
     },
     { scope: root },
   );
 
   useEffect(() => {
     const overlay = root.current;
-    if (!open || !overlay) {
-      tl.current?.timeScale(1.6).reverse();
+    const timeline = tl.current;
+    if (!overlay) return;
+    // Reduced motion: toggle visibility directly (inline style, no animation).
+    if (reducedRef.current) overlay.style.visibility = open ? "visible" : "";
+    if (!open) {
+      timeline?.timeScale(1.6).reverse();
       return;
     }
-    const timeline = tl.current;
     if (timeline) {
       timeline.timeScale(1).play();
       // Render now, so the overlay is visible before focus moves into it.
@@ -61,10 +66,14 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: Props) {
     const release = lockScroll();
     const background = Array.from(document.querySelectorAll<HTMLElement>(BACKGROUND)).filter((el) => !el.inert);
     background.forEach((el) => (el.inert = true));
-    overlay.querySelector<HTMLElement>("[data-menu-item]")?.focus({ preventScroll: true });
+    // Next frame: a touch tap can move focus to the toggle after this runs.
+    const focusFrame = requestAnimationFrame(() =>
+      overlay.querySelector<HTMLElement>("[data-menu-item]")?.focus({ preventScroll: true }),
+    );
 
     const toggle = returnFocusRef.current;
     return () => {
+      cancelAnimationFrame(focusFrame);
       release();
       background.forEach((el) => (el.inert = false));
       // Return focus to the toggle if it was inside the menu (or got dropped to <body>).

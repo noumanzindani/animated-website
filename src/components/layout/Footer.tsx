@@ -53,7 +53,7 @@ export function Footer() {
 
       <Container className="flex flex-col gap-2 border-t border-line py-6 text-xs text-subtle sm:flex-row sm:justify-between">
         <span>
-          © 2026 {SITE_NAME}. <Link href="/privacy-policy" className="underline-offset-4 hover:underline">Privacy</Link>
+          © 2026 {SITE_NAME}. <Link href="/privacy-policy" className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">Privacy</Link>
         </span>
         <span>Sample site. Not a financial service.</span>
       </Container>

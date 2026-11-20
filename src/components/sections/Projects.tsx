@@ -13,13 +13,14 @@ import { cn } from "@/lib/utils";
  * Use-case stories.
  * - Desktop: one horizontal track (intro panel, story cards, closing link)
  *   that moves sideways while the section is pinned. The section is
- *   viewport-height there so the pinned frame always fits.
+ *   viewport-height there and cards are sized by height as well as width,
+ *   so the pinned frame always fits the window.
  * - Below desktop: heading, then a stacked / two-column grid.
  * Without JS or with reduced motion on desktop the track scrolls natively.
  */
 export function Projects() {
   return (
-    <Section id="stories" aria-labelledby="stories-title" className="lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-24">
+    <Section id="stories" aria-labelledby="stories-title" className="lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-12">
       <Container className="lg:max-w-none lg:px-0">
         <HorizontalGallery trackClassName="grid gap-16 sm:grid-cols-2 lg:items-start lg:gap-[4vw] lg:px-gutter">
           <div className="flex flex-col gap-8 sm:col-span-2 lg:w-[30vw] lg:self-center lg:pr-[2vw]">
@@ -33,7 +34,9 @@ export function Projects() {
               key={story.slug}
               data-gallery-item
               data-cursor="View"
-              className={cn("lg:w-[26vw]", i % 2 === 1 && "lg:mt-16")}
+              // Sized by height too, so the pinned frame (padding + offset +
+              // 4:5 image + ~200px of text) always fits the window.
+              className={cn("shrink-0 lg:w-[min(26vw,calc((100svh-21rem)*0.8))]", i % 2 === 1 && "lg:mt-10")}
             >
               <StoryCard story={story} index={i} />
             </div>

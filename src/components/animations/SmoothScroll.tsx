@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
@@ -53,12 +53,18 @@ export function SmoothScroll() {
   );
 }
 
-/** On every route change: jump to top and re-measure ScrollTriggers. */
+/**
+ * On every route change: jump to top and re-measure ScrollTriggers. Not on
+ * the first mount: a reload must keep the browser's restored scroll position.
+ */
 function RouteScrollSync() {
   const pathname = usePathname();
+  const previous = useRef<string | null>(null);
   useEffect(() => {
     trackPathname(pathname);
-    if (getLenis()) resetScroll();
+    const changed = previous.current !== null && previous.current !== pathname;
+    previous.current = pathname;
+    if (changed && getLenis()) resetScroll();
     // Wait a frame so the new page's layout exists before measuring.
     const id = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(id);

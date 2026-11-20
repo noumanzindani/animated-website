@@ -56,9 +56,11 @@ export function Hero() {
           </div>
           <div
             data-hero-card
-            className="absolute -bottom-10 left-4 origin-bottom-left sm:left-auto sm:right-6 lg:-left-24 lg:bottom-16 lg:right-auto"
+            // 1024–1279px: inside the photo's lower-left corner (overhanging
+            // it would cover the headline on short tablet/laptop screens).
+            className="absolute -bottom-10 left-4 origin-bottom-left sm:left-auto sm:right-6 lg:bottom-6 lg:left-6 lg:right-auto xl:-left-24 xl:bottom-16"
           >
-            <TransferCard className="origin-bottom-left scale-[0.85] sm:scale-100" />
+            <TransferCard className="origin-bottom-left scale-[0.85] sm:scale-100 lg:scale-90 xl:scale-100" />
           </div>
         </div>
 

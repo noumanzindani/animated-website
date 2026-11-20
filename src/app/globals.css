@@ -273,7 +273,11 @@ html[data-intro="play"] [data-preloader] {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, not 0.01ms: a near-zero transition still makes every property
+       (including visibility) transition, so an element shown by script is
+       briefly "hidden" and can't take focus in the same frame. */
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
