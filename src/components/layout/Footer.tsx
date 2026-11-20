@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
+import { Emblem, Wordmark } from "@/components/ui/Logo";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { legalNav, mainNav } from "@/data/navigation";
 import { CONTACT_EMAIL, SAMPLE_NOTICE, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
@@ -12,7 +13,7 @@ export function Footer() {
       <Container>
         <div className="grid gap-16 border-t border-line pt-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="max-w-xs font-display text-display-sm font-light">{SITE_TAGLINE}</p>
+            <p className="max-w-xs font-display text-display-sm">{SITE_TAGLINE}</p>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               className="group mt-8 inline-flex items-center gap-2 text-subtle hover:text-foreground"
@@ -45,12 +46,10 @@ export function Footer() {
         </div>
       </Container>
 
-      <p
-        aria-hidden
-        className="mt-20 select-none text-center font-display text-[clamp(4.5rem,24vw,26rem)] font-light leading-[0.78] tracking-[-0.05em] text-foreground/90"
-      >
-        {SITE_NAME}
-      </p>
+      <div aria-hidden className="mt-24 flex select-none items-center justify-center gap-[3vw] px-gutter">
+        <Emblem className="w-[13vw] max-w-56 text-mist" />
+        <Wordmark className="text-[clamp(2.5rem,11.5vw,13rem)] tracking-[0.06em] text-foreground" />
+      </div>
 
       <Container className="flex flex-col gap-2 border-t border-line py-6 text-xs text-subtle sm:flex-row sm:justify-between">
         <span>

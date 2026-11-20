@@ -20,11 +20,11 @@ export function ContactCTA() {
         sizes="100vw"
         className="-z-10 object-cover opacity-35"
       />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-obsidian via-obsidian/40 to-obsidian" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-navy via-navy/40 to-navy" />
       <Container className="flex flex-col items-center text-center">
         <Eyebrow index="09">Begin</Eyebrow>
-        <h2 id="begin-title" className="mt-10 max-w-[12ch] font-display text-display-xl font-light text-balance">
-          Ready when <em className="italic text-accent">you are.</em>
+        <h2 id="begin-title" className="mt-10 max-w-[12ch] font-display text-display-xl text-balance">
+          Ready when <em className="text-accent">you are.</em>
         </h2>
         <p className="mt-10 max-w-md text-lead text-subtle text-pretty">
           Join the early access list, or talk to us about Fastrans for your business.

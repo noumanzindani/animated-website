@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter_Tight } from "next/font/google";
+import { Inter_Tight, Sora } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -7,11 +7,10 @@ import { Preloader } from "@/components/animations/Preloader";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 
-// Display: variable serif with optical sizing (opsz) and softness (SOFT) axes.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+// Display: wide geometric sans echoing the Fastrans wordmark. Variable weight.
+const sora = Sora({
+  variable: "--font-sora",
   subsets: ["latin"],
-  axes: ["opsz", "SOFT"],
   display: "swap",
 });
 
@@ -28,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3f0e9",
+  themeColor: "#101d36",
 };
 
 // Adds `js` to <html> before first paint so CSS can hide [data-reveal]
@@ -39,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${interTight.variable} antialiased`}
+      className={`${sora.variable} ${interTight.variable} antialiased`}
       suppressHydrationWarning // the inline script adds a class before hydration
     >
       <head>
@@ -48,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-svh">
         <a
           href="#main"
-          className="fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-obsidian px-5 py-3 text-sm text-ivory focus-visible:translate-y-0"
+          className="fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-navy px-5 py-3 text-sm text-mist focus-visible:translate-y-0"
         >
           Skip to content
         </a>

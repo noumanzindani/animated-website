@@ -4,7 +4,7 @@ type Tone = "light" | "deep" | "dark";
 
 const tones: Record<Tone, string> = {
   light: "",
-  deep: "[--background:var(--color-ivory-deep)]",
+  deep: "[--background:var(--color-mist-deep)]",
   dark: "",
 };
 

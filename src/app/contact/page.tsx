@@ -15,7 +15,7 @@ export default function ContactPage() {
       eyebrow="Contact"
       title={
         <>
-          Let&rsquo;s <em className="italic text-accent">talk.</em>
+          Let&rsquo;s <em className="text-accent">talk.</em>
         </>
       }
       lead="Join the early access list, ask about Fastrans for Business, or simply say hello."

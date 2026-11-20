@@ -9,7 +9,7 @@ export function NextLink({ href, label, title }: { href: string; label: string; 
       <Link href={href} className="group flex items-end justify-between gap-8 border-t border-line pt-10">
         <span>
           <span className="block text-eyebrow uppercase text-subtle">{label}</span>
-          <span className="mt-4 block font-display text-display-lg font-light transition-colors duration-(--duration-fast) group-hover:text-accent">
+          <span className="mt-4 block font-display text-display-lg transition-colors duration-(--duration-fast) group-hover:text-accent">
             {title}
           </span>
         </span>

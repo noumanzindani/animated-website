@@ -1,43 +1,41 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────
-   Fastrans design system. Minimal luxury, "private banking" register.
-   Tokens live here (Tailwind v4 has no JS config in this repo).
+   Fastrans design system. Brand palette (Navy, Teal, Lime) with
+   premium editorial layouts. Tokens live here (no JS Tailwind config).
    ───────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Palette */
-  --color-obsidian: #111111;
-  --color-obsidian-soft: #1a1a19; /* raised surfaces on dark */
-  --color-ivory: #f3f0e9;
-  --color-ivory-deep: #e9e4d9; /* raised surfaces on light */
-  --color-stone: #b8b2a6;
-  --color-muted: #77766f;
-  --color-champagne: #a48b67;
-  --color-champagne-light: #c9b48f; /* champagne on dark, for AA contrast */
-  /* Brief colours that fail AA as text. Use these *-ink variants for text:
-     muted on ivory is 4.01:1 and champagne on ivory is 2.85:1. */
-  --color-muted-ink: #65645e; /* 5.2:1 on ivory, 4.7:1 on ivory-deep */
-  --color-champagne-ink: #786244; /* 5.1:1 on ivory, 4.6:1 on ivory-deep */
-  --color-muted-light: #8e8d86; /* 5.7:1 on obsidian */
+  /* Brand palette */
+  --color-navy: #101d36; /* Midnight Navy: trust, stability. Dark sections. */
+  --color-navy-soft: #16264a; /* raised surfaces on navy */
+  --color-navy-deep: #0a1426; /* footer, overlays */
+  --color-teal: #00bfa6; /* Premium Teal: connectivity. 7.2:1 on navy; decorative only on light (2.15:1) */
+  --color-lime: #a6e85b; /* Growth Lime: progress. 11.4:1 on navy; decorative only on light (1.35:1) */
+  --color-mist: #f4f6f5; /* light background (neutral, cool) */
+  --color-mist-deep: #e6ecea; /* raised light surfaces */
+  /* AA-safe text variants */
+  --color-teal-ink: #007366; /* teal text on light: 5.3:1 mist, 4.8:1 mist-deep */
+  --color-slate: #5a6475; /* secondary text on light: 5.5:1 mist, 5.0:1 mist-deep */
+  --color-slate-light: #97a3b8; /* secondary text on navy: 6.6:1 */
 
   /* Type families (CSS variables set by next/font in layout.tsx) */
-  --font-display: var(--font-fraunces), "Times New Roman", serif;
+  --font-display: var(--font-sora), system-ui, sans-serif;
   --font-sans: var(--font-inter-tight), system-ui, sans-serif;
 
   /* Fluid type scale, 375px → 1600px viewport */
-  --text-display-xl: clamp(3.5rem, 1.6rem + 8.1vw, 11rem);
-  --text-display-xl--line-height: 0.92;
-  --text-display-xl--letter-spacing: -0.035em;
-  --text-display-lg: clamp(2.75rem, 1.6rem + 4.9vw, 7rem);
+  --text-display-xl: clamp(3.1rem, 1.3rem + 6.4vw, 9.25rem); /* sized for Sora (wide) */
+  --text-display-xl--line-height: 0.95;
+  --text-display-xl--letter-spacing: -0.055em;
+  --text-display-lg: clamp(2.4rem, 1.4rem + 4vw, 5.75rem);
   --text-display-lg--line-height: 0.95;
-  --text-display-lg--letter-spacing: -0.03em;
-  --text-display-md: clamp(2.25rem, 1.6rem + 2.8vw, 4.5rem);
+  --text-display-lg--letter-spacing: -0.045em;
+  --text-display-md: clamp(2rem, 1.45rem + 2.3vw, 3.75rem);
   --text-display-md--line-height: 1;
-  --text-display-md--letter-spacing: -0.025em;
-  --text-display-sm: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem);
+  --text-display-md--letter-spacing: -0.035em;
+  --text-display-sm: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
   --text-display-sm--line-height: 1.08;
-  --text-display-sm--letter-spacing: -0.02em;
+  --text-display-sm--letter-spacing: -0.025em;
   --text-lead: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
   --text-lead--line-height: 1.5;
   --text-eyebrow: 0.75rem;
@@ -58,21 +56,23 @@
 
 :root {
   color-scheme: light;
-  --background: var(--color-ivory);
-  --foreground: var(--color-obsidian);
-  --subtle: var(--color-muted-ink); /* secondary text */
-  --accent: var(--color-champagne-ink); /* accent text and links */
-  --line: rgb(17 17 17 / 0.14); /* hairline borders */
+  --background: var(--color-mist);
+  --foreground: var(--color-navy);
+  --subtle: var(--color-slate); /* secondary text */
+  --accent: var(--color-teal-ink); /* accent text, links, focus */
+  --highlight: var(--color-teal); /* decorative accent (shapes, rules), not text */
+  --line: rgb(16 29 54 / 0.14); /* hairline borders */
 }
 
 /* Dark sections opt in with data-theme="dark"; child utilities use bg-background / text-foreground. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: var(--color-obsidian);
-  --foreground: var(--color-ivory);
-  --subtle: var(--color-muted-light);
-  --accent: var(--color-champagne-light);
-  --line: rgb(243 240 233 / 0.16);
+  --background: var(--color-navy);
+  --foreground: var(--color-mist);
+  --subtle: var(--color-slate-light);
+  --accent: var(--color-teal);
+  --highlight: var(--color-lime);
+  --line: rgb(244 246 245 / 0.16);
 }
 
 @theme inline {
@@ -80,12 +80,13 @@
   --color-foreground: var(--foreground);
   --color-subtle: var(--subtle);
   --color-accent: var(--accent);
+  --color-highlight: var(--highlight);
   --color-line: var(--line);
 }
 
 @layer base {
   html {
-    background: var(--color-ivory);
+    background: var(--color-mist);
     -webkit-text-size-adjust: 100%;
   }
 
@@ -98,20 +99,23 @@
     overflow-x: clip; /* no horizontal overflow from off-canvas animation */
   }
 
-  /* Display serif: tight optical sizing for large headlines */
+  /* Display: Sora, bold geometric, echoing the wordmark. Sora has no italic,
+     so emphasis inside headlines is colour-only (no faux-italic slant). */
   .font-display {
-    font-optical-sizing: auto;
-    font-variation-settings: "SOFT" 30, "WONK" 0;
+    font-weight: 600;
+  }
+  .font-display em {
+    font-style: normal;
   }
 
   ::selection {
-    background: var(--color-champagne);
-    color: var(--color-ivory);
+    background: var(--color-teal);
+    color: var(--color-navy);
   }
 
   /* Visible, on-brand focus ring for keyboard users only */
   :focus-visible {
-    outline: 2px solid var(--accent); /* 5:1+ on both themes; raw champagne is 2.85:1 on ivory */
+    outline: 2px solid var(--accent); /* 5.3:1 on mist, 7.2:1 on navy */
     outline-offset: 4px;
     border-radius: 2px;
   }

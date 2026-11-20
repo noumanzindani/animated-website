@@ -11,16 +11,16 @@ import { ButtonLink } from "@/components/ui/Button";
 export const metadata: Metadata = { title: "Style guide", robots: { index: false } };
 
 const swatches = [
-  ["obsidian", "#111111", "bg-obsidian"],
-  ["obsidian-soft", "#1a1a19", "bg-obsidian-soft"],
-  ["ivory", "#f3f0e9", "bg-ivory"],
-  ["ivory-deep", "#e9e4d9", "bg-ivory-deep"],
-  ["stone", "#b8b2a6", "bg-stone"],
-  ["muted", "#77766f (decor only)", "bg-muted"],
-  ["muted-ink", "#65645e (text)", "bg-muted-ink"],
-  ["champagne", "#a48b67 (decor only)", "bg-champagne"],
-  ["champagne-ink", "#786244 (text)", "bg-champagne-ink"],
-  ["champagne-light", "#c9b48f (text on dark)", "bg-champagne-light"],
+  ["navy", "#101d36 Midnight Navy", "bg-navy"],
+  ["navy-soft", "#16264a", "bg-navy-soft"],
+  ["navy-deep", "#0a1426", "bg-navy-deep"],
+  ["teal", "#00bfa6 (text on navy only)", "bg-teal"],
+  ["teal-ink", "#007366 (teal text on light)", "bg-teal-ink"],
+  ["lime", "#a6e85b (text on navy only)", "bg-lime"],
+  ["mist", "#f4f6f5", "bg-mist"],
+  ["mist-deep", "#e6ecea", "bg-mist-deep"],
+  ["slate", "#5a6475 (subtle on light)", "bg-slate"],
+  ["slate-light", "#97a3b8 (subtle on navy)", "bg-slate-light"],
 ] as const;
 
 function Specimen() {
@@ -32,14 +32,14 @@ function Specimen() {
         size="lg"
         title={
           <>
-            Money, moved <em className="italic text-accent">with care.</em>
+            Money, moved <em className="text-accent">with care.</em>
           </>
         }
-        lead="Fraunces for display, Inter Tight for text. Lead paragraphs are set at a fluid size between 18 and 24 pixels."
+        lead="Sora for display, Inter Tight for text. Lead paragraphs are set at a fluid size between 18 and 24 pixels."
       />
       <div className="space-y-4">
-        <p className="font-display text-display-xl font-light">Display XL</p>
-        <p className="font-display text-display-lg font-light">Display Large</p>
+        <p className="font-display text-display-xl">Display XL</p>
+        <p className="font-display text-display-lg">Display Large</p>
         <p className="font-display text-display-md">Display Medium</p>
         <p className="font-display text-display-sm">Display Small</p>
         <p className="max-w-prose text-base leading-7">

@@ -16,21 +16,21 @@ export function TransferCard({ className }: { className?: string }) {
     <figure
       aria-label="Illustration of a transfer in the Fastrans app"
       className={cn(
-        "w-72 rounded-[1.75rem] border border-white/10 bg-obsidian/85 p-6 text-ivory shadow-2xl shadow-black/40 backdrop-blur-md",
+        "w-72 rounded-[1.75rem] border border-white/10 bg-navy/85 p-6 text-mist shadow-2xl shadow-black/40 backdrop-blur-md",
         className,
       )}
     >
-      <div className="flex items-center justify-between text-xs text-muted-light">
+      <div className="flex items-center justify-between text-xs text-slate-light">
         <span>Transfer</span>
         <span className="rounded-full border border-white/15 px-2 py-0.5">Illustration</span>
       </div>
       <div className="mt-6 flex items-center gap-3">
-        <span aria-hidden className="grid size-10 place-items-center rounded-full bg-champagne/25 font-display text-champagne-light">
+        <span aria-hidden className="grid size-10 place-items-center rounded-full bg-teal/25 font-display text-teal">
           A
         </span>
         <div>
           <p className="text-sm font-medium">To Amara</p>
-          <p className="text-xs text-muted-light">Family</p>
+          <p className="text-xs text-slate-light">Family</p>
         </div>
       </div>
       <ol className="mt-6 space-y-3 border-t border-white/10 pt-5">
@@ -40,12 +40,12 @@ export function TransferCard({ className }: { className?: string }) {
               aria-hidden
               className={cn(
                 "grid size-5 place-items-center rounded-full border",
-                step.done ? "border-champagne-light bg-champagne-light text-obsidian" : "border-white/25",
+                step.done ? "border-teal bg-teal text-navy" : "border-white/25",
               )}
             >
               {step.done && <Check className="size-3" strokeWidth={3} />}
             </span>
-            <span className={step.done ? "" : "text-muted-light"}>{step.label}</span>
+            <span className={step.done ? "" : "text-slate-light"}>{step.label}</span>
             <span className="sr-only">{step.done ? "(complete)" : "(pending)"}</span>
           </li>
         ))}

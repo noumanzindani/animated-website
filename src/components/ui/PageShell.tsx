@@ -26,7 +26,7 @@ export function PageShell({
     <main id="main" className={cn("flex-1 pb-section", className)}>
       <Container as="header" className="pt-40 sm:pt-48">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="mt-8 max-w-[14ch] font-display text-display-lg font-light text-balance">{title}</h1>
+        <h1 className="mt-8 max-w-[14ch] font-display text-display-lg text-balance">{title}</h1>
         {(lead || aside) && (
           <div className="mt-12 grid gap-8 border-t border-line pt-8 lg:grid-cols-12">
             {lead && <p className="text-lead text-subtle text-pretty lg:col-span-7">{lead}</p>}

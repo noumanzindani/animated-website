@@ -17,7 +17,7 @@ export function StatsGrid({ stats }: { stats: Stat[] }) {
             </span>
             <SampleBadge show={stat.isSample} />
           </dt>
-          <dd className="font-display text-display-lg font-light tabular-nums" data-stat-value={stat.value}>
+          <dd className="font-display text-display-lg tabular-nums" data-stat-value={stat.value}>
             {stat.prefix}
             {stat.value}
             <span className="text-accent">{stat.suffix}</span>

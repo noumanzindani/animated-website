@@ -15,7 +15,7 @@ export default function ServicesPage() {
       eyebrow="Product"
       title={
         <>
-          Everything money needs to <em className="italic text-accent">cross a border.</em>
+          Everything money needs to <em className="text-accent">cross a border.</em>
         </>
       }
       lead="Four capabilities, one quiet interface. Each is designed to show you more and ask less of you."

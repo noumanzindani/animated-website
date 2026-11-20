@@ -26,7 +26,7 @@ export function Testimonials() {
           What customers say
         </h2>
         <figure className="mt-12 lg:ml-[8.333%] lg:max-w-[75%]">
-          <blockquote className="font-display text-display-md font-light text-balance">
+          <blockquote className="font-display text-display-md text-balance">
             <span aria-hidden className="mr-2 text-accent">
               “
             </span>

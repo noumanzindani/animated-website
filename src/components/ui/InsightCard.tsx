@@ -18,7 +18,7 @@ export function InsightCard({
 }) {
   return (
     <article className={cn("group relative", className)}>
-      <div className={cn("relative overflow-hidden rounded-sm bg-ivory-deep", feature ? "aspect-[4/3]" : "aspect-[3/2]")}>
+      <div className={cn("relative overflow-hidden rounded-sm bg-mist-deep", feature ? "aspect-[4/3]" : "aspect-[3/2]")}>
         <Image
           src={article.image.src}
           alt={article.image.alt}
@@ -33,7 +33,7 @@ export function InsightCard({
         <span>{article.readingMinutes} min read</span>
         <SampleBadge show={article.isSample} />
       </div>
-      <H className={cn("mt-3 font-display text-balance", feature ? "text-display-md font-light" : "text-display-sm")}>
+      <H className={cn("mt-3 font-display text-balance", feature ? "text-display-md" : "text-display-sm")}>
         <Link
           href={`/insights/${article.slug}`}
           className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-(--duration-base) ease-(--ease-out-expo) after:absolute after:inset-0 group-hover:bg-[length:100%_1px]"

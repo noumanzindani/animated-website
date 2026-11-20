@@ -56,7 +56,7 @@ export function MenuOverlay({ open, onClose }: Props) {
                 data-menu-item
                 href={item.href}
                 onClick={onClose}
-                className="flex items-baseline gap-4 font-display text-display-lg font-light hover:text-accent"
+                className="flex items-baseline gap-4 font-display text-display-lg hover:text-accent"
               >
                 <span className="text-sm text-accent">{String(i + 1).padStart(2, "0")}</span>
                 {item.label}

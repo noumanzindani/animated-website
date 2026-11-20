@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export function StoryCard({ story, index, className }: { story: Project; index: number; className?: string }) {
   return (
     <article className={cn("group relative", className)}>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-ivory-deep">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-mist-deep">
         <Image
           src={story.image.src}
           alt={story.image.alt}
@@ -33,7 +33,7 @@ export function StoryCard({ story, index, className }: { story: Project; index: 
       <p className="mt-3 max-w-sm text-subtle text-pretty">{story.summary}</p>
       <ArrowUpRight
         aria-hidden
-        className="absolute right-4 top-4 size-6 text-ivory opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100"
+        className="absolute right-4 top-4 size-6 text-mist opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100"
       />
     </article>
   );

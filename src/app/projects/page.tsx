@@ -16,7 +16,7 @@ export default function ProjectsPage() {
       eyebrow="Stories"
       title={
         <>
-          Where Fastrans <em className="italic text-accent">fits.</em>
+          Where Fastrans <em className="text-accent">fits.</em>
         </>
       }
       lead="Three sample stories about families, independent professionals and growing businesses moving money across borders."

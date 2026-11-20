@@ -27,7 +27,7 @@ export default function AboutPage() {
       eyebrow="About"
       title={
         <>
-          Built for the people <em className="italic text-accent">between places.</em>
+          Built for the people <em className="text-accent">between places.</em>
         </>
       }
       lead="A money transfer app designed with the restraint of a private bank and the ease of the apps people already love."

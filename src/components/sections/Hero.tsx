@@ -22,8 +22,8 @@ export function Hero() {
       <Container className="flex flex-col pb-12 pt-32 sm:pt-40 lg:min-h-svh lg:pb-10">
         <p className="text-eyebrow uppercase text-subtle">Cross-border money, reconsidered</p>
 
-        <h1 id="hero-title" className="relative z-10 mt-8 font-display text-display-xl font-light lg:max-w-[9ch]">
-          Money, moved <em className="font-normal italic text-accent">with care.</em>
+        <h1 id="hero-title" className="relative z-10 mt-8 font-display text-display-xl lg:max-w-[9ch]">
+          Money, moved <em className="text-accent">with care.</em>
         </h1>
 
         {/* Image frame: in flow on mobile, absolute right column on desktop */}
@@ -37,7 +37,7 @@ export function Hero() {
               sizes="(min-width: 1280px) 34vw, (min-width: 1024px) 38vw, 100vw"
               className="object-cover object-[60%_50%]"
             />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-obsidian/10 to-transparent" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/10 to-transparent" />
           </div>
           <TransferCard className="absolute -bottom-10 left-4 origin-bottom-left scale-[0.85] sm:left-auto sm:right-6 sm:scale-100 lg:-left-24 lg:bottom-16 lg:right-auto" />
         </div>

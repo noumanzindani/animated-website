@@ -10,7 +10,7 @@ export function ServiceList({ services, headingLevel: H = "h3" }: { services: Se
         <li key={service.slug} className="group relative border-b border-line">
           <div className="grid items-baseline gap-4 py-10 transition-[padding] duration-(--duration-base) ease-(--ease-out-expo) md:grid-cols-12 md:gap-8 md:py-14 md:group-hover:pl-4">
             <span className="font-display text-accent md:col-span-1">{service.index}</span>
-            <H className="font-display text-display-md font-light md:col-span-4">
+            <H className="font-display text-display-md md:col-span-4">
               <Link href={`/services/${service.slug}`} className="after:absolute after:inset-0">
                 {service.title}
               </Link>

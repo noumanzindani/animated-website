@@ -16,7 +16,7 @@ export default function InsightsPage() {
       eyebrow="Journal"
       title={
         <>
-          Notes on money <em className="italic text-accent">in motion.</em>
+          Notes on money <em className="text-accent">in motion.</em>
         </>
       }
       lead="Guides, essays and product notes on moving money across borders, written plainly."

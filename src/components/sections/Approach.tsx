@@ -36,7 +36,7 @@ export function Approach({ index = "05" }: { index?: string }) {
           <ol className="mt-16 border-t border-line">
             {principles.map((principle, i) => (
               <li key={principle.title} className="grid gap-4 border-b border-line py-10 sm:grid-cols-[5rem_1fr]">
-                <span className="font-display text-display-sm font-light text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-display-sm text-accent">{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <h3 className="font-display text-display-sm">{principle.title}</h3>
                   <p className="mt-4 max-w-md text-subtle text-pretty">{principle.body}</p>

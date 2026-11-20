@@ -33,7 +33,7 @@ export function SectionHeading({
   return (
     <div className={cn("max-w-5xl", className)}>
       {eyebrow && <Eyebrow index={index}>{eyebrow}</Eyebrow>}
-      <Tag className={cn("font-display font-light text-balance", sizes[size], eyebrow && "mt-6")}>{title}</Tag>
+      <Tag className={cn("font-display text-balance", sizes[size], eyebrow && "mt-6")}>{title}</Tag>
       {lead && <p className="mt-8 max-w-2xl text-lead text-subtle text-pretty">{lead}</p>}
     </div>
   );
