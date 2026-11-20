@@ -1,13 +1,20 @@
 import type { Stat } from "@/types";
 import { SampleBadge } from "./SampleBadge";
+import { CountUp } from "@/components/animations/CountUp";
+import { Reveal } from "@/components/animations/Reveal";
 
-/** Large figures with hairline separators. Values are pre-formatted for SSR; Phase 6 adds count-up. */
+/**
+ * Large figures with hairline separators; cells rise in sequence and the
+ * figures count up (server HTML always carries the real value). Stats that
+ * read as a label rather than a quantity ("24/7") set `count: false`.
+ */
 export function StatsGrid({ stats }: { stats: Stat[] }) {
   return (
-    <dl className="grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:grid-cols-4">
+    <Reveal as="dl" stagger className="grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat, i) => (
         <div
           key={stat.label}
+          data-reveal-item
           className="flex flex-col justify-between gap-10 border-b border-line py-8 sm:px-6 sm:[&:nth-child(odd)]:pl-0 lg:border-b-0 lg:border-l lg:px-8 lg:first:border-l-0 lg:first:pl-0"
         >
           <dt className="flex items-center justify-between gap-3 text-sm text-subtle">
@@ -19,11 +26,11 @@ export function StatsGrid({ stats }: { stats: Stat[] }) {
           </dt>
           <dd className="font-display text-display-lg tabular-nums" data-stat-value={stat.value}>
             {stat.prefix}
-            {stat.value}
+            {stat.count === false ? stat.value : <CountUp value={stat.value} />}
             <span className="text-accent">{stat.suffix}</span>
           </dd>
         </div>
       ))}
-    </dl>
+    </Reveal>
   );
 }

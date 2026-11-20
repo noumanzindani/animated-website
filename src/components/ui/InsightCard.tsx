@@ -17,7 +17,7 @@ export function InsightCard({
   className?: string;
 }) {
   return (
-    <article className={cn("group relative", className)}>
+    <article data-reveal-item data-cursor="Read" className={cn("group relative", className)}>
       <div className={cn("relative overflow-hidden rounded-sm bg-mist-deep", feature ? "aspect-[4/3]" : "aspect-[3/2]")}>
         <Image
           src={article.image.src}

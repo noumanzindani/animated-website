@@ -224,6 +224,60 @@ Primitives exist but are not yet applied to sections. Phases 5 and 6 apply them.
 
 `TextReveal`, `Reveal` and `ImageReveal` create their `gsap.from` and ScrollTrigger at mount. Anything already in view at load fires immediately on hydration: on a reload, visible server HTML flashes out and back; on a first visit, it plays unseen under the preloader. This is the bug fixed in the hero. Extract the hero's gate (hydration check, `hasNavigated()`, `introPlaying()` and `onIntroReveal`) into a shared hook before adding above-the-fold reveals.
 
-## Phases 6–9
+## Phase 6: Scroll animations and section interactions ✅ (2026-11-20)
+
+### Done
+
+- **Shared entrance gate:** `useGsap(cb, ref, { entrance: true })`. This is the Phase 5 hero rule, generalised: run on client mount and after any navigation; on a first paint with the preloader, run as it lifts; on a first paint without it, run only for elements entirely below the fold. `HeroMotion`, `TextReveal`, `Reveal`, `ImageReveal`, `CountUp`, `ScrubText` and `FocusList` all use it.
+- **Accessibility rules for text motion:**
+  - `TextReveal` keeps SplitText's `aria-label` only on headings. Paragraphs and quotes use `aria: "none"`, so the fragments stay readable to assistive tech.
+  - Section `aria-labelledby` ids now sit on the heading element itself (`SectionHeading` has an `id` prop), so names survive the split.
+  - `Reveal` and the hero fade with `opacity`, not `autoAlpha`. `visibility: hidden` would remove not-yet-revealed content from the accessibility tree.
+- **Home sections:**
+  - Section headings: the eyebrow fades up, the title rises line by line, then the lead.
+  - Manifesto: words brighten as you read (`ScrubText`, scrubbed).
+  - About: the image wipes in from the side, with desktop parallax.
+  - Product: rows rise in sequence.
+  - Stories: horizontal gallery on desktop (`HorizontalGallery`). The section pins at viewport height and the track moves sideways (761px at 1440). Keyboard focus on a card scrolls the page to it. Below desktop, under reduced motion or without JS, it is a stacked grid or a native horizontal scroller (`overflow-x: auto`; JS switches it to `clip`).
+  - Security: the image stays in place with **CSS `sticky`** (not JS pinning) while the principles scroll past, each brightening near the middle of the screen (`FocusList`, desktop only).
+  - Numbers: cells rise in sequence and figures count up from the moment they enter. "24/7" is not counted (`count: false` in data).
+  - Voices: lead quote by lines; supporting quotes in sequence.
+  - Journal: cards in sequence.
+  - Closing CTA: headline by words, background parallax, magnetic primary button.
+- **Inner pages:** the `PageShell` header (eyebrow, h1 by words, lead) animates on client navigation and after the preloader. On a reload it is left as rendered.
+- **Cursor follower (`Cursor`):** a teal ring that trails the pointer, grows over links and buttons, and shows a label over `[data-cursor]` ("View" on stories, "Open" on product rows, "Read" on articles). The native cursor stays visible. It is mouse-only, skipped under reduced motion, `pointer-events: none`, `aria-hidden`, and kept out of view-transition snapshots.
+
+### Validation
+
+Headless Chrome via a local Playwright script (the browser MCP stayed disconnected), at 1440px and 390px, in dev plus a production run.
+
+| Check | Result |
+|---|---|
+| Reload, same session (home and /about) | Hero and inner h1 untouched: no split, no inline styles |
+| Below-fold heading on reload | Held in its start state until scrolled to, then animates |
+| 3450px down /about → home | Scroll at 0. Mid-page reveals not fired early; they play on arrival |
+| Gallery | Pins, translates 0 → -761px. Next section's reveal waits for its own entry. Keyboard focus on card 3 puts it fully in view |
+| Home → Product → home (Activity) | One pin spacer, gallery works again |
+| Security sticky | Image holds at 112px for about 600px of scroll while items brighten 0.35 → 1 |
+| Count-up | Ends on 120k, 38, 4.8/5. 24/7 static. Mobile counts as each figure enters |
+| Reduced motion | No splits, no pin, gallery natively scrollable, cursor hidden. Only hover-only arrow icons are at opacity 0 |
+| 390px | No pin, no horizontal overflow (scrollWidth 390), cursor hidden, stacked stories. Hero card layout checked |
+| Accessibility tree | Every section is named by its heading; manifesto reads as one paragraph |
+| Production | Preloader gone at about 3.3s with the hero entrance under way; reload leaves the hero untouched; console clean |
+
+- `tsc`, lint and `next build` (24 pages) pass.
+
+### Fixed during validation
+
+- The security image only held for about 350px: more list spacing on desktop and a shorter image.
+- A mobile figure sat on screen at "0.0/5" before counting. Counting now starts on entry.
+- Not-yet-revealed content was hidden from screen readers (`autoAlpha`). Changed to opacity.
+
+### Notes
+
+- Dev-only LCP warnings appeared during tests for mid-page images. They are an artefact of programmatic scrolling with no user input. Real scrolling ends LCP measurement.
+- Still unverified from Phase 5: menu under reduced motion, first visit landing on an inner page, Safari and Firefox.
+
+## Phases 7–9
 
 Plans are written at the start of each phase.

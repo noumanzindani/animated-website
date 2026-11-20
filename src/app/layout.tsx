@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Preloader } from "@/components/animations/Preloader";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
+import { Cursor } from "@/components/animations/Cursor";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { INTRO_SCRIPT } from "@/lib/intro";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         {children}
         <Footer />
+        <Cursor />
       </body>
     </html>
   );

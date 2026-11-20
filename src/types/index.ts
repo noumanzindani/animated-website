@@ -48,6 +48,8 @@ export type Insight = Content & {
 
 export type Stat = Content & {
   value: number;
+  /** false: render the figure as-is, no count-up (e.g. "24/7"). */
+  count?: boolean;
   prefix?: string;
   suffix?: string;
   label: string;

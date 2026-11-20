@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { useGsap } from "@/hooks/useGsap";
-import { trigger } from "@/lib/animations";
 
 /**
  * Counts a number up from zero when scrolled into view. The server renders the
@@ -21,7 +20,8 @@ export function CountUp({ value, className }: { value: number; className?: strin
         n: value,
         duration: 1.6,
         ease: "power2.out",
-        scrollTrigger: { trigger: scope, start: trigger.enter, once: true },
+        // Start as soon as it enters: a figure must never sit on screen at 0.
+        scrollTrigger: { trigger: scope, start: "top bottom", once: true },
         onUpdate: () => {
           scope.textContent = format(counter.n);
         },
@@ -35,6 +35,7 @@ export function CountUp({ value, className }: { value: number; className?: strin
       };
     },
     ref,
+    { entrance: true },
   );
 
   return (

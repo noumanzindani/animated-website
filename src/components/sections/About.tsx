@@ -4,6 +4,9 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { Section } from "@/components/ui/Section";
 import { images } from "@/data/images";
+import { ImageReveal } from "@/components/animations/ImageReveal";
+import { Parallax } from "@/components/animations/Parallax";
+import { Reveal } from "@/components/animations/Reveal";
 
 /** Asymmetric split: narrow text column, wide image bleeding to the right gutter. */
 export function About() {
@@ -14,9 +17,10 @@ export function About() {
           <SectionHeading
             eyebrow="About"
             index="02"
-            title={<span id="about-title">Built for the people between places.</span>}
+            id="about-title"
+            title="Built for the people between places."
           />
-          <div className="mt-10 max-w-md space-y-5 text-subtle text-pretty">
+          <Reveal className="mt-10 max-w-md space-y-5 text-subtle text-pretty">
             <p>
               Millions of people live with one foot in two places: working in one country, caring for family in
               another, building businesses that ignore borders.
@@ -25,21 +29,25 @@ export function About() {
               We design Fastrans for them, with the restraint of a private bank and the ease of the apps they
               already love.
             </p>
-          </div>
-          <AnimatedLink href="/about" className="mt-10">
-            More about Fastrans
-          </AnimatedLink>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <AnimatedLink href="/about" className="mt-10">
+              More about Fastrans
+            </AnimatedLink>
+          </Reveal>
         </div>
         <figure className="lg:col-span-6 lg:col-start-7">
-          <div className="relative aspect-[5/4] overflow-hidden rounded-sm">
-            <Image
-              src={images.aboutColumns.src}
-              alt={images.aboutColumns.alt}
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
+          <ImageReveal direction="left" className="aspect-[5/4] rounded-sm">
+            <Parallax className="size-full" speed={12}>
+              <Image
+                src={images.aboutColumns.src}
+                alt={images.aboutColumns.alt}
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </Parallax>
+          </ImageReveal>
           <figcaption className="mt-4 flex justify-between text-xs text-subtle">
             <span>Structure, rhythm, restraint.</span>
             <span>Sample imagery</span>

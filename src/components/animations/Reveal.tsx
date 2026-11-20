@@ -27,7 +27,9 @@ export function Reveal({ children, as: Tag = "div", className, stagger = false, 
     ({ gsap, scope }) => {
       const targets = stagger ? scope.querySelectorAll("[data-reveal-item]") : scope;
       gsap.from(targets, {
-        autoAlpha: 0,
+        // opacity, not autoAlpha: visibility:hidden would drop not-yet-revealed
+        // content from the accessibility tree for screen-reader users reading ahead.
+        opacity: 0,
         y,
         duration: duration.base,
         ease: ease.outSoft,
@@ -37,6 +39,7 @@ export function Reveal({ children, as: Tag = "div", className, stagger = false, 
       });
     },
     ref,
+    { entrance: true },
   );
 
   return (

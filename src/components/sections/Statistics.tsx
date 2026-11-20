@@ -14,7 +14,8 @@ export function Statistics({ index = "06" }: { index?: string }) {
             eyebrow="In numbers"
             index={index}
             className="lg:col-span-6"
-            title={<span id="numbers-title">A sense of scale.</span>}
+            id="numbers-title"
+            title="A sense of scale."
           />
           <p className="max-w-sm text-sm text-subtle lg:col-span-4 lg:col-start-9">{SAMPLE_NOTICE}</p>
         </div>

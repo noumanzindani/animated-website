@@ -3,6 +3,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ServiceList } from "@/components/ui/ServiceList";
 import { Section } from "@/components/ui/Section";
 import { services } from "@/data/services";
+import { Reveal } from "@/components/animations/Reveal";
 
 export function Services() {
   return (
@@ -13,11 +14,12 @@ export function Services() {
             eyebrow="Product"
             index="03"
             className="lg:col-span-7"
-            title={<span id="product-title">Everything money needs to cross a border.</span>}
+            id="product-title"
+            title="Everything money needs to cross a border."
           />
-          <p className="max-w-sm text-subtle text-pretty lg:col-span-4 lg:col-start-9">
+          <Reveal as="p" delay={0.15} className="max-w-sm text-subtle text-pretty lg:col-span-4 lg:col-start-9">
             Four capabilities, one quiet interface. Each is designed to show you more and ask less of you.
-          </p>
+          </Reveal>
         </div>
         <div className="mt-20">
           <ServiceList services={services} />

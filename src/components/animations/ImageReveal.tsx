@@ -45,6 +45,7 @@ export function ImageReveal({
         .from(media, { scale: 1.18, duration: duration.slow * 1.5, ease: ease.out }, 0);
     },
     ref,
+    { entrance: true },
   );
 
   return (

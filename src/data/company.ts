@@ -8,7 +8,7 @@ export const stats: Stat[] = [
   { value: 120, suffix: "k", label: "Transfers completed", isSample: true },
   { value: 38, label: "Currencies held", isSample: true },
   { value: 4.8, suffix: "/5", label: "Average app rating", isSample: true },
-  { value: 24, suffix: "/7", label: "Human support", isSample: true },
+  { value: 24, count: false, suffix: "/7", label: "Human support", isSample: true },
 ];
 
 export const testimonials: Testimonial[] = [

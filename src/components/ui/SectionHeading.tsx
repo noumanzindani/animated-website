@@ -1,4 +1,6 @@
 import { Eyebrow } from "./Eyebrow";
+import { Reveal } from "@/components/animations/Reveal";
+import { TextReveal } from "@/components/animations/TextReveal";
 import { cn } from "@/lib/utils";
 
 type Size = "lg" | "md" | "sm";
@@ -9,13 +11,16 @@ const sizes: Record<Size, string> = {
 };
 
 /**
- * Eyebrow + serif display heading (+ optional lead). Server component.
- * Animation is added by wrapping the heading in TextReveal at the call site
- * (Phase 4+), so this stays static and reusable.
+ * Eyebrow + display heading (+ optional lead). Server component; the client
+ * motion wrappers take its server-rendered children. On scroll: the eyebrow
+ * fades up, the heading rises line by line through masks, then the lead.
+ * Give the section's aria-labelledby target as `id`: it goes on the heading
+ * element itself, which keeps its accessible name after the split.
  */
 export function SectionHeading({
   eyebrow,
   index,
+  id,
   title,
   lead,
   as: Tag = "h2",
@@ -24,6 +29,8 @@ export function SectionHeading({
 }: {
   eyebrow?: string;
   index?: string;
+  /** Heading id (the section's aria-labelledby target). */
+  id?: string;
   title: React.ReactNode;
   lead?: React.ReactNode;
   as?: "h1" | "h2" | "h3";
@@ -32,9 +39,19 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("max-w-5xl", className)}>
-      {eyebrow && <Eyebrow index={index}>{eyebrow}</Eyebrow>}
-      <Tag className={cn("font-display text-balance", sizes[size], eyebrow && "mt-6")}>{title}</Tag>
-      {lead && <p className="mt-8 max-w-2xl text-lead text-subtle text-pretty">{lead}</p>}
+      {eyebrow && (
+        <Reveal y={16}>
+          <Eyebrow index={index}>{eyebrow}</Eyebrow>
+        </Reveal>
+      )}
+      <TextReveal as={Tag} id={id} className={cn("font-display text-balance", sizes[size], eyebrow && "mt-6")}>
+        {title}
+      </TextReveal>
+      {lead && (
+        <Reveal delay={0.2}>
+          <p className="mt-8 max-w-2xl text-lead text-subtle text-pretty">{lead}</p>
+        </Reveal>
+      )}
     </div>
   );
 }

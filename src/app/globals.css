@@ -250,6 +250,15 @@ html[data-intro="play"] [data-preloader] {
 ::view-transition-new(site-header) {
   animation: none;
 }
+/* Cursor follower: never frozen inside the page snapshot. */
+::view-transition-group(site-cursor),
+::view-transition-new(site-cursor) {
+  animation: none;
+  z-index: 101;
+}
+::view-transition-old(site-cursor) {
+  display: none;
+}
 
 /* Reduced motion: neutralise CSS transitions/animations site-wide. */
 @media (prefers-reduced-motion: reduce) {
