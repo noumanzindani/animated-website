@@ -13,7 +13,7 @@ export default function ProjectIndexPage() {
           href: `/projects/${item.slug}`,
           title: item.title,
           summary: item.summary,
-          meta: `${item.client} · ${item.year}`,
+          meta: item.audience,
         }))}
       />
     </PageShell>

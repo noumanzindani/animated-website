@@ -88,6 +88,31 @@ The brief was written for a generic corporate firm. For a money-transfer app the
 
 **Design direction:** minimal luxury stays, in the "private banking" register, using Obsidian, Ivory and Champagne from the brief. Fraunces + Inter Tight still fits. Imagery is cinematic, human and architectural (cities, hands, light) rather than stock "phone with app" shots. A device frame showing a styled UI mock can appear in the hero and the product showcase.
 
-## Phases 2–9
+## Phase 2: Design system and architecture ✅ (2026-11-20)
+
+### Done
+
+- **Tokens** (`src/app/globals.css` `@theme`): palette, fluid display scale (`text-display-xl|lg|md|sm`, `text-lead`, `text-eyebrow`), `px-gutter`, `py-section`, `max-w-site`, CSS easing/duration vars.
+- **Theming:** semantic tokens `background`, `foreground`, `subtle`, `accent` and `line` switch per section with `data-theme="dark"`. Components never hard-code light or dark colours.
+- **Contrast fixes:** the brief's Muted Grey (4.01:1 on Ivory) and Champagne (2.85:1) fail AA as text. They are kept for decoration only. Text uses `muted-ink` (#65645e, 5.2:1) and `champagne-ink` (#786244, 5.1:1), and dark sections use `muted-light` and `champagne-light`. The focus ring uses `accent`.
+- **Fonts:** Fraunces (variable, `opsz` and `SOFT` axes) as `font-display`, and Inter Tight as `font-sans`, both through `next/font`.
+- **Motion tokens** (`src/lib/animations.ts`): eases, durations, staggers, trigger positions, and media queries (`REDUCED_MOTION`, `FINE_POINTER`, `DESKTOP`).
+- **Content model** (`src/types`): every type has `isSample`. `ImageAsset` requires alt text and intrinsic size. Data rewritten for Fastrans in `src/data/` (`services`, `projects`, `insights`, `company` (stats, testimonials, principles), `images`, `navigation`). No fees, rates, speeds, countries or licences.
+- **UI primitives** (`src/components/ui`): `Container`, `Eyebrow`, `SectionHeading`, `SampleBadge`, `AnimatedLink` (CSS-only underline), `Button`/`ButtonLink`.
+- **Accessibility groundwork:** skip link, `id="main"` landmark, focus-visible ring, and `.js [data-reveal]` hiding gated behind both JS and `prefers-reduced-motion: no-preference`.
+- **Images:** 12 CC0 StockSnap photos in `public/images`, credited in `CREDITS.md`. They are only 960px: the full-resolution downloads on StockSnap and Unsplash sit behind bot challenges, which I did not bypass. Layouts must use them at about half the viewport width or less until full-resolution originals replace them under the same file names.
+- **`/styleguide`**: dev-only design system reference. Returns 404 in production.
+
+### Validation
+
+- `tsc`, lint and `next build` (24 pages) pass.
+- `/styleguide` checked in a browser at 1440px: fonts load, the dark theme flips the tokens, and the skip link stays hidden until focused.
+
+### Known gaps, handled later
+
+- Navbar, Footer, sections and inner pages still use scaffold styling (Phase 3).
+- ScrollSmoother is still in place, and the switch to Lenis happens in Phase 4. It also breaks full-page screenshots, so use viewport screenshots for now.
+
+## Phases 3–9
 
 Plans are written at the start of each phase.

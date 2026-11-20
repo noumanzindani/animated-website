@@ -1,10 +1,11 @@
 import type { NavItem } from "@/types";
 
+// Route paths follow the original site map; labels are Fastrans-specific.
 export const mainNav: NavItem[] = [
   { href: "/about", label: "About" },
-  { href: "/services", label: "Services" },
-  { href: "/projects", label: "Projects" },
-  { href: "/insights", label: "Insights" },
+  { href: "/services", label: "Product" },
+  { href: "/projects", label: "Stories" },
+  { href: "/insights", label: "Journal" },
   { href: "/contact", label: "Contact" },
 ];
 

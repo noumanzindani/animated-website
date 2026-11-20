@@ -27,6 +27,17 @@ Corporate marketing site. Next.js 16.4 (App Router, under `src/app/`), React 19.
 - **Layout order matters** (`src/app/layout.tsx`): `Preloader` and `Navbar` (which owns `MenuOverlay`) are fixed-position and must render *outside* `SmoothScroll`, because ScrollSmoother transforms its content and breaks `position: fixed` inside it.
 - **Page transitions:** `src/app/template.tsx` remounts on every navigation and renders `PageTransition`. That plays the enter animation, resets ScrollSmoother to the top and calls `ScrollTrigger.refresh()`. Without that reset, ScrollSmoother keeps the previous page's scroll position.
 
+## Design system
+
+The build plan, phase log and decisions are in `docs/PLAN.md`. Read it before starting a phase. Brand: **Fastrans**, a money-transfer app, in a minimal-luxury "private banking" style.
+
+- Tokens are in `src/app/globals.css` `@theme`. Use semantic colour utilities (`bg-background`, `text-foreground`, `text-subtle`, `text-accent`, `border-line`). Dark sections opt in with `data-theme="dark"`. Don't use `dark:` variants or raw zinc colours.
+- The brief's `muted` and `champagne` fail WCAG AA as text. They're for decoration only; text uses the `*-ink` and `*-light` variants, which the `subtle` and `accent` tokens already map to.
+- Type: `font-display` (Fraunces) with `text-display-{xl,lg,md,sm}`, and body `font-sans` (Inter Tight) with `text-lead` and `text-eyebrow`. Spacing: `px-gutter`, `py-section`, `max-w-site`.
+- `/styleguide` is a dev-only token reference (404 in production).
+- **Content rules:** everything in `src/data` is sample content with `isSample: true`, and sample stats, quotes and stories must render `<SampleBadge>`. Never add real-sounding fees, exchange rates, transfer times, supported countries, licences or regulators.
+- Images in `public/images` are CC0 960px previews (see `CREDITS.md`). Use them at about half the viewport width or less, through the typed `images` map in `src/data/images.ts`.
+
 ## Animation conventions
 
 - Import GSAP only from `@/lib/gsap`, which registers ScrollTrigger, ScrollSmoother, SplitText and useGSAP once. Never import from `"gsap"` directly. Only client components may import it.

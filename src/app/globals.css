@@ -1,26 +1,155 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────
+   Fastrans design system. Minimal luxury, "private banking" register.
+   Tokens live here (Tailwind v4 has no JS config in this repo).
+   ───────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Palette */
+  --color-obsidian: #111111;
+  --color-obsidian-soft: #1a1a19; /* raised surfaces on dark */
+  --color-ivory: #f3f0e9;
+  --color-ivory-deep: #e9e4d9; /* raised surfaces on light */
+  --color-stone: #b8b2a6;
+  --color-muted: #77766f;
+  --color-champagne: #a48b67;
+  --color-champagne-light: #c9b48f; /* champagne on dark, for AA contrast */
+  /* Brief colours that fail AA as text. Use these *-ink variants for text:
+     muted on ivory is 4.01:1 and champagne on ivory is 2.85:1. */
+  --color-muted-ink: #65645e; /* 5.2:1 on ivory, 4.7:1 on ivory-deep */
+  --color-champagne-ink: #786244; /* 5.1:1 on ivory, 4.6:1 on ivory-deep */
+  --color-muted-light: #8e8d86; /* 5.7:1 on obsidian */
+
+  /* Type families (CSS variables set by next/font in layout.tsx) */
+  --font-display: var(--font-fraunces), "Times New Roman", serif;
+  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+
+  /* Fluid type scale, 375px → 1600px viewport */
+  --text-display-xl: clamp(3.5rem, 1.6rem + 8.1vw, 11rem);
+  --text-display-xl--line-height: 0.92;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-lg: clamp(2.75rem, 1.6rem + 4.9vw, 7rem);
+  --text-display-lg--line-height: 0.95;
+  --text-display-lg--letter-spacing: -0.03em;
+  --text-display-md: clamp(2.25rem, 1.6rem + 2.8vw, 4.5rem);
+  --text-display-md--line-height: 1;
+  --text-display-md--letter-spacing: -0.025em;
+  --text-display-sm: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem);
+  --text-display-sm--line-height: 1.08;
+  --text-display-sm--letter-spacing: -0.02em;
+  --text-lead: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+  --text-lead--line-height: 1.5;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.18em;
+
+  /* Layout */
+  --spacing-gutter: clamp(1.25rem, 0.8rem + 2vw, 3rem);
+  --spacing-section: clamp(6rem, 4rem + 9vw, 14rem);
+  --container-site: 100rem; /* 1600px */
+
+  /* Motion (mirrors src/lib/animations.ts for CSS-only transitions) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --duration-fast: 300ms;
+  --duration-base: 700ms;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: var(--color-ivory);
+  --foreground: var(--color-obsidian);
+  --subtle: var(--color-muted-ink); /* secondary text */
+  --accent: var(--color-champagne-ink); /* accent text and links */
+  --line: rgb(17 17 17 / 0.14); /* hairline borders */
+}
+
+/* Dark sections opt in with data-theme="dark"; child utilities use bg-background / text-foreground. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: var(--color-obsidian);
+  --foreground: var(--color-ivory);
+  --subtle: var(--color-muted-light);
+  --accent: var(--color-champagne-light);
+  --line: rgb(243 240 233 / 0.16);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--color-ivory);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+    overflow-x: clip; /* no horizontal overflow from off-canvas animation */
+  }
+
+  /* Display serif: tight optical sizing for large headlines */
+  .font-display {
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 30, "WONK" 0;
+  }
+
+  ::selection {
+    background: var(--color-champagne);
+    color: var(--color-ivory);
+  }
+
+  /* Visible, on-brand focus ring for keyboard users only */
+  :focus-visible {
+    outline: 2px solid var(--accent); /* 5:1+ on both themes; raw champagne is 2.85:1 on ivory */
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  img {
+    -webkit-user-drag: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+/* Lenis (smooth scroll) recommended base styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Elements revealed by JS start hidden only when JS + motion are available.
+   The `js` class is added by an inline script in layout.tsx; without it
+   (no JS) or under reduced motion, content is always visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    visibility: hidden;
+  }
+}
+
+/* Reduced motion: neutralise CSS transitions/animations site-wide. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

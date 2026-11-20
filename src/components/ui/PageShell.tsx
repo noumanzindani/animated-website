@@ -11,7 +11,7 @@ export function PageShell({
   children?: React.ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-36">
+    <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-36">
       <TextReveal as="h1" onScroll={false} className="text-5xl font-semibold tracking-tight sm:text-7xl">
         {title}
       </TextReveal>

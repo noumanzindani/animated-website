@@ -11,11 +11,11 @@ export function Projects() {
           // Offset every other card for a staggered editorial grid.
           <li key={project.slug} className={i % 2 === 1 ? "md:mt-32" : undefined}>
             <Link href={`/projects/${project.slug}`} className="group block">
-              <ImageReveal src={project.image} alt={project.title} className="aspect-[4/3]" />
+              <ImageReveal src={project.image.src} alt={project.image.alt} className="aspect-[4/3]" />
               <div className="mt-4 flex items-baseline justify-between">
                 <h3 className="text-2xl font-medium group-hover:underline">{project.title}</h3>
                 <span className="text-sm text-zinc-500">
-                  {project.client} · {project.year}
+                  {project.audience}
                 </span>
               </div>
             </Link>

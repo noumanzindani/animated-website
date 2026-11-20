@@ -23,8 +23,8 @@ export function MenuOverlay({ open, onClose }: Props) {
         .from("[data-menu-link]", {
           yPercent: 100,
           duration: reduced ? 0 : duration.base,
-          ease: ease.expo,
-          stagger: stagger.base,
+          ease: ease.out,
+          stagger: stagger.lines,
         }, "-=0.3");
     },
     { scope: root },

@@ -27,8 +27,8 @@ export function TextReveal({ children, as: Tag = "p", className, onScroll = true
         gsap.from(self.lines, {
           yPercent: 110,
           duration: duration.slow,
-          ease: ease.expo,
-          stagger: stagger.base,
+          ease: ease.out,
+          stagger: stagger.lines,
           delay,
           scrollTrigger: onScroll ? { trigger: ref.current, start: "top 85%", once: true } : undefined,
         }),

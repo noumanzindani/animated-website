@@ -31,7 +31,11 @@ async function ServiceDetail({ params }: Pick<PageProps<"/services/[slug]">, "pa
 
   return (
     <PageShell title={item.title} intro={item.summary}>
-      <p className="max-w-2xl leading-7">{item.body}</p>
+      <div className="max-w-2xl space-y-6 leading-7">
+        {item.body.map((p) => (
+          <p key={p}>{p}</p>
+        ))}
+      </div>
     </PageShell>
   );
 }
