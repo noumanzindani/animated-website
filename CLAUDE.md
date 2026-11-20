@@ -42,9 +42,12 @@ The build plan, phase log and decisions are in `docs/PLAN.md`. Read it before st
 ## Animation conventions
 
 - Import GSAP only from `@/lib/gsap`, which registers ScrollTrigger, SplitText and useGSAP once. Never import from `"gsap"` directly. Only client components may import it.
-- Use `useGsap(callback, scopeRef, { desktopOnly })` from `@/hooks/useGsap`. It wraps `useGSAP` plus `gsap.matchMedia`: auto-cleanup, and nothing runs under `prefers-reduced-motion`. Animate with `gsap.from(...)`, so the natural (server-rendered) state is the visible one. Nothing is hidden by CSS ahead of JS: on first load the preloader covers above-the-fold content.
+- Use `useGsap(callback, scopeRef, { desktopOnly })` from `@/hooks/useGsap`. It wraps `useGSAP` plus `gsap.matchMedia`: auto-cleanup, and nothing runs under `prefers-reduced-motion`. Animate with `gsap.from(...)`, so the natural (server-rendered) state is the visible one. Nothing is hidden by CSS ahead of JS. Above-the-fold entrances are gated on the intro (see below), not on CSS pre-hiding.
 - Primitives in `src/components/animations/`: `TextReveal` (`split="lines|words|chars"`, masked), `Reveal` (fade and rise, `stagger` over `[data-reveal-item]` children), `ImageReveal` (clip-path wipe, wraps a server `<Image>`), `Parallax` (desktop only), `CountUp` (server renders the final value), `MagneticButton` (wraps any button or link, fine pointer only). They take server-rendered children, so keep sections as server components.
 - Reuse the easing, duration, stagger and trigger tokens in `@/lib/animations`.
+- Anything that creates animations *later* (signal callbacks, event handlers, timeouts) must be wrapped in the `contextSafe` that `useGsap` passes, or it won't be reverted on unmount or Activity hide.
+- **First-load intro** (`src/lib/intro.ts`): an inline `<head>` script sets `html[data-intro="play"]` before paint (JS on, no reduced motion, first visit this session). Otherwise the preloader stays `display:none`. Components that should enter after it use `introPlaying()` and `onIntroReveal(cb)`. A hydrated component must **not** replay an entrance on the document's first paint when no intro ran, because the server HTML is already visible. See `HeroMotion` (`useSyncExternalStore` hydration check plus `hasNavigated()`).
+- `lockScroll()` returns a release function and is reference counted. Always call the release in cleanup.
 
 ## Things that differ from older Next.js / Tailwind setups
 

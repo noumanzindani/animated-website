@@ -1,8 +1,9 @@
 import Image from "next/image";
-import { ArrowDown } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
 import { TransferCard } from "@/components/ui/TransferCard";
+import { HeroMotion } from "@/components/animations/HeroMotion";
+import { MagneticButton } from "@/components/animations/MagneticButton";
 import { images } from "@/data/images";
 
 /**
@@ -10,45 +11,66 @@ import { images } from "@/data/images";
  * - Mobile/tablet: stacked flow (headline → framed image + card → lead → CTAs).
  * - Desktop: the image frame is pulled out of flow to the right column and the
  *   headline overlaps it slightly (editorial layering).
- * The image is the LCP element, hence `priority`.
+ * - The image is the LCP element, hence `preload`. [data-intro-media] makes
+ *   the preloader wait for it to decode before lifting.
+ * - Motion (entrance after the preloader, desktop parallax) lives in
+ *   HeroMotion and targets the data-hero-* attributes; the markup is
+ *   complete and visible without it.
  */
 export function Hero() {
   return (
-    <section
+    <HeroMotion
       data-theme="dark"
       aria-labelledby="hero-title"
       className="relative isolate overflow-hidden bg-background text-foreground lg:min-h-svh"
     >
       <Container className="flex flex-col pb-12 pt-32 sm:pt-40 lg:min-h-svh lg:pb-10">
-        <p className="text-eyebrow uppercase text-subtle">Cross-border money, reconsidered</p>
+        <p data-hero-eyebrow className="text-eyebrow uppercase text-subtle">
+          Cross-border money, reconsidered
+        </p>
 
-        <h1 id="hero-title" className="relative z-10 mt-8 font-display text-display-xl lg:max-w-[9ch]">
+        <h1 id="hero-title" data-hero-title className="relative z-10 mt-8 font-display text-display-xl lg:max-w-[9ch]">
           Money, moved <em className="text-accent">with care.</em>
         </h1>
 
-        {/* Image frame: in flow on mobile, absolute right column on desktop */}
+        {/* Image frame: in flow on mobile, absolute right column on desktop.
+            The wipe clips the inner box only, so the card (which overhangs it) is never cut. */}
         <div className="relative mt-12 mb-10 sm:mb-16 lg:absolute lg:inset-y-28 lg:right-gutter lg:m-0 lg:w-[38vw] xl:w-[34vw]">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-sm sm:aspect-[16/10] lg:aspect-auto lg:h-full">
-            <Image
-              src={images.heroLightTrails.src}
-              alt={images.heroLightTrails.alt}
-              fill
-              preload
-              sizes="(min-width: 1280px) 34vw, (min-width: 1024px) 38vw, 100vw"
-              className="object-cover object-[60%_50%]"
-            />
+          <div
+            data-hero-frame
+            data-intro-media
+            className="relative aspect-[4/5] overflow-hidden rounded-sm sm:aspect-[16/10] lg:aspect-auto lg:h-full"
+          >
+            {/* Oversized drift layer for the parallax, so edges never show while it moves. */}
+            <div data-hero-drift className="absolute inset-x-0 -top-[6%] -bottom-[6%]">
+              <Image
+                src={images.heroLightTrails.src}
+                alt={images.heroLightTrails.alt}
+                fill
+                preload
+                sizes="(min-width: 1280px) 34vw, (min-width: 1024px) 38vw, 100vw"
+                className="object-cover object-[60%_50%]"
+              />
+            </div>
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/10 to-transparent" />
           </div>
-          <TransferCard className="absolute -bottom-10 left-4 origin-bottom-left scale-[0.85] sm:left-auto sm:right-6 sm:scale-100 lg:-left-24 lg:bottom-16 lg:right-auto" />
+          <div
+            data-hero-card
+            className="absolute -bottom-10 left-4 origin-bottom-left sm:left-auto sm:right-6 lg:-left-24 lg:bottom-16 lg:right-auto"
+          >
+            <TransferCard className="origin-bottom-left scale-[0.85] sm:scale-100" />
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col gap-10 lg:mt-auto lg:max-w-[46%]">
-          <p className="max-w-md text-lead text-subtle text-pretty">
+          <p data-hero-fade className="max-w-md text-lead text-subtle text-pretty">
             Fastrans is a calmer way to send, receive and hold money across borders, with every detail visible
             before you commit.
           </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <ButtonLink href="/contact">Get early access</ButtonLink>
+          <div data-hero-fade className="flex flex-wrap items-center gap-4">
+            <MagneticButton>
+              <ButtonLink href="/contact">Get early access</ButtonLink>
+            </MagneticButton>
             <ButtonLink href="/services" variant="outline">
               Explore the product
             </ButtonLink>
@@ -56,15 +78,16 @@ export function Hero() {
         </div>
 
         <a
+          data-hero-fade
           href="#manifesto"
-          className="mt-12 hidden items-center gap-3 self-start text-eyebrow uppercase text-subtle hover:text-foreground lg:flex"
+          className="group mt-12 hidden items-center gap-4 self-start text-eyebrow uppercase text-subtle transition-colors hover:text-foreground lg:flex"
         >
-          <span className="grid size-10 place-items-center rounded-full border border-line">
-            <ArrowDown className="size-4" strokeWidth={1.5} aria-hidden />
+          <span aria-hidden className="relative block h-12 w-px overflow-hidden bg-line">
+            <span className="absolute inset-x-0 top-0 block h-1/3 bg-highlight motion-safe:animate-[scroll-cue_2.4s_var(--ease-in-out-quart)_infinite]" />
           </span>
-          Scroll
+          Scroll to explore
         </a>
       </Container>
-    </section>
+    </HeroMotion>
   );
 }

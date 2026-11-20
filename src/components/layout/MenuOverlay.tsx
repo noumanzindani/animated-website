@@ -1,17 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { REDUCED_MOTION, duration, ease, stagger } from "@/lib/animations";
+import { DESKTOP, REDUCED_MOTION, duration, ease, stagger } from "@/lib/animations";
 import { legalNav, mainNav } from "@/data/navigation";
 import { CONTACT_EMAIL } from "@/lib/constants";
 import { lockScroll } from "@/lib/scroll";
 
-type Props = { open: boolean; onClose: () => void };
+type Props = {
+  open: boolean;
+  onClose: () => void;
+  /** The toggle button: focus returns here when the menu closes. */
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
+};
 
-/** Full-screen mobile/tablet menu. Reversible timeline; Escape closes. */
-export function MenuOverlay({ open, onClose }: Props) {
+/** Everything outside the header and overlay is made inert while the menu is open. */
+const BACKGROUND = "body > *:not(header):not(#menu-overlay):not(script):not(next-route-announcer)";
+
+/**
+ * Full-screen mobile/tablet menu.
+ * - Reversible timeline (curtain, then staggered links); closes a little faster than it opens.
+ * - Focus moves to the first link on open and back to the toggle on close;
+ *   the page behind is inert and scroll-locked. Escape closes.
+ * - Closes itself if the viewport grows to the desktop layout (where the toggle is hidden).
+ */
+export function MenuOverlay({ open, onClose, returnFocusRef }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline>(null);
 
@@ -24,24 +38,53 @@ export function MenuOverlay({ open, onClose }: Props) {
         .set(root.current, { autoAlpha: 1 })
         .from(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: d, ease: ease.inOut })
         .from("[data-menu-item]", { yPercent: 110, duration: reduced ? 0 : duration.base, ease: ease.out, stagger: stagger.lines }, "-=0.35")
-        .from("[data-menu-meta]", { autoAlpha: 0, duration: reduced ? 0 : duration.fast }, "-=0.4");
+        .from("[data-menu-rule]", { scaleX: 0, transformOrigin: "left center", duration: reduced ? 0 : duration.base, ease: ease.out }, "<0.1")
+        .from("[data-menu-meta]", { autoAlpha: 0, y: 12, duration: reduced ? 0 : duration.fast }, "-=0.5");
     },
     { scope: root },
   );
 
   useEffect(() => {
-    if (open) tl.current?.play();
-    else tl.current?.reverse();
-    // The page behind must not scroll while the menu covers it.
-    lockScroll(open);
-    return () => lockScroll(false);
-  }, [open]);
+    const overlay = root.current;
+    if (!open || !overlay) {
+      tl.current?.timeScale(1.6).reverse();
+      return;
+    }
+    const timeline = tl.current;
+    if (timeline) {
+      timeline.timeScale(1).play();
+      // Render now, so the overlay is visible before focus moves into it.
+      timeline.time(Math.max(timeline.time(), 0.001));
+    }
+
+    // The page behind must neither scroll nor receive focus while the menu covers it.
+    const release = lockScroll();
+    const background = Array.from(document.querySelectorAll<HTMLElement>(BACKGROUND)).filter((el) => !el.inert);
+    background.forEach((el) => (el.inert = true));
+    overlay.querySelector<HTMLElement>("[data-menu-item]")?.focus({ preventScroll: true });
+
+    const toggle = returnFocusRef.current;
+    return () => {
+      release();
+      background.forEach((el) => (el.inert = false));
+      // Return focus to the toggle if it was inside the menu (or got dropped to <body>).
+      if (overlay.contains(document.activeElement) || document.activeElement === document.body) {
+        toggle?.focus({ preventScroll: true });
+      }
+    };
+  }, [open, returnFocusRef]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const desktop = window.matchMedia(DESKTOP);
+    const onResize = () => desktop.matches && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    desktop.addEventListener("change", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onResize);
+    };
   }, [open, onClose]);
 
   return (
@@ -60,7 +103,7 @@ export function MenuOverlay({ open, onClose }: Props) {
                 data-menu-item
                 href={item.href}
                 onClick={onClose}
-                className="flex items-baseline gap-4 font-display text-display-lg hover:text-accent"
+                className="flex items-baseline gap-4 font-display text-display-lg transition-colors hover:text-accent"
               >
                 <span className="text-sm text-accent">{String(i + 1).padStart(2, "0")}</span>
                 {item.label}
@@ -69,7 +112,8 @@ export function MenuOverlay({ open, onClose }: Props) {
           ))}
         </ul>
       </nav>
-      <div data-menu-meta className="flex flex-wrap items-end justify-between gap-6 border-t border-line pt-6 text-sm text-subtle">
+      <div data-menu-rule aria-hidden className="h-px bg-line" />
+      <div data-menu-meta className="flex flex-wrap items-end justify-between gap-6 pt-6 text-sm text-subtle">
         <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground">
           {CONTACT_EMAIL}
         </a>

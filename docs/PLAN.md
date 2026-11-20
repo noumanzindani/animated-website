@@ -176,6 +176,47 @@ The brief was written for a generic corporate firm. For a money-transfer app the
 
 Primitives exist but are not yet applied to sections. Phases 5 and 6 apply them. The Preloader is still the Phase 1 counter: Phase 5 rebuilds it around the emblem, with real readiness instead of a fixed delay.
 
-## Phases 5–9
+## Phase 5: Preloader, hero and navigation motion ✅ (2026-11-20)
+
+### Done
+
+- **Intro gate (`src/lib/intro.ts`):** a tiny inline script in `<head>` (pattern from the bundled "preventing flash before hydration" guide) decides before first paint whether the preloader plays. It plays only when JS runs, there is no reduced-motion preference, and it hasn't played this browser session (`sessionStorage`). Otherwise the preloader markup is `display:none` from the first byte, so no-JS, reduced-motion and repeat visits never see it and nothing flashes. `<html>` has `suppressHydrationWarning`; the preloader re-applies the attribute after Strict Mode's dev remount resets it.
+- **Preloader:** the emblem's three bars sweep in, then the wordmark rises and a teal progress hairline fills. This intro is CSS, so it animates from first paint even before hydration. JS then waits for the CSS intro to finish, plus fonts and the hero image decode (`[data-intro-media]`), with a 1.25s floor and a 2.5s ceiling on assets. The bars then shoot forward and the curtain lifts. It signals `revealIntro()` as the curtain starts, so the hero and nav animate in underneath it. A CSS failsafe hides it after about 4.5s if the bundle never hydrates. JS scroll lock (not CSS) holds during the intro, so a failed bundle can't leave the page unscrollable.
+- **Hero (`HeroMotion` client wrapper; content stays server-rendered):** eyebrow rises, headline words rise through line masks (SplitText created at play time, reverted on completion), the image box wipes up while the photo settles from a zoom, the transfer card lifts in with a slight rotation, then copy, CTAs and scroll cue stagger in. Desktop scroll parallax: the image drifts in an oversized layer and the headline rises slightly. New scroll cue: a hairline track with a travelling teal segment (CSS, motion-safe only).
+  - **When the entrance plays:** after the preloader, on any client-side navigation to home, and on Activity re-show after navigating back. **Never** on a hydrated first paint without a preloader (a reload in the same session), because the server HTML is already on screen. Hydration is detected with `useSyncExternalStore`'s server snapshot, and "first paint" with `hasNavigated()` from the route listener, which is deterministic under Strict Mode.
+- **Navigation:** active section keeps its underline and gets `aria-current="page"` (`usePathname` inside Suspense, with a fallback without the active state). Magnetic "Get early access". Drops in as the preloader lifts. Tucks away when scrolling down past 160px and returns on any scroll up; always shown near the top, while the menu is open, and whenever keyboard focus (`:focus-visible`) is inside it.
+- **Menu overlay:** focus moves to the first link on open and returns to the toggle on close. Everything except the header and overlay is `inert` while open. Ref-counted scroll lock. Closes faster than it opens. Closes itself when the viewport crosses into the desktop layout. A rule under the links draws in.
+- **Infrastructure:** `useGsap` now passes `contextSafe` for anything created later (signal callbacks, handlers), so it is still reverted with the component. `lockScroll()` is ref-counted and returns a release function (it previously let the menu's mount unlock other locks, and could strand `overflow:hidden` if Lenis appeared between lock and unlock). `html { scrollbar-gutter: stable }` so locking never shifts the layout; the gutter is painted navy while a navy overlay covers the page.
+
+### Validation (Chromium, dev; 1440px and 390px)
+
+| Scenario | Result |
+|---|---|
+| First visit (session cleared) | Preloader lifts at about 2.4s (dev); the hero entrance and nav drop-in start under the lifting curtain. Scroll locked during, released after |
+| Reload, same session | No preloader, hero untouched (no split, no inline styles) |
+| Land on /about, then home | Entrance plays on client mount |
+| Home → Product → home (Activity re-show) | Entrance plays once: 8 split fragments, not doubled; reverted after |
+| Reduced motion | No `data-intro`, no preloader, no hero or nav transforms, native scroll |
+| JS disabled | No overlay; full page visible |
+| Inline script ran but JS chunks blocked | Overlay hidden by the failsafe at about 4.5s; page scrolls |
+| Hide-on-scroll | Hides on scroll down, returns on scroll up and on keyboard Tab into the header |
+| Menu at 390px | Focus to first link, background inert, scroll locked; Escape closes and returns focus; resize to desktop closes; link navigation lands at top with everything restored |
+
+- `tsc`, lint and `next build` (24 pages) pass. The production HTML has the intro script inside `<head>` and `aria-current` on inner pages.
+- Console clean across all runs.
+
+### Fixed during validation
+
+- The hero played under the preloader in dev: a timeout-based "first pass" guard lost the race with Strict Mode's re-run. Replaced it with the deterministic `hasNavigated()`.
+- The nav never hid after a mouse click on a nav link, because the click leaves focus in the header. The visibility rule now checks `:focus-visible` only.
+- With a CSS scroll lock, a failed bundle left the page unscrollable: the CSS compiler drops `overflow` from keyframes, so the failsafe couldn't release it. Scroll locking moved to JS.
+- The reserved scrollbar gutter showed as a light strip beside the open menu (desktop-style scrollbars). Fixed with `html:has(#menu-overlay:not([inert]))`.
+
+### Not yet verified
+
+- Production-build timing in a real browser. Browser automation dropped at the end of the session. Re-check in Phase 9, including on throttled CPU and network.
+- Safari and Firefox.
+
+## Phases 6–9
 
 Plans are written at the start of each phase.

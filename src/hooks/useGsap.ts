@@ -10,6 +10,19 @@ type Options = {
   desktopOnly?: boolean;
 };
 
+type Safe = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => void;
+
+type Ctx = {
+  gsap: typeof gsap;
+  scope: HTMLElement;
+  /**
+   * Wrap any function that creates animations LATER (event handlers,
+   * timeouts, signal callbacks) so what it creates is still recorded and
+   * reverted with this component. Synchronous code doesn't need it.
+   */
+  contextSafe: Safe;
+};
+
 /**
  * The one entry point for component animations.
  * - Scoped to `scope` (selector strings resolve inside it).
@@ -19,7 +32,7 @@ type Options = {
  *   reverted automatically on unmount via gsap.context/matchMedia.
  */
 export function useGsap(
-  callback: (ctx: { gsap: typeof gsap; scope: HTMLElement }) => void | (() => void),
+  callback: (ctx: Ctx) => void | (() => void),
   scope: RefObject<HTMLElement | null>,
   { dependencies = [], desktopOnly = false }: Options = {},
 ) {
@@ -30,7 +43,10 @@ export function useGsap(
       const mm = gsap.matchMedia();
       const query = desktopOnly ? `${DESKTOP} and (prefers-reduced-motion: no-preference)` : "(prefers-reduced-motion: no-preference)";
       // Under reduced motion no query matches, so content keeps its natural, visible state.
-      mm.add(query, () => callback({ gsap, scope: el }));
+      mm.add(query, (_context, contextSafe) => {
+        const safe: Safe = (fn) => (contextSafe ? (contextSafe(fn) as typeof fn) : fn);
+        return callback({ gsap, scope: el, contextSafe: safe });
+      });
       return () => mm.revert();
     },
     { scope, dependencies },

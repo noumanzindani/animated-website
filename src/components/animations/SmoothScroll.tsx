@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { REDUCED_MOTION } from "@/lib/animations";
 import { getLenis, resetScroll, setLenis } from "@/lib/scroll";
+import { trackPathname } from "@/lib/intro";
 
 /**
  * Lenis smooth scrolling, synced to GSAP:
@@ -56,6 +57,7 @@ export function SmoothScroll() {
 function RouteScrollSync() {
   const pathname = usePathname();
   useEffect(() => {
+    trackPathname(pathname);
     if (getLenis()) resetScroll();
     // Wait a frame so the new page's layout exists before measuring.
     const id = requestAnimationFrame(() => ScrollTrigger.refresh());

@@ -137,6 +137,81 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
+/* Reserve the scrollbar's space so locking scroll (preloader, menu) never
+   shifts the layout sideways when the scrollbar disappears and returns. */
+html {
+  scrollbar-gutter: stable;
+}
+/* While a navy overlay covers the page, the empty gutter should match it. */
+html:has(#menu-overlay:not([inert])) {
+  background: var(--color-navy);
+}
+
+/* ── Preloader (see Preloader.tsx and lib/intro.ts) ──
+   Hidden unless the pre-paint script opted in with html[data-intro="play"]:
+   no JS, reduced motion and repeat visits never see it. Its intro runs in
+   CSS so it animates from first paint, before hydration. The failsafe hides
+   it if the app never hydrates; JS cancels the failsafe once it takes over. */
+[data-preloader] {
+  display: none;
+}
+/* Scroll is locked by JS (lockScroll) once it takes over, not here: a CSS
+   lock would outlive a failed bundle, since overflow can't be animated off
+   by the failsafe. */
+html[data-intro="play"] {
+  background: var(--color-navy); /* the reserved scrollbar gutter matches the overlay */
+}
+html[data-intro="play"] [data-preloader] {
+  display: flex;
+  animation: preloader-failsafe 0.5s ease 4.5s forwards;
+}
+.preloader-bar {
+  transform-box: fill-box;
+  animation: preloader-bar-in 0.9s var(--ease-out-expo) calc(0.1s + var(--i) * 0.12s) both;
+}
+.preloader-word {
+  animation: preloader-rise 0.9s var(--ease-out-expo) 0.35s both;
+}
+.preloader-progress {
+  animation: preloader-progress 1.8s var(--ease-out-expo) 0.2s both;
+}
+@keyframes preloader-bar-in {
+  from {
+    opacity: 0;
+    transform: translateX(-45%);
+  }
+}
+@keyframes preloader-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes preloader-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.8);
+  }
+}
+@keyframes preloader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Hero scroll cue: a short segment travelling down a hairline track. */
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(250%);
+  }
+}
+
 /* ── Route transitions (React <ViewTransition>, see PageTransition.tsx) ──
    Outgoing page dims and sinks; incoming page wipes up over it. */
 ::view-transition {
