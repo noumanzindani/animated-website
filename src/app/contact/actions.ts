@@ -14,16 +14,18 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   // Honeypot: real users never see or fill this field.
   if (formData.get("company")) return { status: "validated" };
 
-  const parsed = contactSchema.safeParse({
-    name: formData.get("name"),
-    email: formData.get("email"),
-    topic: formData.get("topic"),
-    message: formData.get("message"),
+  const text = (key: string) => String(formData.get(key) ?? "").slice(0, 4000);
+  const values = {
+    name: text("name"),
+    email: text("email"),
+    topic: text("topic"),
+    message: text("message"),
     consent: formData.get("consent") === "on",
-  });
+  };
+  const parsed = contactSchema.safeParse(values);
 
   if (!parsed.success) {
-    return { status: "error", fieldErrors: z.flattenError(parsed.error).fieldErrors };
+    return { status: "error", fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
   // ── Delivery goes here (e.g. Resend, a CRM API). Use parsed.data. ──

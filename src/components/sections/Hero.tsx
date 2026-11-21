@@ -29,8 +29,11 @@ export function Hero() {
           Cross-border money, reconsidered
         </p>
 
-        <h1 id="hero-title" data-hero-title className="relative z-10 mt-8 font-display text-display-xl lg:max-w-[9ch]">
-          Money, moved <em className="text-accent">with care.</em>
+        {/* Explicit lines, not a ch-based max-width: "ch" changes with the
+            font, so the headline re-wrapped (and the hero jumped) when Sora
+            replaced its fallback on slow connections. */}
+        <h1 id="hero-title" data-hero-title className="relative z-10 mt-8 font-display text-display-xl">
+          <span className="block">Money, moved</span> <em className="block text-accent">with care.</em>
         </h1>
 
         {/* Image frame: in flow on mobile, absolute right column on desktop.

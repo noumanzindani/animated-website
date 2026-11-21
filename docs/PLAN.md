@@ -320,6 +320,40 @@ Headless Chrome via a local Playwright script (the browser MCP stayed disconnect
 - In dev, a mid-page reload is still off by one pin distance, because Strict Mode's mount, unmount, mount sequence fights the compensation. Production is exact.
 - Reveal burst on first visit under CPU throttling (Phase 8).
 
-## Phases 8–9
+## Phase 8: Performance and accessibility ✅ (2026-11-21)
 
-Plans are written at the start of each phase.
+Measured with headless Chrome through local Playwright and CDP. Lighthouse isn't installed and wasn't downloaded, so Core Web Vitals were collected with `PerformanceObserver` (LCP, CLS, long tasks as a TBT stand-in). Throttled runs used 4× CPU and about 1.6 Mbps with 150ms latency. axe-core 4.14 came from `node_modules`.
+
+### Performance
+
+- **Diagnosis.** The animation layer was about 15% of main-thread time; the rest is Next and React startup and hydration, which every page pays. Route splitting works: the form, zod and RHF chunk only arrives through idle Link prefetch, never in a page's own HTML. Per-page JS is about 265KB gz including prefetch. CSS 11KB, fonts 77KB.
+- **Lazy entrance building** (`useGsap` `entrance`): below-the-fold entrances are built when within one viewport of view (IntersectionObserver, `rootMargin` bottom 100%), not all at load or at the preloader reveal. If one reaches the screen before it could be prepared (an instant jump), it stays as rendered. Forced layouts fell from 133 to 53 and style recalcs from 438 to 265 on home load.
+- **Client-navigation correctness.** Mid-commit, the scroll position is transient: it sat at the new page's very bottom. After a navigation the lazy build judges "below the fold" by document position, and starts observing two frames later, after the reset. `HorizontalGallery` compensates scroll only on first paint and on media changes, never after a navigation (that compensation had pushed scroll to the bottom and fired reveals early). `useGsap` now passes `firstPaint`, `mediaChange` and `disposing()`.
+- **CLS fix.** The hero headline used `max-w-[9ch]`. `ch` depends on the font, so when Sora replaced its fallback on slow connections the headline re-wrapped and the hero shifted (CLS 0.102 in about half the throttled runs). It now uses two explicit lines. CLS has been 0 on every run since.
+- **Results** (production, home / about / contact):
+  - Full speed: LCP 1.5s / 0.9s / 0.8s. TBT 328 / 181 / 166ms (home was 771). Longest task 228ms (was 458). CLS 0.
+  - 4× CPU plus slow network:
+    - Home: first visit LCP 2.6s, TBT 4.7s, CLS 0. Reload LCP 4.1s, TBT 3.6s, CLS 0. Before Phase 8: TBT about 8.3s, CLS up to 0.102.
+    - Contact: first visit LCP 3.7s, TBT 5.5s. Reload LCP 2.1s, TBT 4.4s, CLS 0. One run hit TBT 10s from machine load, which full-speed runs rule out as a regression.
+  - Throttled numbers on this machine vary by ±40% between runs.
+
+### Accessibility
+
+- **axe** (WCAG 2.0/2.1/2.2 A and AA plus best practice) on 11 routes at 1440 and 390 under reduced motion, and on home, about and contact with motion after scrolling every entrance in: **0 violations** after fixes. Fixed:
+  - Heading order on /projects: cards were h3 under the h1; `StoryCard` now takes `headingLevel`.
+  - The article metadata `<dl>` contained a non-dt/dd child; the badge moved outside it.
+  - The 404 had no `main` landmark or skip-link target; added `app/not-found.tsx` using `PageShell`.
+- **Keyboard** walk of 10 routes at both widths: order follows the layout; nothing invisible, off-screen or zero-size takes focus; every stop shows a ring. Fixed:
+  - The skip link left focus on `<body>`, because Lenis intercepts anchors and `main` wasn't focusable. Now a `SkipLink` client component focuses the *visible* `main#main` (Activity keeps hidden copies), and `main` has `tabIndex={-1}`. It still works as a plain link without JS.
+  - Contact fields' only focus cue was a 1px slate-to-navy underline. Now a 2px accent line.
+- **Contact form.** With JS: errors are linked through `aria-describedby`, `aria-invalid` is set, focus goes to the first invalid field, and success focuses the confirmation. Without JS it now fully works:
+  - The default topic is server-rendered (`defaultChecked`); it was RHF-only, so every no-JS submission failed with "choose a topic".
+  - The server returns the submitted values on error, so the form is refilled instead of cleared.
+
+### Still unverified
+
+- Lighthouse itself, real devices, Safari and Firefox, and a screen reader by ear (axe and the accessibility tree only).
+
+## Phase 9
+
+Plan written at the start of the phase.

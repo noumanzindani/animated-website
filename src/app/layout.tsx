@@ -3,6 +3,7 @@ import { Inter_Tight, Sora } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SkipLink } from "@/components/layout/SkipLink";
 import { Preloader } from "@/components/animations/Preloader";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { Cursor } from "@/components/animations/Cursor";
@@ -41,12 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
       <body className="min-h-svh">
-        <a
-          href="#main"
-          className="fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-navy px-5 py-3 text-sm text-mist focus-visible:translate-y-0"
-        >
-          Skip to content
-        </a>
+        <SkipLink />
         <SmoothScroll />
         <Preloader />
         <Navbar />

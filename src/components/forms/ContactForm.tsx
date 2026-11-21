@@ -20,7 +20,7 @@ const initialState: ContactState = { status: "idle" };
 
 const fieldClass =
   "mt-3 w-full border-0 border-b border-subtle bg-transparent px-0 py-3 text-lg text-foreground placeholder:text-subtle/70 " +
-  "transition-colors focus:border-foreground focus:outline-none focus-visible:outline-none aria-[invalid=true]:border-[#9b3b2f]";
+  "transition-colors focus:border-accent focus:shadow-[0_1px_0_0_var(--accent)] focus:outline-none focus-visible:outline-none aria-[invalid=true]:border-[#9b3b2f]";
 
 /**
  * Progressive enhancement: the <form> posts to the server action natively
@@ -40,6 +40,8 @@ export function ContactForm() {
   });
 
   const serverErrors = state.status === "error" ? state.fieldErrors : {};
+  // Without JS the form is re-rendered by the server after each submit: refill it.
+  const prev = state.status === "error" ? state.values : undefined;
   const errorFor = (field: ContactField) => errors[field]?.message ?? serverErrors[field]?.[0];
 
   if (state.status === "validated") return <SubmittedMessage />;
@@ -61,10 +63,10 @@ export function ContactForm() {
 
       <div className="grid gap-10 sm:grid-cols-2">
         <Field label="Name" id="name" error={errorFor("name")}>
-          <input id="name" type="text" autoComplete="name" className={fieldClass} {...aria("name", errorFor("name"))} {...register("name")} />
+          <input id="name" type="text" autoComplete="name" className={fieldClass} defaultValue={prev?.name} {...aria("name", errorFor("name"))} {...register("name")} />
         </Field>
         <Field label="Email" id="email" error={errorFor("email")}>
-          <input id="email" type="email" autoComplete="email" className={fieldClass} {...aria("email", errorFor("email"))} {...register("email")} />
+          <input id="email" type="email" autoComplete="email" className={fieldClass} defaultValue={prev?.email} {...aria("email", errorFor("email"))} {...register("email")} />
         </Field>
       </div>
 
@@ -73,7 +75,14 @@ export function ContactForm() {
         <div className="mt-5 flex flex-wrap gap-3">
           {CONTACT_TOPICS.map((t) => (
             <label key={t.value} className="cursor-pointer">
-              <input type="radio" value={t.value} className="peer sr-only" {...register("topic")} />
+              <input
+                type="radio"
+                value={t.value}
+                // Server-rendered default, so the form is valid without JS too.
+                defaultChecked={(prev?.topic || "early-access") === t.value}
+                className="peer sr-only"
+                {...register("topic")}
+              />
               <span className="inline-flex rounded-full border border-subtle px-5 py-2.5 text-sm transition-colors peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent hover:border-foreground">
                 {t.label}
               </span>
@@ -84,7 +93,7 @@ export function ContactForm() {
       </fieldset>
 
       <Field label="Message" id="message" error={errorFor("message")}>
-        <textarea id="message" rows={5} className={cn(fieldClass, "resize-y")} {...aria("message", errorFor("message"))} {...register("message")} />
+        <textarea id="message" rows={5} className={cn(fieldClass, "resize-y")} defaultValue={prev?.message} {...aria("message", errorFor("message"))} {...register("message")} />
       </Field>
 
       <div>
@@ -92,6 +101,7 @@ export function ContactForm() {
           <input
             type="checkbox"
             className="-mt-0.5 size-6 shrink-0 cursor-pointer accent-[var(--accent)]"
+            defaultChecked={prev?.consent}
             {...aria("consent", errorFor("consent"))}
             {...register("consent")}
           />

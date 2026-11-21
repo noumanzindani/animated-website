@@ -25,7 +25,7 @@ export function PageShell({
   className?: string;
 }) {
   return (
-    <main id="main" className={cn("flex-1 pb-section", className)}>
+    <main id="main" tabIndex={-1} className={cn("outline-none flex-1 pb-section", className)}>
       <Container as="header" className="pt-40 sm:pt-48">
         {eyebrow && (
           <Reveal y={16}>

@@ -43,6 +43,7 @@ async function InsightDetail({ params }: Pick<PageProps<"/insights/[slug]">, "pa
       title={item.title}
       lead={item.summary}
       aside={
+        <>
         <dl className="grid grid-cols-2 gap-4 text-sm">
           <div>
             <dt className="text-subtle">Published</dt>
@@ -54,10 +55,12 @@ async function InsightDetail({ params }: Pick<PageProps<"/insights/[slug]">, "pa
             <dt className="text-subtle">Reading time</dt>
             <dd className="mt-1">{item.readingMinutes} minutes</dd>
           </div>
-          <div className="col-span-2">
-            <SampleBadge show={item.isSample} />
-          </div>
         </dl>
+        {/* Outside the <dl>: a definition list may only contain dt/dd groups. */}
+        <div className="mt-4">
+          <SampleBadge show={item.isSample} />
+        </div>
+        </>
       }
     >
       <Container>

@@ -10,12 +10,15 @@ export function StoryCard({
   story,
   index,
   eager = false,
+  headingLevel: H = "h3",
   className,
 }: {
   story: Project;
   index: number;
   /** Load immediately: set on a card that is the page's largest above-the-fold image. */
   eager?: boolean;
+  /** h2 when the cards sit directly under the page h1 (the /projects index). */
+  headingLevel?: "h2" | "h3";
   className?: string;
 }) {
   return (
@@ -37,11 +40,11 @@ export function StoryCard({
         </span>
         <SampleBadge show={story.isSample} />
       </div>
-      <h3 className="mt-4 font-display text-display-sm">
+      <H className="mt-4 font-display text-display-sm">
         <Link href={`/projects/${story.slug}`} className="after:absolute after:inset-0">
           {story.title}
         </Link>
-      </h3>
+      </H>
       <p className="mt-3 max-w-sm text-subtle text-pretty">{story.summary}</p>
       <ArrowUpRight
         aria-hidden

@@ -74,7 +74,7 @@ export default function StyleguidePage() {
   if (process.env.NODE_ENV === "production") notFound();
 
   return (
-    <main id="main" className="pt-32">
+    <main id="main" tabIndex={-1} className="outline-none pt-32">
       <Container className="pb-24">
         <Specimen />
         <div className="mt-24 grid grid-cols-2 gap-4 sm:grid-cols-5">

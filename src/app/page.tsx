@@ -12,7 +12,7 @@ import { ContactCTA } from "@/components/sections/ContactCTA";
 // Preloader, navigation and footer are rendered by the root layout.
 export default function Home() {
   return (
-    <main id="main" className="flex-1">
+    <main id="main" tabIndex={-1} className="outline-none flex-1">
       <Hero />
       <BrandIntro />
       <About />

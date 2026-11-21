@@ -3,7 +3,7 @@ import { Container } from "./Container";
 /** Suspense fallback for detail pages while URL-dependent content streams in. */
 export function PageSkeleton() {
   return (
-    <main id="main" aria-busy="true" className="flex-1 pb-section">
+    <main id="main" tabIndex={-1} aria-busy="true" className="outline-none flex-1 pb-section">
       <Container className="animate-pulse pt-40 sm:pt-48">
         <div className="h-3 w-32 rounded-full bg-line" />
         <div className="mt-8 h-24 w-3/4 max-w-3xl rounded-sm bg-line" />

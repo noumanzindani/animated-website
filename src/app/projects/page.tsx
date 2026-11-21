@@ -28,7 +28,7 @@ export default function ProjectsPage() {
     >
       <Container className="grid gap-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
         {projects.map((story, i) => (
-          <StoryCard key={story.slug} story={story} index={i} eager={i === 0} className={i === 1 ? "lg:mt-24" : undefined} />
+          <StoryCard key={story.slug} story={story} index={i} eager={i === 0} headingLevel="h2" className={i === 1 ? "lg:mt-24" : undefined} />
         ))}
       </Container>
     </PageShell>

@@ -29,6 +29,11 @@ export type ContactField = keyof ContactInput;
 
 export type ContactState =
   | { status: "idle" }
-  | { status: "error"; fieldErrors: Partial<Record<ContactField, string[]>> }
+  | {
+      status: "error";
+      fieldErrors: Partial<Record<ContactField, string[]>>;
+      /** What was submitted, so a no-JS round trip can refill the form. */
+      values: { name: string; email: string; topic: string; message: string; consent: boolean };
+    }
   /** Validated on the server but NOT delivered: no provider configured yet. */
   | { status: "validated" };

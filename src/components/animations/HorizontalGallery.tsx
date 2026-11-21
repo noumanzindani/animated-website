@@ -34,7 +34,7 @@ export function HorizontalGallery({
   const ref = useRef<HTMLDivElement>(null);
 
   useGsap(
-    ({ gsap, scope }) => {
+    ({ gsap, scope, firstPaint, mediaChange, disposing }) => {
       const track = scope.firstElementChild as HTMLElement;
       const pinTarget = (scope.closest("section") ?? scope) as HTMLElement;
       // clip, not hidden: a hidden box still scrolls itself to a focused
@@ -57,9 +57,11 @@ export function HorizontalGallery({
       const st = tween.scrollTrigger as ScrollTrigger;
 
       // Pinning adds the travel distance as spacing below the section. If the
-      // section is already above the viewport (reload restored mid-page,
-      // resize across the breakpoint), keep what's on screen in place by
-      // shifting the scroll position by the same amount; undo it on revert.
+      // section is already above the viewport, keep what's on screen in place
+      // by shifting the scroll position by the same amount; undo it when the
+      // pin is removed. Only for a hard load (reload / #hash restored mid-page)
+      // and resizes across the breakpoint: after a client navigation the page
+      // resets to the top, and the scroll position mid-commit is transient.
       const compensate = (sign: 1 | -1) => {
         if (pinTarget.getBoundingClientRect().bottom > 0) return;
         const by = sign * (st.end - st.start);
@@ -69,7 +71,7 @@ export function HorizontalGallery({
         if (lenis) lenis.scrollTo(window.scrollY + by, { immediate: true, force: true });
         else window.scrollTo(0, window.scrollY + by);
       };
-      compensate(1);
+      if (firstPaint || mediaChange) compensate(1);
 
       const onFocusIn = (e: FocusEvent) => {
         const item = (e.target as HTMLElement).closest<HTMLElement>("[data-gallery-item]");
@@ -84,8 +86,8 @@ export function HorizontalGallery({
       scope.addEventListener("focusin", onFocusIn);
       return () => {
         scope.removeEventListener("focusin", onFocusIn);
-        // Runs before the pin is reverted: spacing is about to disappear.
-        compensate(-1);
+        // Resize below the breakpoint: the spacing is about to disappear.
+        if (!disposing()) compensate(-1);
       };
     },
     ref,

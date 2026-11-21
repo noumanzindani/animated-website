@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type RefObject } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { DESKTOP } from "@/lib/animations";
 import { hasNavigated, introPlaying, onIntroReveal } from "@/lib/intro";
 
@@ -19,6 +19,7 @@ type Options = {
    * - first paint without it (reload, failsafe): run only if the element
    *   is entirely below the viewport (it will animate when scrolled to);
    *   anything already visible stays as rendered.
+   * Below-the-fold entrances are built lazily, one viewport ahead.
    */
   entrance?: boolean;
 };
@@ -34,6 +35,12 @@ type Ctx = {
    * reverted with this component. Synchronous code doesn't need it.
    */
   contextSafe: Safe;
+  /** This instance's server HTML is what's on screen (hydration, no navigation yet). */
+  firstPaint: boolean;
+  /** Re-run because a media condition changed (resize), not a mount. */
+  mediaChange: boolean;
+  /** True while the component is unmounting or being hidden (cleanup is not a resize). */
+  disposing: () => boolean;
 };
 
 type Cleanup = void | (() => void);
@@ -75,31 +82,74 @@ export function useGsap(
       const el = scope.current;
       if (!el) return;
       const mm = gsap.matchMedia();
+      const firstPaint = wasHydrated && !hasNavigated();
+      let settingUp = true;
+      let disposing = false;
       const query = [desktopOnly && DESKTOP, media, "(prefers-reduced-motion: no-preference)"].filter(Boolean).join(" and ");
       // Under reduced motion no query matches, so content keeps its natural, visible state.
       mm.add(query, (_context, contextSafe) => {
         const safe: Safe = (fn) => (contextSafe ? (contextSafe(fn) as typeof fn) : fn);
-        const run = () => callback({ gsap, scope: el, contextSafe: safe });
-        if (!entrance || !wasHydrated || hasNavigated()) return run();
+        const mediaChange = !settingUp;
+        const run = () => callback({ gsap, scope: el, contextSafe: safe, firstPaint, mediaChange, disposing: () => disposing });
+        if (!entrance) return run();
 
         let cleanup: Cleanup;
         let unsubscribe: (() => void) | undefined;
+        let observer: IntersectionObserver | undefined;
         const belowFold = () => el.getBoundingClientRect().top >= window.innerHeight;
-        if (introPlaying()) {
+        // After a client navigation the page is about to be reset to the top,
+        // and the scroll position mid-commit is transient (it can sit at the
+        // new page's very bottom). Judge by position in the document instead.
+        const belowFoldOfTop = () => el.getBoundingClientRect().top + window.scrollY >= window.innerHeight;
+        const build = () => {
+          cleanup = run();
+          // Built out of document order: keep ScrollTrigger's refresh order by position.
+          ScrollTrigger.sort();
+        };
+        // Below the fold, build only when within one viewport of view: avoids
+        // splitting and measuring every section at load (forced layouts, a
+        // long task at the preloader reveal). If it reaches the screen before
+        // it could be prepared (a fast jump), it stays as rendered.
+        let frame = 0;
+        const buildWhenNear = (afterNavigation = false) => {
+          if (!(afterNavigation ? belowFoldOfTop() : belowFold())) return build();
+          observer = new IntersectionObserver(
+            safe((entries: IntersectionObserverEntry[]) => {
+              if (!entries.some((e) => e.isIntersecting)) return;
+              observer?.disconnect();
+              if (belowFold()) build();
+            }),
+            { rootMargin: "0px 0px 100% 0px" },
+          );
+          // After a navigation, start observing once the scroll reset has landed.
+          if (afterNavigation) frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => observer?.observe(el))));
+          else observer.observe(el);
+        };
+
+        if (!firstPaint) {
+          // Client-side mount (or re-show): on-screen entrances build before paint.
+          buildWhenNear(true);
+        } else if (introPlaying()) {
           unsubscribe = onIntroReveal(
             safe((animated: boolean) => {
-              if (animated || belowFold()) cleanup = run();
+              if (animated || belowFold()) buildWhenNear();
             }),
           );
         } else if (belowFold()) {
-          cleanup = run();
+          buildWhenNear();
         }
         return () => {
           unsubscribe?.();
+          cancelAnimationFrame(frame);
+          observer?.disconnect();
           if (typeof cleanup === "function") cleanup();
         };
       });
-      return () => mm.revert();
+      settingUp = false;
+      return () => {
+        disposing = true;
+        mm.revert();
+      };
     },
     { scope, dependencies },
   );
