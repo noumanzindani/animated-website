@@ -90,7 +90,7 @@ Each step follows the usual pattern: plan, build, run `npm run test:e2e`, then c
 | # | Step | Needs from owner | Size |
 |---|---|---|---|
 | R1 ✅ | Remove unused 3D and Motion packages; rerun the tests | none | S |
-| R2 | Merge `feature/premium-redesign` into `main` | approval | S |
+| R2 ✅ | Merge `feature/premium-redesign` into `master` | approval | S |
 | R3 | Contact delivery: provider SDK, environment key, spam guard (honeypot plus rate limit), success and failure states, tests | provider choice and key | M |
 | R4 | Real content: replace `src/data/*`, drop the `isSample` badges where the content is real, full-resolution photography (`next/image` sizes reviewed), legal text | copy, photos, legal review | L |
 | R5 | SEO and sharing: per-page metadata review, `sitemap.ts`, `robots.ts`, Open Graph image, structured data (Organization) | domain name | S |
@@ -110,3 +110,9 @@ All figures, quotes, stories and articles are clearly labelled samples. The imag
 
 - `npm uninstall three @react-three/fiber @react-three/drei motion`. None of them was imported anywhere in `src`. The lockfile no longer contains them or their sub-dependencies, and `npm audit` reports 0 vulnerabilities.
 - Validation: `tsc --noEmit` clean, lint clean, `npm run test:e2e` **78 passed, 0 failed** (37 skipped by design), the same as Phase 9.
+
+### R2: Merge into master ✅ (2026-11-21)
+
+- The repository's base branch is `master` (there is no `main`, and no remote is configured). `master` was still at the create-next-app commit, so the merge was conflict-free. It used `--no-ff`, so the history keeps one commit per phase under the merge commit.
+- After the merge, `master`'s file tree is identical to the tested `feature/premium-redesign` tree (same tree hash), so the R1 validation (78 passed) applies unchanged.
+- Nothing was pushed. The feature branch is kept.
