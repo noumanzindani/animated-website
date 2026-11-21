@@ -1,0 +1,98 @@
+import Image from "next/image";
+import { Container } from "@/components/ui/Container";
+import { ButtonLink } from "@/components/ui/Button";
+import { TransferCard } from "@/components/ui/TransferCard";
+import { HeroMotion } from "@/components/animations/HeroMotion";
+import { MagneticButton } from "@/components/animations/MagneticButton";
+import { images } from "@/data/images";
+
+/**
+ * Full-screen dark hero.
+ * - Mobile/tablet: stacked flow (headline → framed image + card → lead → CTAs).
+ * - Desktop: the image frame is pulled out of flow to the right column and the
+ *   headline overlaps it slightly (editorial layering).
+ * - The image is the LCP element, hence `preload`. [data-intro-media] makes
+ *   the preloader wait for it to decode before lifting.
+ * - Motion (entrance after the preloader, desktop parallax) lives in
+ *   HeroMotion and targets the data-hero-* attributes; the markup is
+ *   complete and visible without it.
+ */
+export function Hero() {
+  return (
+    <HeroMotion
+      data-theme="dark"
+      aria-labelledby="hero-title"
+      className="relative isolate overflow-hidden bg-background text-foreground lg:min-h-svh"
+    >
+      <Container className="flex flex-col pb-12 pt-32 sm:pt-40 lg:min-h-svh lg:pb-10">
+        <p data-hero-eyebrow className="text-eyebrow uppercase text-subtle">
+          Cross-border money, reconsidered
+        </p>
+
+        {/* Explicit lines, not a ch-based max-width: "ch" changes with the
+            font, so the headline re-wrapped (and the hero jumped) when Sora
+            replaced its fallback on slow connections. */}
+        <h1 id="hero-title" data-hero-title className="relative z-10 mt-8 font-display text-display-xl">
+          <span className="block">Money, moved</span> <em className="block text-accent">with care.</em>
+        </h1>
+
+        {/* Image frame: in flow on mobile, absolute right column on desktop.
+            The wipe clips the inner box only, so the card (which overhangs it) is never cut. */}
+        <div className="relative mt-12 mb-10 sm:mb-16 lg:absolute lg:inset-y-28 lg:right-gutter lg:m-0 lg:w-[38vw] xl:w-[34vw]">
+          <div
+            data-hero-frame
+            data-intro-media
+            className="relative aspect-[4/5] overflow-hidden rounded-sm sm:aspect-[16/10] lg:aspect-auto lg:h-full"
+          >
+            {/* Oversized drift layer for the parallax, so edges never show while it moves. */}
+            <div data-hero-drift className="absolute inset-x-0 -top-[6%] -bottom-[6%]">
+              <Image
+                src={images.heroLightTrails.src}
+                alt={images.heroLightTrails.alt}
+                fill
+                preload
+                sizes="(min-width: 1280px) 34vw, (min-width: 1024px) 38vw, 100vw"
+                className="object-cover object-[60%_50%]"
+              />
+            </div>
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/10 to-transparent" />
+          </div>
+          <div
+            data-hero-card
+            // 1024–1279px: inside the photo's lower-left corner (overhanging
+            // it would cover the headline on short tablet/laptop screens).
+            className="absolute -bottom-10 left-4 origin-bottom-left sm:left-auto sm:right-6 lg:bottom-6 lg:left-6 lg:right-auto xl:-left-24 xl:bottom-16"
+          >
+            <TransferCard className="origin-bottom-left scale-[0.85] sm:scale-100 lg:scale-90 xl:scale-100" />
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-10 lg:mt-auto lg:max-w-[46%]">
+          <p data-hero-fade className="max-w-md text-lead text-subtle text-pretty">
+            Fastrans is a calmer way to send, receive and hold money across borders, with every detail visible
+            before you commit.
+          </p>
+          <div data-hero-fade className="flex flex-wrap items-center gap-4">
+            <MagneticButton>
+              <ButtonLink href="/contact">Get early access</ButtonLink>
+            </MagneticButton>
+            <ButtonLink href="/services" variant="outline">
+              Explore the product
+            </ButtonLink>
+          </div>
+        </div>
+
+        <a
+          data-hero-fade
+          href="#manifesto"
+          className="group mt-12 hidden items-center gap-4 self-start text-eyebrow uppercase text-subtle transition-colors hover:text-foreground lg:flex"
+        >
+          <span aria-hidden className="relative block h-12 w-px overflow-hidden bg-line">
+            <span className="absolute inset-x-0 top-0 block h-1/3 bg-highlight motion-safe:animate-[scroll-cue_2.4s_var(--ease-in-out-quart)_infinite]" />
+          </span>
+          Scroll to explore
+        </a>
+      </Container>
+    </HeroMotion>
+  );
+}

@@ -1,0 +1,112 @@
+# Fastrans site: current state and roadmap to launch
+
+Written 2026-11-21, after Phase 9. The original build plan and the log for each phase are in `docs/PLAN.md`. This file records **what exists now** and **what's left before launch**. Nothing here has been built yet.
+
+## 1. Dependencies
+
+| Package | Version | Use | Status |
+|---|---|---|---|
+| next | 16.4.6 | App Router, Cache Components, partial prefetching | Used |
+| react / react-dom | 19.3.0 | `<ViewTransition>`, `<Activity>` | Used |
+| gsap + @gsap/react | 3.15 / 2.1 | ScrollTrigger and SplitText, via `@/lib/gsap` | Used |
+| lenis | 1.3 | Smooth scroll, driven by `gsap.ticker` | Used |
+| react-hook-form, @hookform/resolvers, zod | 7.92 / 7.0 / 4.6 | Contact form; the same schema runs on client and server | Used |
+| lucide-react | 1.76 | Icons | Used |
+| tailwindcss + @tailwindcss/turbopack | 4.3.3 | Styling, wired through the Turbopack loader (no PostCSS) | Used |
+| @playwright/test, axe-core | 1.65 / 4.14.1 | End-to-end and accessibility tests | Used (dev) |
+| ~~three, @react-three/fiber, @react-three/drei, motion~~ | | Were never imported | Removed in R1 |
+
+**Packages still needed:** an email or CRM SDK for the contact form (R3, once the provider is chosen). An analytics package is optional (R6). Nothing else.
+
+## 2. Application architecture
+
+- **Rendering:** static by default. Slug pages use `generateStaticParams` and read `params` inside `<Suspense>`, which keeps the App Shell independent of the URL. The only server mutation is the contact server action (`src/app/contact/actions.ts`).
+- **Content:** typed TypeScript data in `src/data/` (`company`, `services`, `projects`, `insights`, `images`, `navigation`), with types in `src/types`. Every record is `isSample: true`.
+- **Client islands:** only the animation primitives, the navbar and menu, and the form. Sections stay server components.
+- **Global runtime state:** `src/lib/scroll.ts` (the Lenis instance and a ref-counted scroll lock) and `src/lib/intro.ts` (the first-visit intro gate).
+
+## 3. Routes and page structure
+
+| Route | Type | Content |
+|---|---|---|
+| `/` | static | Hero, BrandIntro, About, Services, Projects, Approach, Statistics, Testimonials, Insights, ContactCTA |
+| `/about` | static | Story, values, figures |
+| `/services`, `/services/[slug]` | static and SSG | "Product" index and detail (send, receive, …) |
+| `/projects`, `/projects/[slug]` | static and SSG | "Stories" index and detail |
+| `/insights`, `/insights/[slug]` | static and SSG | Articles |
+| `/contact` | static plus server action | Form that works without JavaScript |
+| `/privacy-policy` | static | Sample outline (needs real legal text) |
+| `/styleguide` | development only | Tokens and the motion lab (404 in production) |
+| not found | `not-found.tsx` | Built on `PageShell` |
+
+**Missing before launch:** `sitemap.xml`, `robots.txt`, an Open Graph image (R5), and terms or cookie pages if legal requires them.
+
+## 4. Component hierarchy
+
+```
+RootLayout (fonts, INTRO_SCRIPT in <head>)
+├── SkipLink
+├── SmoothScroll        (renders nothing; Lenis plus RouteScrollSync)
+├── Preloader           (first visit only)
+├── Navbar → MenuOverlay
+├── template → PageTransition (<ViewTransition>)
+│   └── page
+│       ├── home: main#main → sections/*
+│       └── inner: PageShell (main#main) → ui/* (StoryCard, InsightCard, ServiceList, StatsGrid, Prose…)
+├── Footer
+└── Cursor              (fine pointer only)
+
+sections/*  (server)  ──wrap──▶  animations/*  (client primitives)  ──use──▶  hooks/useGsap
+ui/*        (server)            forms/ContactForm (client) ──▶ contact/actions.ts (server)
+```
+
+## 5. Animation architecture
+
+- **One entry point:** `@/lib/gsap` registers the plugins once. Every effect goes through `useGsap(cb, scopeRef, { entrance, desktopOnly, media })`, which wraps `useGSAP` and `gsap.matchMedia`. That gives auto-revert, nothing under reduced motion, and lazy construction one viewport ahead.
+- **Server HTML is the visible state:** animations use `gsap.from`. Entrances are gated on the intro (`introPlaying` / `onIntroReveal`) and never replay over content already on screen.
+- **Primitives:** TextReveal, Reveal, ImageReveal, Parallax, CountUp, MagneticButton, ScrubText, HorizontalGallery (pinned), FocusList, Cursor, HeroMotion, Preloader, PageTransition.
+- **Tokens:** `src/lib/animations.ts` holds the eases (expo.out, power3.out, power4.inOut, none), durations (0.35, 0.9, 1.3, 0.8), staggers and triggers. CSS mirrors them in `@theme` (`--ease-out-expo`, `--duration-*`).
+- **Guards:** pins only when the window is at least 560px tall, scroll is compensated for pin spacers, the `contextSafe` wrapper handles later animations, and `<Activity>`-hidden routes revert themselves.
+
+## 6. Design tokens (`src/app/globals.css` `@theme`)
+
+- **Colour:**
+  - navy #101d36 (soft #16264a, deep #0a1426)
+  - teal #00bfa6, with teal-ink #007366 for text on light
+  - lime #a6e85b (on navy only)
+  - mist #f4f6f5 / mist-deep #e6ecea
+  - slate #5a6475 / slate-light #97a3b8
+- **Semantic colours** (switched by `data-theme="dark"`): background, foreground, subtle, accent, highlight, line.
+- **Type:**
+  - Sora 600 for display: `display-xl/lg/md/sm`, fluid clamps from 375px to 1600px.
+  - Inter Tight for body: `lead`, `eyebrow`.
+- **Layout:** `gutter`, `section`, `max-w-site` (100rem).
+- **Motion:** `ease-out-expo`, `ease-in-out-quart`, `duration-fast` and `duration-base`.
+
+## 7. Roadmap to launch
+
+Each step follows the usual pattern: plan, build, run `npm run test:e2e`, then commit.
+
+| # | Step | Needs from owner | Size |
+|---|---|---|---|
+| R1 ✅ | Remove unused 3D and Motion packages; rerun the tests | none | S |
+| R2 | Merge `feature/premium-redesign` into `main` | approval | S |
+| R3 | Contact delivery: provider SDK, environment key, spam guard (honeypot plus rate limit), success and failure states, tests | provider choice and key | M |
+| R4 | Real content: replace `src/data/*`, drop the `isSample` badges where the content is real, full-resolution photography (`next/image` sizes reviewed), legal text | copy, photos, legal review | L |
+| R5 | SEO and sharing: per-page metadata review, `sitemap.ts`, `robots.ts`, Open Graph image, structured data (Organization) | domain name | S |
+| R6 | Intro vs. mobile LCP decision; optional privacy-friendly analytics | decision | S |
+| R7 | Hosting: production deploy, domain, HTTPS, security headers, then a final Lighthouse and test pass on the live URL | host choice and domain | M |
+| R8 | Real-device and screen-reader check (iPhone Safari with VoiceOver, Android Chrome with TalkBack) | devices | S |
+
+Order: R1 → R2 → (R3, R5 in parallel) → R4 → R6 → R7 → R8.
+
+## 8. Provisional content in use
+
+All figures, quotes, stories and articles are clearly labelled samples. The images are 960px CC0 previews. The brand name, logo, palette and typography are confirmed. The tagline, wording and section structure are provisional and editable in `src/data/`.
+
+## Log
+
+### R1: Remove unused packages ✅ (2026-11-21)
+
+- `npm uninstall three @react-three/fiber @react-three/drei motion`. None of them was imported anywhere in `src`. The lockfile no longer contains them or their sub-dependencies, and `npm audit` reports 0 vulnerabilities.
+- Validation: `tsc --noEmit` clean, lint clean, `npm run test:e2e` **78 passed, 0 failed** (37 skipped by design), the same as Phase 9.
