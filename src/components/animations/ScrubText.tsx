@@ -12,16 +12,21 @@ import { ease } from "@/lib/animations";
  * Fragments stay exposed to assistive tech (aria: "none"): it's prose.
  * Server HTML, reduced motion and no-JS show the text at full strength.
  */
+const ACCENT_FLOOR = 0.72;
+
 export function ScrubText({
   children,
   as: Tag = "p",
   className,
-  from = 0.18,
+  from = 0.5,
 }: {
   children: React.ReactNode;
   as?: ElementType;
   className?: string;
-  /** Starting opacity of unread words. */
+  /**
+   * Starting opacity of unread words. 0.5 keeps navy-on-mist display text at
+   * 3.2:1, above the 3:1 WCAG minimum for large text: dim, never unreadable.
+   */
   from?: number;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -35,7 +40,9 @@ export function ScrubText({
         onSplit: (self) =>
           gsap.fromTo(
             self.words,
-            { opacity: from },
+            // Accent words (teal-ink, lighter than navy) need a higher floor
+            // for the same 3:1: 0.72 gives 3.1:1 on mist.
+            { opacity: (_i: number, word: Element) => (word.closest("em") ? Math.max(from, ACCENT_FLOOR) : from) },
             {
               opacity: 1,
               ease: ease.scrub,

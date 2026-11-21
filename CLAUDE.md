@@ -12,7 +12,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run lint`: ESLint 9 flat config (`eslint.config.mjs`, extends `eslint-config-next` core-web-vitals and typescript)
 - `npx tsc --noEmit`: type-check only
 
-There is no test framework configured yet.
+- `npm run test:e2e`: production build, then the Playwright suite in `tests/` (chrome, webkit, firefox, phone-chrome, phone-webkit). Run one test with `npx playwright test tests/menu.spec.ts --project=phone-webkit` against an already-running `npm run start`. The first time on a machine, run `npx playwright install webkit firefox`.
+
+Tests run against the production build on purpose: dev Strict Mode double-runs effects, which changes motion timing. Run the suite after any change to motion, scroll or layout code.
 
 ## Stack
 

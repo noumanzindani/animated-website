@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fastrans: marketing site
 
-## Getting Started
+An editorial, motion-rich marketing site for **Fastrans**, a money-transfer app. It's built with Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS v4, GSAP (ScrollTrigger, SplitText) and Lenis.
 
-First, run the development server:
+> **This is a sample site.** All statistics, quotes, stories and articles are illustrative placeholders (`isSample: true` in `src/data`, shown with a "Sample" badge). The contact form validates input but **doesn't send anything**. The images are CC0 stock (see `public/images/CREDITS.md`).
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build (also type-checks)
+npm run start      # serve the production build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tests
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+End-to-end tests (Playwright) run against the **production build** in five profiles: desktop Chrome (uses your installed Chrome), desktop WebKit (Safari's engine), desktop Firefox, an Android phone and an iPhone.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx playwright install webkit firefox   # once
+npm run test:e2e                          # builds, starts the server, runs everything
+npx playwright test --project=chrome     # one profile against an already-running server
+```
 
-## Learn More
+What's covered (`tests/`):
 
-To learn more about Next.js, take a look at the following resources:
+- **intro:** the first-visit preloader plays once per session, never with reduced motion or without JavaScript.
+- **scroll:** route changes reset scroll; scroll animations never fire early; count-up figures are correct; reloads keep their position; the nav hides and shows on scroll.
+- **layout:** no horizontal overflow on any page; the pinned Stories gallery fits laptop-height windows; keyboard focus reaches every card.
+- **a11y:** axe (WCAG 2.2 AA plus best practice) on every page, including contrast with motion on; the skip link; section names.
+- **menu:** the phone menu's focus handling, inert background, Escape and scroll lock, with and without reduced motion.
+- **contact:** form errors with JavaScript, and the full no-JavaScript server path.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things live
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `src/app/`: routes. `src/components/sections/`: home page sections. `src/components/animations/`: motion primitives. `src/data/`: all content.
+- `docs/PLAN.md`: the phase-by-phase build log, decisions and validation results.
+- `CLAUDE.md`: conventions for working on the code (motion rules, accessibility rules, Next.js 16 specifics).
 
-## Deploy on Vercel
+## Open decisions for the owner
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Contact delivery.** `src/app/contact/actions.ts` validates on the server and has a marked spot for sending (email or CRM). Choose a provider and add its API key as an environment variable.
+2. **Real content and imagery.** Replace the sample data in `src/data/` and the 960px stock previews. Full-resolution brand photography will look sharper on large screens.
+3. **Legal pages.** The privacy policy is a sample outline. It needs real, reviewed text before launch.
+4. **First-visit intro vs. mobile LCP.** The preloader adds about 2–3 seconds to Lighthouse's mobile LCP on a first visit. Lighthouse always measures a first visit; later visits skip the intro. Options: keep it, shorten it, or skip it on slow connections.
+5. **Unused dependencies.** `three`, `@react-three/fiber`, `@react-three/drei` and `motion` are installed but not used. Remove them unless a 3D or Motion feature is planned.

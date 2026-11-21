@@ -354,6 +354,35 @@ Measured with headless Chrome through local Playwright and CDP. Lighthouse isn't
 
 - Lighthouse itself, real devices, Safari and Firefox, and a screen reader by ear (axe and the accessibility tree only).
 
-## Phase 9
+## Phase 9: Testing and polish ✅ (2026-11-21)
 
-Plan written at the start of the phase.
+### Done
+
+- **Permanent Playwright suite** (`tests/`, `playwright.config.ts`, `npm run test:e2e`). It runs against the production build in five profiles: chrome (installed Chrome), webkit, firefox, phone-chrome (Pixel 7) and phone-webkit (iPhone 14). Dev dependencies added: `@playwright/test` 1.65 and `axe-core` 4.14.1 (pinned to the version already present). WebKit and Firefox browsers installed via `npx playwright install` (with the owner's approval). **Result: 78 passed, 0 failed.** The 37 skips are deliberate: device-specific tests, Safari's default of not tabbing to links, and engine-independent axe runs on Chrome only.
+- Fixed **while running the suite**, test-side only: selector collisions, a radio clicked directly instead of through its label, Firefox's shorter transform serialisation, phone figures checked before they'd scrolled into view, and a slow WebKit scroll loop.
+- **Lighthouse 12** (`npx`, not added to the project) on the production build:
+
+  | Page | Mobile perf | Desktop perf | A11y | Best practices | SEO |
+  |---|---|---|---|---|---|
+  | Home | 55–58 | 79–91 | 100 (was 96) | 100 | 100 |
+  | About | 63 | 93 | 100 | 100 | 100 |
+  | Contact | 70 | 86 | 100 | 100 | 100 |
+
+  CLS 0 everywhere. Mobile LCP on home (3.9–4.2s) is almost all *render delay*: the hero image has loaded by about 0.7s, but the first-visit preloader and the frame's wipe hold its paint. Lighthouse always measures a first visit. This is a design trade-off for the owner (README "Open decisions").
+- **Lighthouse fixes:**
+  - The manifesto's unread words started at opacity 0.18 (1.4:1). The floor is now 0.5 for navy (3.2:1) and 0.72 for the teal accent (3.1:1), both above the 3:1 large-text minimum. A new test checks contrast with motion on.
+  - Inline manifesto chips requested 384w images for a roughly 72px slot; `sizes` corrected.
+- **Cross-engine visual check:** WebKit desktop, Firefox desktop and iPhone WebKit render the hero, manifesto, gallery, figures and form the same as Chrome, with no console or page errors.
+- **Credits:** all 12 images in `public/images` are listed in `CREDITS.md`.
+- **README** replaced with a handover: what the site is, how to run and test it, and the open decisions.
+
+### Open decisions (owner)
+
+1. Contact delivery provider (email or CRM) for `src/app/contact/actions.ts`.
+2. Real content, brand photography at full resolution, and reviewed legal text.
+3. First-visit intro vs. mobile LCP: keep it, shorten it, or skip it on slow connections.
+4. Remove the unused `three`, `@react-three/*` and `motion` dependencies, or plan a use for them.
+
+### Not verified
+
+- Real devices (the iOS and Android profiles are emulated), and listening with a screen reader.
