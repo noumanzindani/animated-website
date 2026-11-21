@@ -127,7 +127,7 @@ The brief was written for a generic corporate firm. For a money-transfer app the
   - Journal: index and article.
   - Contact: form and details.
   - Privacy: a clearly labelled sample outline that needs legal review.
-- **Contact form:** RHF + Zod (`src/lib/validation/contact.ts`, shared by client and server), with a `useActionState` server action in `src/app/contact/actions.ts`. Works without JS. Includes a honeypot field. Success says "checked but **not sent**", and focus moves to it. Delivery is a marked TODO.
+- **Contact form:** RHF + Zod (`src/lib/validation/contact.ts`, shared by client and server), with a `useActionState` server action in `src/lib/contact-actions.ts`. Works without JS. Includes a honeypot field. Success says "checked but **not sent**", and focus moves to it. Delivery is a marked TODO.
 - Removed `Expertise.tsx` (became `Statistics`) and `CardGrid`. Installed RHF 7.92, Zod 4.6, `@hookform/resolvers` 7.0 and Lucide 1.76.
 
 ### Validation and fixes
@@ -378,7 +378,7 @@ Measured with headless Chrome through local Playwright and CDP. Lighthouse isn't
 
 ### Open decisions (owner)
 
-1. Contact delivery provider (email or CRM) for `src/app/contact/actions.ts`.
+1. Contact delivery provider (email or CRM) for `src/lib/contact-actions.ts`.
 2. Real content, brand photography at full resolution, and reviewed legal text.
 3. First-visit intro vs. mobile LCP: keep it, shorten it, or skip it on slow connections.
 4. ~~Remove the unused `three`, `@react-three/*` and `motion` dependencies.~~ Done in roadmap step R1 (see `docs/ROADMAP.md`).

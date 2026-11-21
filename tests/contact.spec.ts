@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { skipIntro } from "./helpers";
+import { settle, skipIntro } from "./helpers";
 
 async function fillValid(page: Page) {
   await page.fill("#name", "Test Person");
@@ -13,6 +13,9 @@ test.describe("contact form with JavaScript", () => {
 
   test("empty submit: linked errors, focus on the first invalid field", async ({ page }) => {
     await page.goto("/contact");
+    // Wait for hydration: a click before it does a native (no-JS) submit,
+    // which is covered separately below and doesn't move focus.
+    await settle(page);
     await page.locator("main button[type=submit]").click();
     await expect(page.locator("#name")).toBeFocused();
     for (const id of ["name", "email", "message"]) {
@@ -26,6 +29,7 @@ test.describe("contact form with JavaScript", () => {
 
   test("valid submit: honest confirmation receives focus", async ({ page }) => {
     await page.goto("/contact");
+    await settle(page);
     await fillValid(page);
     await page.locator("main button[type=submit]").click();
     await expect(page.getByText("checked but not sent")).toBeVisible();

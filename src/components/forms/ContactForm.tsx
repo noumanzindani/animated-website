@@ -5,7 +5,7 @@ import { startTransition, useActionState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CircleCheck, LoaderCircle } from "lucide-react";
-import { submitContact } from "@/app/contact/actions";
+import { submitContact } from "@/lib/contact-actions";
 import {
   CONTACT_TOPICS,
   contactSchema,

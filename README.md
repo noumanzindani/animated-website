@@ -43,7 +43,7 @@ What's covered (`tests/`):
 
 ## Open decisions for the owner
 
-1. **Contact delivery.** `src/app/contact/actions.ts` validates on the server and has a marked spot for sending (email or CRM). Choose a provider and add its API key as an environment variable.
+1. **Contact delivery.** `src/lib/contact-actions.ts` validates on the server and has a marked spot for sending (email or CRM). Choose a provider and add its API key as an environment variable.
 2. **Real content and imagery.** Replace the sample data in `src/data/` and the 960px stock previews. Full-resolution brand photography will look sharper on large screens.
 3. **Legal pages.** The privacy policy is a sample outline. It needs real, reviewed text before launch.
 4. **First-visit intro vs. mobile LCP.** The preloader adds about 2–3 seconds to Lighthouse's mobile LCP on a first visit. Lighthouse always measures a first visit; later visits skip the intro. Options: keep it, shorten it, or skip it on slow connections.

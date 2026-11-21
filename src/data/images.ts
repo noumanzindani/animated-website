@@ -17,3 +17,5 @@ export const images = {
   peopleHarbor: { src: "/images/people-harbor.jpg", width: 960, height: 641, alt: "Person holding a phone by a harbour" },
   textureSilk: { src: "/images/texture-silk.jpg", width: 960, height: 640, alt: "Dark flowing silk texture" },
 } satisfies Record<string, ImageAsset>;
+
+export type ImageKey = keyof typeof images;

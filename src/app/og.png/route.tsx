@@ -1,17 +1,17 @@
 import { ImageResponse } from "next/og";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
-import { brand, EmblemSvg, soraFonts } from "./_og/brand";
+import { brand, EmblemSvg, soraFonts } from "../_og/brand";
 
-// One share card for every route (file-based metadata is inherited).
-export const alt = `${SITE_NAME}: ${SITE_TAGLINE}`;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// Share card for every route, referenced from pageMetadata() (lib/metadata.ts).
+// A plain route at a fixed URL: with route groups, the opengraph-image file
+// convention gets a hashed path that page metadata can't point to.
+const size = { width: 1200, height: 630 };
 
 // Read once at module scope so the image is prerendered at build (reading
 // inside the handler counts as request-time I/O under Cache Components).
 const fonts = await soraFonts();
 
-export default async function OpengraphImage() {
+export function GET() {
   // Two set lines, like the hero: "Money, moved" / "with care." (last word in teal).
   const words = SITE_TAGLINE.split(" ");
   const [line1, line2, accent] = [words.slice(0, -2).join(" "), words.at(-2), words.at(-1)];

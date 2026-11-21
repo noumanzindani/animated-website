@@ -20,7 +20,7 @@ Written 2026-11-21, after Phase 9. The original build plan and the log for each 
 
 ## 2. Application architecture
 
-- **Rendering:** static by default. Slug pages use `generateStaticParams` and read `params` inside `<Suspense>`, which keeps the App Shell independent of the URL. The only server mutation is the contact server action (`src/app/contact/actions.ts`).
+- **Rendering:** static by default. Slug pages use `generateStaticParams` and read `params` inside `<Suspense>`, which keeps the App Shell independent of the URL. The only server mutation is the contact server action (`src/lib/contact-actions.ts`).
 - **Content:** typed TypeScript data in `src/data/` (`company`, `services`, `projects`, `insights`, `images`, `navigation`), with types in `src/types`. Every record is `isSample: true`.
 - **Client islands:** only the animation primitives, the navbar and menu, and the form. Sections stay server components.
 - **Global runtime state:** `src/lib/scroll.ts` (the Lenis instance and a ref-counted scroll lock) and `src/lib/intro.ts` (the first-visit intro gate).

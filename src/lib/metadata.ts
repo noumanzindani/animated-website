@@ -8,11 +8,11 @@ export const HOME_TITLE = `${SITE_NAME} | ${SITE_TAGLINE}`;
  * Per-page metadata with a canonical URL and matching Open Graph / Twitter
  * fields. Next merges `openGraph` shallowly (a page's object replaces the
  * layout's), so the shared fields are repeated here instead of in the layout.
- * The share image is app/opengraph-image.tsx. A page's own `openGraph` object
- * drops the inherited file-based image, so it's referenced explicitly here.
+ * The share image is the static route app/og.png (a plain route handler, so
+ * its URL is stable).
  */
 const SHARE_IMAGE = {
-  url: "/opengraph-image",
+  url: "/og.png",
   width: 1200,
   height: 630,
   alt: `${SITE_NAME}: ${SITE_TAGLINE}`,
