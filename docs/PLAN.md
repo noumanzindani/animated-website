@@ -381,7 +381,7 @@ Measured with headless Chrome through local Playwright and CDP. Lighthouse isn't
 1. Contact delivery provider (email or CRM) for `src/app/contact/actions.ts`.
 2. Real content, brand photography at full resolution, and reviewed legal text.
 3. First-visit intro vs. mobile LCP: keep it, shorten it, or skip it on slow connections.
-4. Remove the unused `three`, `@react-three/*` and `motion` dependencies, or plan a use for them.
+4. ~~Remove the unused `three`, `@react-three/*` and `motion` dependencies.~~ Done in roadmap step R1 (see `docs/ROADMAP.md`).
 
 ### Not verified
 

@@ -45,4 +45,3 @@ What's covered (`tests/`):
 2. **Real content and imagery.** Replace the sample data in `src/data/` and the 960px stock previews. Full-resolution brand photography will look sharper on large screens.
 3. **Legal pages.** The privacy policy is a sample outline. It needs real, reviewed text before launch.
 4. **First-visit intro vs. mobile LCP.** The preloader adds about 2–3 seconds to Lighthouse's mobile LCP on a first visit. Lighthouse always measures a first visit; later visits skip the intro. Options: keep it, shorten it, or skip it on slow connections.
-5. **Unused dependencies.** `three`, `@react-three/fiber`, `@react-three/drei` and `motion` are installed but not used. Remove them unless a 3D or Motion feature is planned.
