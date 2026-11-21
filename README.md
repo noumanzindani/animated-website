@@ -14,6 +14,8 @@ npm run start      # serve the production build
 npm run lint
 ```
 
+Set `SITE_URL` (for example `https://fastrans.com`, with no trailing slash) in the hosting environment. It's used for canonical links, share cards, `sitemap.xml` and `robots.txt`. Until it's set, those point to the placeholder `https://fastrans.example`.
+
 ## Tests
 
 End-to-end tests (Playwright) run against the **production build** in five profiles: desktop Chrome (uses your installed Chrome), desktop WebKit (Safari's engine), desktop Firefox, an Android phone and an iPhone.

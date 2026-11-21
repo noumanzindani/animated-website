@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PageShell } from "@/components/ui/PageShell";
 import { Container } from "@/components/ui/Container";
 import { StoryCard } from "@/components/ui/StoryCard";
 import { SampleBadge } from "@/components/ui/SampleBadge";
 import { projects } from "@/data/projects";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Stories",
   description: "Illustrative stories of how people and businesses could use Fastrans. Sample content.",
-};
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   return (

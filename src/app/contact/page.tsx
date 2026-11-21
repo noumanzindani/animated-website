@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PageShell } from "@/components/ui/PageShell";
 import { Container } from "@/components/ui/Container";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { CONTACT_EMAIL } from "@/lib/constants";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
   description: "Join early access or talk to the Fastrans team. Sample site.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

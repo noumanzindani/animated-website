@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Image from "next/image";
 import { PageShell } from "@/components/ui/PageShell";
 import { Container } from "@/components/ui/Container";
@@ -9,10 +10,11 @@ import { Statistics } from "@/components/sections/Statistics";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { images } from "@/data/images";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
   description: "Why Fastrans exists, and the principles behind it. Sample content.",
-};
+  path: "/about",
+});
 
 const story = [
   "Fastrans was imagined for the people who live between places: the nurse sending support home, the designer paid by clients on three continents, the studio whose team never shares a time zone.",

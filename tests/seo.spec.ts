@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+import { ROUTES } from "./helpers";
+
+// Server output only: engine-independent, so run once.
+test.beforeEach(({}, info) => test.skip(info.project.name !== "chrome", "server output; checked once"));
+
+test("robots.txt points to the sitemap", async ({ request }) => {
+  const body = await (await request.get("/robots.txt")).text();
+  expect(body).toMatch(/^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m);
+});
+
+test("sitemap lists every page, and every listed page is served", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  for (const route of ROUTES) expect(paths).toContain(route);
+  for (const path of paths) expect((await request.get(path)).status(), path).toBe(200);
+});
+
+test("every page has a canonical URL and a complete share card", async ({ page, request }) => {
+  for (const route of ROUTES) {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    const head = page.locator("head");
+    const canonical = await head.locator('link[rel="canonical"]').getAttribute("href");
+    expect(new URL(canonical!).pathname, route).toBe(route);
+    for (const prop of ["og:title", "og:description", "og:url", "og:image"])
+      await expect(head.locator(`meta[property="${prop}"]`), `${route} ${prop}`).toHaveCount(1);
+    await expect(head.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+    const image = await head.locator('meta[property="og:image"]').getAttribute("content");
+    const res = await request.get(new URL(image!).pathname);
+    expect(res.headers()["content-type"], route).toBe("image/png");
+  }
+});
+
+test("home has valid Organization structured data with a raster logo", async ({ page, request }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const json = JSON.parse((await page.locator('main script[type="application/ld+json"]').first().textContent())!);
+  expect(json["@type"]).toBe("Organization");
+  expect(json.name).toBe("Fastrans");
+  const logo = await request.get(new URL(json.logo).pathname);
+  expect(logo.headers()["content-type"]).toBe("image/png");
+});

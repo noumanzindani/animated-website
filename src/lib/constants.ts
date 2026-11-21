@@ -1,4 +1,11 @@
 export const SITE_NAME = "Fastrans";
+
+/**
+ * Canonical origin for metadata, the sitemap and robots.txt. Set SITE_URL in
+ * the hosting environment once the domain is known. Until then a reserved
+ * .example placeholder keeps absolute URLs valid without pointing anywhere real.
+ */
+export const SITE_URL = (process.env.SITE_URL || "https://fastrans.example").replace(/\/+$/, "");
 export const SITE_TAGLINE = "Money, moved with care.";
 export const SITE_DESCRIPTION =
   "Fastrans is a money transfer app for sending, receiving and holding money across borders. Sample site: details are illustrative.";

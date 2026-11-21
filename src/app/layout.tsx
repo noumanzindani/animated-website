@@ -7,7 +7,8 @@ import { SkipLink } from "@/components/layout/SkipLink";
 import { Preloader } from "@/components/animations/Preloader";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { Cursor } from "@/components/animations/Cursor";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { HOME_TITLE } from "@/lib/metadata";
 import { INTRO_SCRIPT } from "@/lib/intro";
 
 // Display: wide geometric sans echoing the Fastrans wordmark. Variable weight.
@@ -25,8 +26,12 @@ const interTight = Inter_Tight({
 });
 
 export const metadata: Metadata = {
-  title: { default: `${SITE_NAME} | ${SITE_TAGLINE}`, template: `%s | ${SITE_NAME}` },
+  metadataBase: new URL(SITE_URL),
+  title: { default: HOME_TITLE, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // Pages without their own metadata (404s) still get a large share card.
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

@@ -39,7 +39,7 @@ Written 2026-11-21, after Phase 9. The original build plan and the log for each 
 | `/styleguide` | development only | Tokens and the motion lab (404 in production) |
 | not found | `not-found.tsx` | Built on `PageShell` |
 
-**Missing before launch:** `sitemap.xml`, `robots.txt`, an Open Graph image (R5), and terms or cookie pages if legal requires them.
+**Added in R5:** `sitemap.xml`, `robots.txt`, `/opengraph-image` and `/logo.png`. **Still missing:** terms or cookie pages, if legal requires them.
 
 ## 4. Component hierarchy
 
@@ -93,7 +93,7 @@ Each step follows the usual pattern: plan, build, run `npm run test:e2e`, then c
 | R2 ✅ | Merge `feature/premium-redesign` into `master` | approval | S |
 | R3 | Contact delivery: provider SDK, environment key, spam guard (honeypot plus rate limit), success and failure states, tests | provider choice and key | M |
 | R4 | Real content: replace `src/data/*`, drop the `isSample` badges where the content is real, full-resolution photography (`next/image` sizes reviewed), legal text | copy, photos, legal review | L |
-| R5 | SEO and sharing: per-page metadata review, `sitemap.ts`, `robots.ts`, Open Graph image, structured data (Organization) | domain name | S |
+| R5 ✅ | SEO and sharing: per-page metadata review, `sitemap.ts`, `robots.ts`, Open Graph image, structured data (Organization) | domain name | S |
 | R6 | Intro vs. mobile LCP decision; optional privacy-friendly analytics | decision | S |
 | R7 | Hosting: production deploy, domain, HTTPS, security headers, then a final Lighthouse and test pass on the live URL | host choice and domain | M |
 | R8 | Real-device and screen-reader check (iPhone Safari with VoiceOver, Android Chrome with TalkBack) | devices | S |
@@ -116,3 +116,16 @@ All figures, quotes, stories and articles are clearly labelled samples. The imag
 - The repository's base branch is `master` (there is no `main`, and no remote is configured). `master` was still at the create-next-app commit, so the merge was conflict-free. It used `--no-ff`, so the history keeps one commit per phase under the merge commit.
 - After the merge, `master`'s file tree is identical to the tested `feature/premium-redesign` tree (same tree hash), so the R1 validation (78 passed) applies unchanged.
 - Nothing was pushed. The feature branch is kept.
+
+### R5: SEO and sharing ✅ (2026-11-21)
+
+- **Origin:** `SITE_URL` env (in `@/lib/constants`), with the placeholder `https://fastrans.example` until the domain is known. The root layout sets `metadataBase`.
+- **`pageMetadata()` helper** (`src/lib/metadata.ts`): every page, including the slug pages, has a canonical URL, Open Graph (title, description, URL, type, site name, image) and a Twitter `summary_large_image` card. Unknown slugs return only "Not found", with no canonical.
+- **`/sitemap.xml`:** all 17 pages, with no `lastModified` because sample content has no real edit dates. **`/robots.txt`:** allows everything except `/styleguide`, and links the sitemap.
+- **Share image** `/opengraph-image` (1200×630, navy, emblem, wordmark and tagline in Sora). **`/logo.png`** (512², for structured data). Both are prerendered at build. Sora is embedded as woff (OFL, credited in `CREDITS.md`).
+- **Organization JSON-LD** on home with name, URL and logo only (no unconfirmed facts). `<` is escaped.
+- Found while building:
+  - A page's own `openGraph` object drops the inherited file-based image, so the helper references `/opengraph-image` explicitly.
+  - Reading font files inside the image handler made the route dynamic under Cache Components. Loading them at module scope fixed it.
+- **Validation:** `tests/seo.spec.ts` (robots, sitemap coverage with every URL served, a canonical and share card on every route, JSON-LD and logo). Full suite **82 passed, 0 failed** (two workers). An earlier run at full parallelism timed out 4 scroll tests while the machine was low on memory (about 2 GB free). They passed on rerun, and R5 doesn't touch scroll code.
+- **When the domain is known:** set `SITE_URL` on the host. Nothing else changes.

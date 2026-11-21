@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PageShell } from "@/components/ui/PageShell";
 import { Container } from "@/components/ui/Container";
 import { SampleBadge } from "@/components/ui/SampleBadge";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
   description: "Sample privacy policy structure for the Fastrans site. Not a legal document.",
-};
+  path: "/privacy-policy",
+});
 
 // SAMPLE STRUCTURE ONLY: must be replaced by a policy written or reviewed by
 // qualified counsel before launch. A real money-transfer service has specific

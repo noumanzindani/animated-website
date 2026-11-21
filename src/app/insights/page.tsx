@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PageShell } from "@/components/ui/PageShell";
 import { Container } from "@/components/ui/Container";
 import { InsightCard } from "@/components/ui/InsightCard";
 import { insights } from "@/data/insights";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Journal",
   description: "Guides, essays and product notes on moving money across borders. Sample content.",
-};
+  path: "/insights",
+});
 
 export default function InsightsPage() {
   const [feature, ...rest] = insights;

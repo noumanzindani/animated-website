@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
@@ -16,7 +17,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const item = getService(slug);
-  return { title: item?.title ?? "Not found", description: item?.summary };
+  if (!item) return { title: "Not found" };
+  return pageMetadata({ title: item.title, description: item.summary, path: `/services/${slug}` });
 }
 
 // params are read inside Suspense so the route's App Shell stays URL-independent
