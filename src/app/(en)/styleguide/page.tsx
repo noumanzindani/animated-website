@@ -127,10 +127,10 @@ function MotionLab() {
       </Reveal>
       <div className="grid gap-10 md:grid-cols-2">
         <ImageReveal className="aspect-[4/5] rounded-sm">
-          <Image src={images.aboutColumns.src} alt={images.aboutColumns.alt} fill sizes="50vw" className="object-cover" />
+          <Image src={images.aboutNileBoat.src} alt={images.aboutNileBoat.alt} fill sizes="50vw" className="object-cover" />
         </ImageReveal>
         <Parallax className="aspect-[4/5] rounded-sm" speed={14}>
-          <Image src={images.securityArches.src} alt={images.securityArches.alt} fill sizes="50vw" className="object-cover" />
+          <Image src={images.trustArcade.src} alt={images.trustArcade.alt} fill sizes="50vw" className="object-cover" />
         </Parallax>
       </div>
       <p className="font-display text-display-lg" id="lab-count">

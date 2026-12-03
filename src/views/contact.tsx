@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import { getContent } from "@/data";
 import { pageMetadata } from "@/lib/metadata";
 import { PageShell } from "@/components/ui/PageShell";
 import { Container } from "@/components/ui/Container";
@@ -27,6 +29,7 @@ export function ContactView({ locale }: { locale: Locale }) {
   const d = getDictionary(locale);
   const t = getPageCopy(locale).contact;
   // The phone line is removed only once the owner says there is no phone support.
+  const photo = getContent(locale).images.contactPhone;
   const reach = facts.confirm["support.hasPhone"] === false ? t.reach.items : [...t.reach.items, t.reach.phone];
   return (
     <PageShell
@@ -42,6 +45,15 @@ export function ContactView({ locale }: { locale: Locale }) {
           <ContactForm locale={locale} t={d.form} topics={visibleTopics()} />
         </div>
         <aside aria-labelledby="contact-reach-title" className="lg:col-span-4 lg:col-start-9">
+          {/* The owner's photo is 750px wide: keep it at 24rem or less. */}
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            sizes="(min-width: 1024px) 24rem, 100vw"
+            className="mb-10 h-auto w-full max-w-sm rounded-sm"
+          />
           <h2 id="contact-reach-title" className="font-display text-display-sm">
             <Accent parts={t.reach.title} />
           </h2>

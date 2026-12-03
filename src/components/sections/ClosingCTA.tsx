@@ -49,7 +49,7 @@ export function ClosingCTA({
       >
         <div aria-hidden className="absolute inset-0 -z-10">
           <Parallax className="size-full" speed={18}>
-            <Image src={images.textureSilk.src} alt="" fill sizes="100vw" className="object-cover opacity-35" />
+            <Image src={images.ctaDusk.src} alt="" fill sizes="100vw" className="object-cover opacity-35" />
           </Parallax>
         </div>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-navy via-navy/40 to-navy" />

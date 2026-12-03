@@ -1,21 +1,23 @@
 import type { ImageAsset } from "@/types";
 
-// CC0 photos from StockSnap; see public/images/CREDITS.md.
-// They are 960px previews: use them at roughly half-viewport width or less,
-// or swap in full-resolution originals under the same file names.
+// Full-size photos (long edge ≤ 2400px), served through next/image.
+// Sources and licences: public/images/CREDITS.md. Business photos and the app
+// screen are the owner's; the rest are Unsplash License (free commercial use).
+// `position` is the focal point for object-cover crops.
 export const images = {
-  heroLightTrails: { src: "/images/hero-light-trails.jpg", width: 960, height: 640, alt: "Highway light trails below a city skyline at night" },
-  introDeparture: { src: "/images/intro-departure.jpg", width: 960, height: 640, alt: "Silhouette of a traveller at an airport window" },
-  aboutColumns: { src: "/images/about-columns.jpg", width: 960, height: 648, alt: "Receding concrete columns in black and white" },
-  securityArches: { src: "/images/security-arches.jpg", width: 960, height: 1280, alt: "Stone arcade with arches in black and white" },
-  usecaseFamily: { src: "/images/usecase-family.jpg", width: 960, height: 640, alt: "Travellers silhouetted in a bright airport lounge" },
-  usecaseFreelance: { src: "/images/usecase-freelance.jpg", width: 960, height: 640, alt: "Laptop on a desk lit by a lamp at night" },
-  usecaseBusiness: { src: "/images/usecase-business.jpg", width: 960, height: 640, alt: "City skyline reflected on water at dusk" },
-  insightRates: { src: "/images/insight-rates.jpg", width: 960, height: 720, alt: "Warm out-of-focus lights" },
-  insightCorridors: { src: "/images/insight-corridors.jpg", width: 960, height: 641, alt: "Airport gate corridor with amber signage" },
-  insightSecurity: { src: "/images/insight-security.jpg", width: 960, height: 572, alt: "Blurred city lights at night" },
-  peopleHarbor: { src: "/images/people-harbor.jpg", width: 960, height: 641, alt: "Person holding a phone by a harbour" },
-  textureSilk: { src: "/images/texture-silk.jpg", width: 960, height: 640, alt: "Dark flowing silk texture" },
+  heroSender: { src: "/images/hero-night.jpg", width: 2400, height: 1600, position: "40% 62%", alt: "A man in silhouette at night, his face lit by his phone, city lights behind him" },
+  homeFamily: { src: "/images/home-family.jpg", width: 2400, height: 1350, position: "55% 50%", alt: "A man on a video call with a woman and a child on his laptop" },
+  trustArcade: { src: "/images/trust-arcade.jpg", width: 1400, height: 1867, alt: "A long red-brick arcade with arched windows in Sudan" },
+  aboutNileBoat: { src: "/images/about-nile-boat.jpg", width: 1400, height: 1867, position: "40% 60%", alt: "A red boat on the Nile in Sudan, framed by the branches of a tree" },
+  sendNileDusk: { src: "/images/send-nile-dusk.jpg", width: 2400, height: 1461, position: "35% 65%", alt: "A small teal boat moored on the Nile in Sudan at dusk" },
+  appDashboard: { src: "/images/app-dashboard.webp", width: 1095, height: 1436, alt: "The Fastrans app home screen in Arabic, showing a wallet balance and international transfers" },
+  teamStreet: { src: "/images/team-street.jpg", width: 1639, height: 960, position: "50% 35%", alt: "Four members of the Fastrans team in branded shirts and caps on a street" },
+  contactPhone: { src: "/images/contact-phone.webp", width: 750, height: 350, position: "30% 50%", alt: "A man smiling as he reads a message on his phone at home" },
+  guideBankak: { src: "/images/guide-bankak.jpg", width: 2400, height: 1266, alt: "A hand holding a phone, lit by a teal and green glow" },
+  guideRates: { src: "/images/guide-rates.jpg", width: 2400, height: 1760, alt: "A sandy street in Sudan in golden evening light, with an old yellow car" },
+  guideSanctions: { src: "/images/guide-sanctions.jpg", width: 2400, height: 1600, alt: "Papers and a pen on a wooden table" },
+  /** Decorative background of the closing band (rendered with alt=""). */
+  ctaDusk: { src: "/images/cta-dusk.jpg", width: 2400, height: 1200, alt: "Dusk over water" },
 } satisfies Record<string, ImageAsset>;
 
 export type ImageKey = keyof typeof images;

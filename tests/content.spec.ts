@@ -27,6 +27,10 @@ import { contact } from "../src/i18n/dictionaries/en/contact";
 import { privacy } from "../src/i18n/dictionaries/en/privacy";
 import { terms } from "../src/i18n/dictionaries/en/terms";
 import { getPageCopy } from "../src/i18n/pages";
+import { images } from "../src/data/images";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import sharp from "sharp";
 
 // Pure logic: no browser involved, so run it once.
 test.beforeEach(({}, info) => test.skip(info.project.name !== "chrome", "pure functions; checked once"));
@@ -219,5 +223,31 @@ test.describe("Arabic copy matches the English", () => {
     const ar = skeleton(getPageCopy("ar"));
     expect([...ar.keys()].sort()).toEqual([...en.keys()].sort());
     for (const [section, items] of en) expect([...(ar.get(section) ?? [])].sort(), section).toEqual([...items].sort());
+  });
+});
+
+test.describe("images", () => {
+  const credits = readFileSync("public/images/CREDITS.md", "utf8");
+  const sources = (dir: string): string[] =>
+    readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? sources(join(dir, f)) : [readFileSync(join(dir, f), "utf8")]));
+  const code = sources("src").join("\n");
+
+  test("every image: file matches its declared size, is sharp enough and light enough, is credited and used", async () => {
+    for (const [key, img] of Object.entries(images)) {
+      const file = join("public", img.src);
+      const meta = await sharp(file).metadata();
+      expect([meta.width, meta.height], key).toEqual([img.width, img.height]);
+      // The owner's small photo is the one exception, and it is shown at 24rem or less.
+      if (key !== "contactPhone") expect(Math.max(img.width, img.height), `${key} is too small`).toBeGreaterThanOrEqual(1400);
+      expect(statSync(file).size, `${key} is too heavy`).toBeLessThan(800 * 1024);
+      expect(credits, `${key} has no CREDITS.md row`).toContain("`" + img.src.split("/").pop() + "`");
+      expect(new RegExp(`images\\.${key}\\b|"${key}"`).test(code), `${key} is not used`).toBe(true);
+    }
+  });
+
+  test("no image file is left unused", () => {
+    const declared = new Set(Object.values(images).map((i) => i.src.split("/").pop()));
+    const files = readdirSync("public/images").filter((f) => /\.(jpe?g|png|webp|avif)$/.test(f));
+    expect(files.filter((f) => !declared.has(f))).toEqual([]);
   });
 });

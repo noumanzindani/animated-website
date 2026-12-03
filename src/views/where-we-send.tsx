@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/metadata";
 import { PageShell } from "@/components/ui/PageShell";
+import { PageFigure } from "@/components/ui/PageFigure";
+import { getContent } from "@/data";
 import { Accent } from "@/components/ui/Accent";
 import { Blocks } from "@/components/ui/Blocks";
 import { CopySection } from "@/components/ui/CopySection";
@@ -54,7 +56,8 @@ export function WhereWeSendView({ locale }: { locale: Locale }) {
         />
       }
     >
-      <CopySection id="send-from" title={t.from.title} className="pt-0!">
+      <PageFigure image={getContent(locale).images.sendNileDusk} />
+      <CopySection id="send-from" title={t.from.title}>
         <Blocks blocks={t.from.blocks} locale={locale} />
       </CopySection>
       <CopySection id="send-payout" tone="deep" title={t.payout.title}>

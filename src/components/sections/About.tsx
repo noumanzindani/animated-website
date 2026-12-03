@@ -36,7 +36,14 @@ export function About({ locale }: { locale: Locale }) {
         <figure className="lg:col-span-6 lg:col-start-7">
           <ImageReveal direction="left" className="aspect-[5/4] rounded-sm">
             <Parallax className="size-full" speed={12}>
-              <Image src={images.introDeparture.src} alt={images.introDeparture.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+              <Image
+                src={images.homeFamily.src}
+                alt={images.homeFamily.alt}
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+                style={{ objectPosition: images.homeFamily.position }}
+              />
             </Parallax>
           </ImageReveal>
         </figure>

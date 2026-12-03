@@ -2,7 +2,7 @@
 
 An editorial, motion-rich marketing site for **Fastrans**, a money-transfer app. It's built with Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS v4, GSAP (ScrollTrigger, SplitText) and Lenis.
 
-> **This is a draft site, not ready to publish.** The pages follow `content.md` (people abroad sending money to Sudan), in English and a draft Arabic translation. Every business fact (fees, licences, payout methods, company details) lives in **`src/data/facts.ts`** and is still empty, so the pages show visible **"To be confirmed"** markers and every page is hidden from search engines. The contact form validates input but **doesn't send anything**. The images are CC0 stock (see `public/images/CREDITS.md`).
+> **This is a draft site, not ready to publish.** The pages follow `content.md` (people abroad sending money to Sudan), in English and a draft Arabic translation. Every business fact (fees, licences, payout methods, company details) lives in **`src/data/facts.ts`** and is still empty, so the pages show visible **"To be confirmed"** markers and every page is hidden from search engines. The contact form validates input but **doesn't send anything**. Image sources and licences are in `public/images/CREDITS.md`.
 
 ## Filling in the facts
 
@@ -62,5 +62,5 @@ What's covered (`tests/`):
 2. **Facts.** Fill `src/data/facts.ts` (the checklist in `content.md` section 14 lists them in plain words).
 3. **Legal review.** Privacy, Terms, the sanctions guide and every "Legal review pending" marker need a lawyer.
 4. **Arabic review.** The Arabic is a draft by Claude and needs a native speaker before `arabic.reviewed` is set.
-5. **Imagery.** The 960px stock previews should give way to licensed photography of the people the site serves.
+5. **Imagery.** Done (2026-12-04): your team photo and app screen, plus Unsplash photos of Sudan, mostly by Sudanese photographers (`public/images/CREDITS.md`). A clean app screenshot (demo name, no partner tiles) would replace the blurred one, and a larger original of `sec4-4` would let it go wider.
 6. **First-visit intro vs. mobile LCP.** The preloader adds about 2–3 seconds to Lighthouse's mobile LCP on a first visit. Lighthouse always measures a first visit; later visits skip the intro. Options: keep it, shorten it, or skip it on slow connections.

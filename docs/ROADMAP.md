@@ -102,7 +102,7 @@ Order: R1 → R2 → (R3, R5 in parallel) → R4 → R6 → R7 → R8.
 
 ## 8. Content status
 
-The sample figures, quotes, stories and articles are gone. The pages follow `content.md`; every business fact is a marked slot in `src/data/facts.ts`, and a page with an open slot is noindex and out of the sitemap. The images are still 960px CC0 previews.
+The sample figures, quotes, stories and articles are gone. The pages follow `content.md`; every business fact is a marked slot in `src/data/facts.ts`, and a page with an open slot is noindex and out of the sitemap. The photos are full-size: the owner's, plus Unsplash photos of Sudan.
 
 ## Log
 
@@ -137,3 +137,14 @@ The sample figures, quotes, stories and articles are gone. The pages follow `con
 - **Draft status:** `src/lib/page-status.ts` uses the same `resolve()`, plus gates for the six standing promises, legal sign-off, contact delivery and Arabic review. Drafts get `noindex, follow`, a visible notice, and stay out of the sitemap; `robots.txt` drops its `Sitemap:` line while the sitemap is empty. Today every page is a draft.
 - **Launch:** `LAUNCH` switches all pre-launch wording ("Tell me when it opens") to launch wording in one line.
 - **Tests:** `tests/content.spec.ts` (marker rules, both launch states, draft status equals rendered markers, Arabic parity), `tests/links.spec.ts` (links, anchors, duplicate ids), and SEO, layout, scroll, menu and contact tests retargeted to the new pages.
+
+### R4 (part 2): Photography ◐ (2026-12-04)
+
+- The 12 stock previews (960px, airports and architecture) are replaced by 12 full-size images.
+- **Owner's:**
+  - the team street photo (About, team section);
+  - the app home screen (How it works). The name, phone number, points and the unconfirmed services are blurred, and the background is cut out;
+  - `sec4-4` (Contact; 750px, so shown at 24rem or less).
+- **Unsplash License:** 9 photos, most of Sudan by Sudanese photographers (Mohammed Mojahed, Ahmed Alghali, Ahmed Babiker, ammar nassir). Rejected: Khartoum landmarks (they would imply a payout area), the Meroë pyramids, and portraits needing model releases. The hero was then swapped for a silhouette, so no recognisable face sits in the hero.
+- **Code:** `ImageAsset.position` (the focal point) and `PageFigure` (a wide photo on Where we send, guide pages and About). The app's services screen is not used: 8 of its 9 tiles would need blurring.
+- **Still wanted from the owner:** a clean app screenshot (demo name, no partner tiles) and a larger `sec4-4`.

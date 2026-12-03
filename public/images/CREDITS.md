@@ -1,23 +1,32 @@
 # Image credits
 
-All images are CC0 (public domain) from StockSnap, found through Openverse.
+Downloaded 2026-12-04. Processed (cropped, resized, recompressed; the hero is brightened slightly; brand badges and personal details are blurred where noted) with sharp.
 
-Files are the 960px previews. For full resolution, download the original from each page and keep the same file name.
+## Owner's images
+
+Supplied by Fastrans. The people in the team photo agreed to appear.
+
+| File | What it is | Notes |
+|---|---|---|
+| `team-street.jpg` | Fastrans team, street promotion | Owner's photo |
+| `app-dashboard.webp` | Fastrans app home screen (Arabic) | Owner's design. Name, phone number, points and the services not yet confirmed (top-up, other services, wallet) are blurred; background made transparent |
+| `contact-phone.webp` | Man reading his phone at home | Owner's image. Only 750px wide: keep it at 24rem or less |
+
+## Unsplash
+
+Unsplash License (https://unsplash.com/license): free for commercial use, no attribution required. It does not allow selling the photos unaltered or implying the people shown endorse Fastrans.
 
 | File | Photographer | Original |
 |---|---|---|
-| `hero-light-trails.jpg` | Joey Kyber | https://stocksnap.io/photo/night-dark-H01L2BILXC |
-| `intro-departure.jpg` | Thong Vo | https://stocksnap.io/photo/airport-airplanes-C8063AC75F |
-| `about-columns.jpg` | George Becker | https://stocksnap.io/photo/architecture-structures-LQ7160RK2F |
-| `security-arches.jpg` | Sam Walker | https://stocksnap.io/photo/architecture-buildings-ZN7O1P2L8W |
-| `usecase-family.jpg` | Matthew Henry | https://stocksnap.io/photo/airport-people-AW41W55XCB |
-| `usecase-freelance.jpg` | Burst | https://stocksnap.io/photo/macbook-computer-JPZDGEMDH3 |
-| `usecase-business.jpg` | Matt Bango | https://stocksnap.io/photo/city-skyline-YZPGLUEBRO |
-| `insight-rates.jpg` | Pawel Kadysz | https://stocksnap.io/photo/lights-blurry-358Q1768QT |
-| `insight-corridors.jpg` | Pro Image Photography | https://stocksnap.io/photo/airport-gate-VMT8H7IHT9 |
-| `insight-security.jpg` | Thong Vo | https://stocksnap.io/photo/blurry-lights-5607D011AC |
-| `people-harbor.jpg` | Ian Schneider | https://stocksnap.io/photo/woman-girl-Z6L2A29ERN |
-| `texture-silk.jpg` | HD Wallpapers | https://stocksnap.io/photo/abstract-waves-VY9XAHGT90 |
+| `hero-night.jpg` | Shubham Sharan | https://unsplash.com/photos/man-in-black-shirt-holding-white-smartphone-1rJdewJPCWE |
+| `home-family.jpg` | Vitaly Gariev | https://unsplash.com/photos/man-video-calls-with-a-woman-and-child-Xdiq2Ygfhms |
+| `trust-arcade.jpg` | Ahmed Alghali | https://unsplash.com/photos/OTk4_kZ5VSY |
+| `about-nile-boat.jpg` | Ahmed Babiker | https://unsplash.com/photos/X8U9Hzxy7cE |
+| `send-nile-dusk.jpg` | Mohammed Mojahed | https://unsplash.com/photos/7FW4-8bDX2w |
+| `guide-bankak.jpg` | I'M ZION | https://unsplash.com/photos/a-close-up-of-a-person-holding-a-cell-phone-pyuYLuQGJjg |
+| `guide-rates.jpg` | ammar nassir | https://unsplash.com/photos/n0C_I1tqGxU |
+| `guide-sanctions.jpg` | 2H Media | https://unsplash.com/photos/a-wooden-table-topped-with-papers-and-a-pen-spScdgWY-_c |
+| `cta-dusk.jpg` | Mohammed Mojahed | https://unsplash.com/photos/Pxcgcicx0kI |
 
 ## Fonts embedded in generated images
 

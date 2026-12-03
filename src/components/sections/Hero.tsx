@@ -61,12 +61,13 @@ export function Hero({ locale }: { locale: Locale }) {
             {/* Oversized drift layer for the parallax, so edges never show while it moves. */}
             <div data-hero-drift className="absolute inset-x-0 -top-[6%] -bottom-[6%]">
               <Image
-                src={images.heroLightTrails.src}
-                alt={images.heroLightTrails.alt}
+                src={images.heroSender.src}
+                alt={images.heroSender.alt}
                 fill
                 preload
                 sizes="(min-width: 1280px) 34vw, (min-width: 1024px) 38vw, 100vw"
-                className="object-cover object-[60%_50%]"
+                className="object-cover"
+                style={{ objectPosition: images.heroSender.position }}
               />
             </div>
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/10 to-transparent" />

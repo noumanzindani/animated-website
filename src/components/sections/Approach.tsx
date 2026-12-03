@@ -24,7 +24,7 @@ export function Approach({ locale, index = "05" }: { locale: Locale; index?: str
       <Container className="grid gap-16 lg:grid-cols-12">
         <figure className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
           <ImageReveal className="aspect-[3/4] rounded-sm lg:aspect-[4/5] lg:max-h-[calc(100svh-9rem)]">
-            <Image src={images.securityArches.src} alt={images.securityArches.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+            <Image src={images.trustArcade.src} alt={images.trustArcade.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
           </ImageReveal>
         </figure>
         <div className="lg:col-span-6 lg:col-start-7">

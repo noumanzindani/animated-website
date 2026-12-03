@@ -2,16 +2,16 @@ import type { ImageKey } from "./images";
 
 /** Arabic alt text for the shared images. Draft by Claude, pending native-speaker review. */
 export const imageAltsAr: Record<ImageKey, string> = {
-  heroLightTrails: "مسارات أضواء على طريق سريع أسفل أفق مدينة ليلاً",
-  introDeparture: "ظل مسافر عند نافذة في مطار",
-  aboutColumns: "أعمدة خرسانية متتالية بالأبيض والأسود",
-  securityArches: "رواق حجري بأقواس بالأبيض والأسود",
-  usecaseFamily: "مسافرون تظهر ظلالهم في صالة مطار مضيئة",
-  usecaseFreelance: "حاسوب محمول على مكتب يضيئه مصباح ليلاً",
-  usecaseBusiness: "أفق مدينة ينعكس على الماء عند الغسق",
-  insightRates: "أضواء دافئة ضبابية",
-  insightCorridors: "ممر بوابة في مطار بلافتات كهرمانية",
-  insightSecurity: "أضواء مدينة ضبابية ليلاً",
-  peopleHarbor: "شخص يحمل هاتفاً بجانب ميناء",
-  textureSilk: "نسيج حريري داكن متموّج",
+  heroSender: "ظل رجل ليلاً يضيء هاتفه وجهه، وخلفه أضواء المدينة",
+  homeFamily: "رجل في مكالمة فيديو مع امرأة وطفل على حاسوبه المحمول",
+  trustArcade: "رواق طويل من الطوب الأحمر بنوافذ مقوّسة في السودان",
+  aboutNileBoat: "قارب أحمر على النيل في السودان تحيط به أغصان شجرة",
+  sendNileDusk: "قارب صغير بلون الفيروز راسٍ على النيل في السودان عند الغسق",
+  appDashboard: "الشاشة الرئيسية لتطبيق Fastrans بالعربية، تعرض رصيد المحفظة والتحويلات الدولية",
+  teamStreet: "أربعة من فريق Fastrans بقمصان وقبعات تحمل الشعار في الشارع",
+  contactPhone: "رجل يبتسم وهو يقرأ رسالة على هاتفه في المنزل",
+  guideBankak: "يد تحمل هاتفاً يضيئه وهج فيروزي وأخضر",
+  guideRates: "شارع رملي في السودان في ضوء المساء الذهبي، وفيه سيارة صفراء قديمة",
+  guideSanctions: "أوراق وقلم على طاولة خشبية",
+  ctaDusk: "الغسق فوق الماء",
 };

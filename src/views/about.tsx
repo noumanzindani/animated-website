@@ -10,6 +10,7 @@ import { DraftNotice } from "@/components/ui/DraftNotice";
 import { RichText } from "@/components/ui/RichText";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ClosingCTA } from "@/components/sections/ClosingCTA";
+import { PageFigure } from "@/components/ui/PageFigure";
 import { getContent } from "@/data";
 import { getPageCopy } from "@/i18n/pages";
 import type { Locale } from "@/i18n";
@@ -36,8 +37,9 @@ export function AboutView({ locale }: { locale: Locale }) {
         <Container className="grid gap-16 lg:grid-cols-12">
           <figure className="relative aspect-[4/5] overflow-hidden rounded-sm lg:col-span-5">
             <Image
-              src={images.aboutColumns.src}
-              alt={images.aboutColumns.alt}
+              src={images.aboutNileBoat.src}
+              alt={images.aboutNileBoat.alt}
+              style={{ objectPosition: images.aboutNileBoat.position }}
               fill
               loading="eager" // partly above the fold on desktop: LCP candidate
               sizes="(min-width: 1024px) 40vw, 100vw"
@@ -69,9 +71,10 @@ export function AboutView({ locale }: { locale: Locale }) {
         <CopySection id="about-safe" tone="deep" title={t.safe.title}>
           <Blocks blocks={t.safe.blocks} locale={locale} />
         </CopySection>
-        <CopySection id="about-team" title={t.team.title}>
+        <CopySection id="about-team" title={t.team.title} className="pb-16!">
           <Blocks blocks={t.team.blocks} locale={locale} />
         </CopySection>
+        <PageFigure image={images.teamStreet} className="pb-section" />
         <ClosingCTA locale={locale} secondary="contact" />
       </div>
     </PageShell>

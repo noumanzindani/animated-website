@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { pageMetadata } from "@/lib/metadata";
 import { PageShell } from "@/components/ui/PageShell";
 import { Container } from "@/components/ui/Container";
@@ -9,12 +10,12 @@ import { DraftNotice } from "@/components/ui/DraftNotice";
 import { JumpLinks } from "@/components/ui/JumpLinks";
 import { RichText } from "@/components/ui/RichText";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
-import { TransferCard } from "@/components/ui/TransferCard";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ClosingCTA } from "@/components/sections/ClosingCTA";
 import { Reveal } from "@/components/animations/Reveal";
 import { LAUNCH } from "@/data/facts";
+import { getContent } from "@/data";
 import { byLaunch } from "@/lib/rich";
 import { getPageCopy } from "@/i18n/pages";
 import { getDictionary, localePath, type Locale } from "@/i18n";
@@ -30,6 +31,7 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
   const t = getPageCopy(locale).howItWorks;
   const common = getDictionary(locale).common;
   const steps = byLaunch(t.steps.items, LAUNCH);
+  const app = getContent(locale).images.appDashboard;
   return (
     <PageShell
       className="pb-0!"
@@ -70,11 +72,18 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
               ))}
             </Reveal>
           </div>
-          {/* Text-and-phone row: the illustrative card, not a screenshot. */}
-          <div className="hidden lg:col-span-4 lg:col-start-9 lg:block">
-            <div className="sticky top-32 grid place-items-center rounded-[2rem] bg-navy px-8 py-16">
-              <TransferCard locale={locale} />
-            </div>
+          {/* The real app screen (owner's; unconfirmed services and personal details blurred). */}
+          <div className="lg:col-span-4 lg:col-start-9">
+            <figure className="overflow-hidden rounded-[2rem] bg-navy px-6 pt-10 lg:sticky lg:top-28">
+              <Image
+                src={app.src}
+                alt={app.alt}
+                width={app.width}
+                height={app.height}
+                sizes="21rem"
+                className="mx-auto h-auto w-full max-w-[21rem]"
+              />
+            </figure>
           </div>
         </Container>
       </Section>

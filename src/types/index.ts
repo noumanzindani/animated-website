@@ -6,4 +6,6 @@ export type ImageAsset = {
   width: number;
   height: number;
   alt: string;
+  /** Focal point for object-cover crops (CSS object-position). */
+  position?: string;
 };

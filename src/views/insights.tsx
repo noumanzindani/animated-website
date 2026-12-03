@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/metadata";
 import { PageShell } from "@/components/ui/PageShell";
@@ -9,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { Blocks } from "@/components/ui/Blocks";
 import { NextLink } from "@/components/ui/NextLink";
 import { InsightCard } from "@/components/ui/InsightCard";
+import { PageFigure } from "@/components/ui/PageFigure";
 import { Accent } from "@/components/ui/Accent";
 import { DraftNotice } from "@/components/ui/DraftNotice";
 import { ClosingCTA } from "@/components/sections/ClosingCTA";
@@ -116,10 +116,8 @@ async function InsightDetail({ locale, params }: { locale: Locale; params: SlugP
         </div>
       }
     >
+      <PageFigure image={image} eager />
       <Container>
-        <figure className="relative aspect-[16/9] overflow-hidden rounded-sm lg:ms-[16.666%] lg:w-2/3">
-          <Image src={image.src} alt={image.alt} fill loading="eager" sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" />
-        </figure>
         <article className="mt-20 space-y-16 lg:ms-[25%] lg:w-7/12">
           {t.sections.map((section) => (
             <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`}>
