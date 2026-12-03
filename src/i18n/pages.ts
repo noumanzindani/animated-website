@@ -15,6 +15,8 @@ import { contact as arContact } from "./dictionaries/ar/contact";
 import { privacy as arPrivacy } from "./dictionaries/ar/privacy";
 import { terms as arTerms } from "./dictionaries/ar/terms";
 import { guides, journal } from "./dictionaries/en/guides";
+import { regions } from "./dictionaries/en/regions";
+import { regions as arRegions } from "./dictionaries/ar/regions";
 import { guides as arGuides, journal as arJournal } from "./dictionaries/ar/guides";
 import type { Locale } from "./config";
 
@@ -24,7 +26,7 @@ import type { Locale } from "./config";
  * and the translator each get one file per page. English files use
  * `satisfies`, never annotations, so the Arabic files must match key for key.
  */
-const en = { home, cta, about, howItWorks, whereWeSend, faq, contact, privacy, terms, guides, journal };
+const en = { home, cta, about, howItWorks, whereWeSend, faq, contact, privacy, terms, guides, journal, regions };
 
 export type PageCopy = typeof en;
 
@@ -41,6 +43,7 @@ const ar: PageCopy = {
   terms: arTerms,
   guides: arGuides,
   journal: arJournal,
+  regions: arRegions,
 };
 
 const pages: Record<Locale, PageCopy> = { en, ar };

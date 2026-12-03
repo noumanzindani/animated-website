@@ -154,3 +154,9 @@ The sample figures, quotes, stories and articles are gone. The pages follow `con
 - The official App Store and Google Play badges are in `public/badges` (English, plus Google's Arabic; Apple has no Arabic version). They appear in the hero, the closing band, How it works and the footer.
 - They show only once `LAUNCH` is open and `STORES` has the store link. Apple and Google allow the badges only as links to the app's store page.
 - The owner's Arabic outline badges were not used: they aren't official artwork.
+
+### Region pages (2026-12-04)
+
+- Four pages, one per sending region, in English and Arabic: `/send-money-to-sudan-from-{usa,uk,canada,europe}`. The keyword-exact addresses were the owner's choice. The layout follows a competitor's per-country pages: the region's sending fact, three steps, payout, cost, a few FAQ answers, links to the other regions.
+- Template `src/views/region.tsx`; data `src/data/regions.ts`; copy `dictionaries/{en,ar}/regions.ts`. The copy is not from content.md: Claude drafted it for the owner's sign-off. Payout, cost and FAQ answers are reused, not rewritten, so a fact filled once appears on every page.
+- Linked from Where we send and from a "Send from" list in the footer. Drafts (noindex, out of the sitemap) until the `sending.*` fact, promises P1 and P2 and `sending.regions` are confirmed.

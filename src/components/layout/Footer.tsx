@@ -4,7 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { Emblem, Wordmark } from "@/components/ui/Logo";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { StoreBadges } from "@/components/ui/StoreBadges";
-import { legalNav, mainNav } from "@/data/navigation";
+import { legalNav, mainNav, regionNav } from "@/data/navigation";
 import { SITE_NAME } from "@/lib/constants";
 import { supportEmail } from "@/lib/contact-details";
 import { anyDraft } from "@/lib/page-status";
@@ -32,6 +32,14 @@ export function Footer({ locale }: { locale: Locale }) {
             <p className="text-eyebrow uppercase text-subtle">{t.common.explore}</p>
             <ul className="mt-6 space-y-3">
               {mainNav(locale).map((item) => (
+                <li key={item.href}>
+                  <AnimatedLink href={item.href}>{item.label}</AnimatedLink>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-10 text-eyebrow uppercase text-subtle">{regionNav(locale).title}</p>
+            <ul className="mt-6 space-y-3">
+              {regionNav(locale).items.map((item) => (
                 <li key={item.href}>
                   <AnimatedLink href={item.href}>{item.label}</AnimatedLink>
                 </li>

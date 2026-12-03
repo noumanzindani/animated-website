@@ -1,5 +1,6 @@
 import { LAUNCH, facts, type ConfirmKey, type DraftedKey } from "@/data/facts";
 import { liveGuides } from "@/data/guides";
+import { REGIONS, faqItem, fromBlocks, regionPath } from "@/data/regions";
 import { openSlots, type Ctx } from "@/lib/rich";
 import { getPageCopy, type PageCopy } from "@/i18n/pages";
 import { locales, type Locale } from "@/i18n/config";
@@ -47,6 +48,16 @@ const ROUTES: Record<string, Entry> = {
     gates: [DELIVERS],
     lists: liveGuides().map((g) => `/insights/${g.slug}`),
   },
+  /** Region pages present the Where we send payout copy, the home cost copy and some FAQ answers. */
+  ...Object.fromEntries(
+    REGIONS.map((r): [string, Entry] => [
+      regionPath(r),
+      {
+        copy: (p) => [fromBlocks(r), p.regions.shared, p.regions[r.key], p.whereWeSend.payout, p.home.cost, r.faq.map((ref) => faqItem(p, ref)), p.cta],
+        gates: [P(1), P(2), { confirm: "sending.regions" }, DELIVERS],
+      },
+    ]),
+  ),
   ...Object.fromEntries(
     liveGuides().map((g): [string, Entry] => [
       `/insights/${g.slug}`,

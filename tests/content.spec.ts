@@ -29,6 +29,8 @@ import { terms } from "../src/i18n/dictionaries/en/terms";
 import { getPageCopy } from "../src/i18n/pages";
 import { images } from "../src/data/images";
 import { storeLinks } from "../src/lib/stores";
+import { REGIONS, faqItem, regionPath } from "../src/data/regions";
+import { pageStatus } from "../src/lib/page-status";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -259,4 +261,22 @@ test("store badges: none before launch, and only for stores with a link", () => 
   expect(storeLinks(OPEN, { appStore: null, googlePlay: null })).toEqual([]);
   expect(storeLinks(OPEN, { ...both, appStore: null }).map((l) => l.store)).toEqual(["googlePlay"]);
   expect(storeLinks(OPEN, both).map((l) => l.store)).toEqual(["appStore", "googlePlay"]);
+});
+
+test.describe("region pages", () => {
+  test("each is a draft while its region's fact is open, and indexable once every fact is answered", () => {
+    for (const r of REGIONS)
+      for (const locale of ["en", "ar"] as const) {
+        const now = pageStatus(regionPath(r), locale, ctx(facts, PRE, locale));
+        expect(now.draft, r.slug).toBe(true);
+        expect(now.open, r.slug).toContain(`fill:${r.fact}`);
+        for (const l of [PRE, OPEN]) expect(pageStatus(regionPath(r), locale, ctx(allFilled(), l, locale)), `${r.slug} ${l.state}`).toEqual({ draft: false, open: [] });
+      }
+  });
+
+  test("every reused FAQ answer exists in both languages", () => {
+    for (const r of REGIONS)
+      for (const ref of r.faq)
+        for (const locale of ["en", "ar"] as const) expect(faqItem(getPageCopy(locale), ref)?.q, `${locale} ${ref}`).toBeTruthy();
+  });
 });

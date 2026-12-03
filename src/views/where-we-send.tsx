@@ -11,6 +11,7 @@ import { JumpLinks } from "@/components/ui/JumpLinks";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { ClosingCTA } from "@/components/sections/ClosingCTA";
 import { facts } from "@/data/facts";
+import { REGIONS, regionPath } from "@/data/regions";
 import { getPageCopy } from "@/i18n/pages";
 import { getDictionary, localePath, type Locale } from "@/i18n";
 
@@ -59,6 +60,13 @@ export function WhereWeSendView({ locale }: { locale: Locale }) {
       <PageFigure image={getContent(locale).images.sendNileDusk} />
       <CopySection id="send-from" title={t.from.title}>
         <Blocks blocks={t.from.blocks} locale={locale} />
+        <ul className="mt-10 space-y-4">
+          {REGIONS.map((r) => (
+            <li key={r.key}>
+              <AnimatedLink href={localePath(locale, regionPath(r))}>{getPageCopy(locale).regions[r.key].link}</AnimatedLink>
+            </li>
+          ))}
+        </ul>
       </CopySection>
       <CopySection id="send-payout" tone="deep" title={t.payout.title}>
         <Blocks blocks={t.payout.blocks} locale={locale} />

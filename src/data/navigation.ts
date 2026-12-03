@@ -1,5 +1,7 @@
 import type { NavItem } from "@/types";
 import { getDictionary, localePath, type Locale } from "@/i18n";
+import { getPageCopy } from "@/i18n/pages";
+import { REGIONS, regionPath } from "./regions";
 
 /**
  * Main navigation. The desktop bar shows the first four at laptop widths
@@ -24,6 +26,15 @@ export function mainNav(locale: Locale): MainNavItem[] {
     label: t[item.key],
     ...("wide" in item ? { wide: item.wide } : {}),
   }));
+}
+
+/** Footer "Send from" list: the four region pages. */
+export function regionNav(locale: Locale): { title: string; items: NavItem[] } {
+  const t = getPageCopy(locale).regions;
+  return {
+    title: t.shared.footer,
+    items: REGIONS.map((r) => ({ href: localePath(locale, regionPath(r)), label: t[r.key].footer })),
+  };
 }
 
 export function legalNav(locale: Locale): NavItem[] {
