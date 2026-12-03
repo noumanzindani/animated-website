@@ -16,36 +16,26 @@ test("no horizontal overflow on any page", async ({ page }) => {
 });
 
 for (const [w, h] of [
-  [1440, 790],
+  [1440, 820],
   [1366, 650],
   [1024, 700],
 ]) {
-  test(`pinned Stories frame fits a ${w}x${h} window`, async ({ page }, info) => {
+  test(`hero fits a ${w}x${h} window: buttons in view, headline clear of the photo`, async ({ page }, info) => {
     test.skip(isPhone(info), "desktop layout");
     await page.setViewportSize({ width: w, height: h });
-    await page.goto("/");
-    await settle(page);
-    const top = await page.evaluate(() => document.getElementById("stories")!.getBoundingClientRect().top + scrollY);
-    await page.evaluate((y) => window.scrollTo(0, y + 5), top);
-    await page.waitForTimeout(800);
-    const r = await page.evaluate(() => ({
-      pinned: !!document.querySelector(".pin-spacer"),
-      bottom: Math.max(...[...document.querySelectorAll("#stories article")].map((a) => a.getBoundingClientRect().bottom)),
-      ih: innerHeight,
-    }));
-    expect(r.pinned).toBe(true);
-    expect(r.bottom).toBeLessThanOrEqual(r.ih);
+    for (const route of ["/", "/ar"]) {
+      await page.goto(route);
+      await settle(page);
+      const r = await page.evaluate(() => {
+        const title = document.getElementById("hero-title")!.getBoundingClientRect();
+        const frame = document.querySelector("[data-hero-frame]")!.getBoundingClientRect();
+        const buttons = [...document.querySelectorAll("#main a[class*='h-14']")].slice(0, 2).map((a) => a.getBoundingClientRect().bottom);
+        const rtl = document.documentElement.dir === "rtl";
+        return { overlap: rtl ? frame.right - title.left : title.right - frame.left, bottom: Math.max(...buttons), ih: innerHeight };
+      });
+      expect(r.bottom, `${route}: hero buttons below the fold`).toBeLessThanOrEqual(r.ih);
+      // The headline may overlap the photo a little (editorial layering), never run across it.
+      expect(r.overlap, `${route}: headline runs over the photo`).toBeLessThan(120);
+    }
   });
 }
-
-test("keyboard focus on a gallery card brings it fully into view", async ({ page }, info) => {
-  test.skip(isPhone(info), "desktop gallery");
-  await page.goto("/");
-  await settle(page);
-  await page.locator("#stories [data-gallery-item] a").nth(2).focus();
-  await page.waitForTimeout(800);
-  const box = await page.locator("#stories [data-gallery-item]").nth(2).boundingBox();
-  const vw = page.viewportSize()!.width;
-  expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.x + box!.width).toBeLessThanOrEqual(vw);
-});

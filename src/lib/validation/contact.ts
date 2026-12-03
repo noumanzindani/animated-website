@@ -5,18 +5,28 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 // source of truth for the rules. Messages come from the page's dictionary,
 // so errors read in the visitor's language on both sides.
 
-export const CONTACT_TOPICS = ["early-access", "business", "press", "other"] as const;
+export const CONTACT_TOPICS = ["notify", "transfer", "account", "business", "press", "complaint", "other"] as const;
+export type ContactTopic = (typeof CONTACT_TOPICS)[number];
+
+/** Topics with no message required. */
+const MESSAGE_OPTIONAL: readonly ContactTopic[] = ["notify"];
 
 export type ContactErrors = Dictionary["form"]["errors"];
 
-export function contactSchema(m: ContactErrors) {
-  return z.object({
-    name: z.string().trim().min(2, m.nameRequired).max(100, m.nameTooLong),
-    email: z.email(m.emailInvalid).max(200),
-    topic: z.enum(CONTACT_TOPICS, { error: m.topicRequired }),
-    message: z.string().trim().min(20, m.messageTooShort).max(2000, m.messageTooLong),
-    consent: z.boolean().refine((v) => v, m.consentRequired),
-  });
+/** `topics`: the topics shown on the page; anything else is rejected, on the server too. */
+export function contactSchema(m: ContactErrors, topics: readonly ContactTopic[] = CONTACT_TOPICS) {
+  return z
+    .object({
+      name: z.string().trim().min(2, m.nameRequired).max(100, m.nameTooLong),
+      email: z.email(m.emailInvalid).max(200),
+      topic: z.enum(CONTACT_TOPICS, { error: m.topicRequired }).refine((t) => topics.includes(t), m.topicRequired),
+      message: z.string().trim().max(2000, m.messageTooLong),
+      consent: z.boolean().refine((v) => v, m.consentRequired),
+    })
+    .superRefine((v, ctx) => {
+      if (!MESSAGE_OPTIONAL.includes(v.topic) && v.message.length < 20)
+        ctx.addIssue({ code: "custom", path: ["message"], message: m.messageTooShort });
+    });
 }
 
 export type ContactInput = z.infer<ReturnType<typeof contactSchema>>;

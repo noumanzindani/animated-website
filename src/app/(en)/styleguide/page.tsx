@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { SampleBadge } from "@/components/ui/SampleBadge";
+import { SlotBadge } from "@/components/ui/SlotBadge";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { ButtonLink } from "@/components/ui/Button";
 import Image from "next/image";
@@ -63,7 +63,9 @@ function Specimen() {
           Talk to sales
         </ButtonLink>
         <AnimatedLink href="#">Animated link →</AnimatedLink>
-        <SampleBadge locale="en" />
+        <SlotBadge kind="fill" slotKey="styleguide.example" locale="en" />
+        <SlotBadge kind="legal" slotKey="styleguide.example" locale="en" />
+        <SlotBadge kind="counsel" slotKey="styleguide.example" locale="en" />
         <Eyebrow>Eyebrow label</Eyebrow>
       </div>
     </div>

@@ -2,13 +2,13 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CircleCheck, LoaderCircle } from "lucide-react";
 import { submitContact } from "@/lib/contact-actions";
 import {
-  CONTACT_TOPICS,
   contactSchema,
+  type ContactTopic,
   type ContactField,
   type ContactInput,
   type ContactState,
@@ -32,17 +32,19 @@ const fieldClass =
 type FormText = Dictionary["form"];
 
 /** Strings arrive from the server page (only the form slice of the dictionary ships to the browser). */
-export function ContactForm({ locale, t }: { locale: Locale; t: FormText }) {
+export function ContactForm({ locale, t, topics }: { locale: Locale; t: FormText; topics: ContactTopic[] }) {
   const [state, formAction, pending] = useActionState(submitContact, initialState);
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<ContactInput>({
-    resolver: zodResolver(contactSchema(t.errors)),
+    resolver: zodResolver(contactSchema(t.errors, topics)),
     mode: "onTouched",
-    defaultValues: { topic: "early-access", consent: false },
+    defaultValues: { topic: topics[0], consent: false },
   });
+  const topic = useWatch({ control, name: "topic" });
 
   const serverErrors = state.status === "error" ? state.fieldErrors : {};
   // Without JS the form is re-rendered by the server after each submit: refill it.
@@ -80,13 +82,13 @@ export function ContactForm({ locale, t }: { locale: Locale; t: FormText }) {
       <fieldset>
         <legend className="text-eyebrow uppercase text-subtle">{t.topic}</legend>
         <div className="mt-5 flex flex-wrap gap-3">
-          {CONTACT_TOPICS.map((topic) => (
+          {topics.map((topic) => (
             <label key={topic} className="cursor-pointer">
               <input
                 type="radio"
                 value={topic}
                 // Server-rendered default, so the form is valid without JS too.
-                defaultChecked={(prev?.topic || "early-access") === topic}
+                defaultChecked={(prev?.topic || topics[0]) === topic}
                 className="peer sr-only"
                 {...register("topic")}
               />
@@ -99,7 +101,7 @@ export function ContactForm({ locale, t }: { locale: Locale; t: FormText }) {
         {errorFor("topic") && <ErrorText id="topic-error">{errorFor("topic")}</ErrorText>}
       </fieldset>
 
-      <Field label={t.message} id="message" error={errorFor("message")}>
+      <Field label={t.message} id="message" error={errorFor("message")} hint={topic === "notify" ? t.messageOptional : undefined}>
         <textarea id="message" rows={5} className={cn(fieldClass, "resize-y")} defaultValue={prev?.message} {...aria("message", errorFor("message"))} {...register("message")} />
       </Field>
 
@@ -136,11 +138,12 @@ function aria(field: string, error?: string) {
   } as const;
 }
 
-function Field({ label, id, error, children }: { label: string; id: string; error?: string; children: React.ReactNode }) {
+function Field({ label, id, error, hint, children }: { label: string; id: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
       <label htmlFor={id} className="text-eyebrow uppercase text-subtle">
         {label}
+        {hint && <span className="ms-3 normal-case tracking-normal">{hint}</span>}
       </label>
       {children}
       {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}

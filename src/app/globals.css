@@ -147,6 +147,11 @@
   img {
     -webkit-user-drag: none;
   }
+
+  /* #anchor targets clear the floating nav, with or without Lenis. */
+  main [id] {
+    scroll-margin-top: 6rem;
+  }
 }
 
 /* Lenis (smooth scroll) recommended base styles */
@@ -304,4 +309,15 @@ html[data-intro="play"] [data-preloader] {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Hero headline: capped by window height so the buttons stay in view on short
+   laptop screens; Arabic needs taller lines, so a lower cap. Unlayered, so it
+   overrides the text-display-lg utility. */
+[data-hero-title] {
+  font-size: min(var(--text-display-lg), 11svh);
+}
+html[lang="ar"] [data-hero-title] {
+  font-size: min(var(--text-display-lg), 8svh);
+  line-height: 1.2;
 }

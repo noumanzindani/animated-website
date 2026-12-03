@@ -27,7 +27,7 @@ export function SmoothScroll() {
 
     const lenis = new Lenis({
       lerp: 0.1,
-      anchors: { offset: -96 }, // clear the floating nav when jumping to #anchors
+      anchors: true, // same-page #links; the offset is each target's scroll-margin-top (globals.css)
       stopInertiaOnNavigate: true,
     });
     setLenis(lenis);
@@ -53,9 +53,17 @@ export function SmoothScroll() {
   );
 }
 
+/** The visible element a #hash points at (hidden Activity copies of earlier pages may share ids). */
+function hashTarget(): HTMLElement | null {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (!id) return null;
+  return [...document.querySelectorAll<HTMLElement>(`[id="${CSS.escape(id)}"]`)].find((el) => el.getClientRects().length) ?? null;
+}
+
 /**
- * On every route change: jump to top and re-measure ScrollTriggers. Not on
- * the first mount: a reload must keep the browser's restored scroll position.
+ * On every route change: jump to top (or to the #section the link named)
+ * and re-measure ScrollTriggers. Not on the first mount: a reload must keep
+ * the browser's restored scroll position.
  */
 function RouteScrollSync() {
   const pathname = usePathname();
@@ -64,7 +72,13 @@ function RouteScrollSync() {
     trackPathname(pathname);
     const changed = previous.current !== null && previous.current !== pathname;
     previous.current = pathname;
-    if (changed && getLenis()) resetScroll();
+    const lenis = getLenis();
+    if (changed && lenis) {
+      const target = hashTarget();
+      // Lenis subtracts the target's scroll-margin-top, which clears the floating nav.
+      if (target) lenis.scrollTo(target, { immediate: true, force: true });
+      else resetScroll();
+    }
     // Wait a frame so the new page's layout exists before measuring.
     const id = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(id);

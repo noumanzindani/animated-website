@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { contactSchema, type ContactState } from "@/lib/validation/contact";
+import { visibleTopics } from "@/lib/contact-topics";
 import { defaultLocale, getDictionary, isLocale } from "@/i18n";
 
 /**
@@ -26,7 +27,8 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   // The form posts its page language; anything else falls back to English.
   const submitted = formData.get("locale");
   const locale = isLocale(submitted) ? submitted : defaultLocale;
-  const parsed = contactSchema(getDictionary(locale).form.errors).safeParse(values);
+  // Only the topics the page shows are accepted.
+  const parsed = contactSchema(getDictionary(locale).form.errors, visibleTopics()).safeParse(values);
 
   if (!parsed.success) {
     return { status: "error", fieldErrors: z.flattenError(parsed.error).fieldErrors, values };

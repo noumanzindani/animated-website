@@ -60,14 +60,16 @@ export async function axeViolations(page: Page) {
 export const ROUTES = [
   "/",
   "/about",
-  "/services",
-  "/services/send",
-  "/projects",
-  "/projects/close-to-home",
+  "/how-it-works",
+  "/where-we-send",
+  "/faq",
   "/insights",
-  "/insights/the-long-way-round",
+  "/insights/send-money-to-bankak-from-abroad",
+  "/insights/sudanese-pound-exchange-rates",
+  "/insights/sudan-sanctions-family-transfers",
   "/contact",
   "/privacy-policy",
+  "/terms",
 ];
 
 /** The same pages in Arabic (English slugs, /ar prefix). */

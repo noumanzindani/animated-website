@@ -5,7 +5,10 @@ import { TransferCard } from "@/components/ui/TransferCard";
 import { HeroMotion } from "@/components/animations/HeroMotion";
 import { MagneticButton } from "@/components/animations/MagneticButton";
 import { getContent } from "@/data";
-import { getDictionary, localePath, type Locale } from "@/i18n";
+import { LAUNCH } from "@/data/facts";
+import { byLaunch } from "@/lib/rich";
+import { getPageCopy } from "@/i18n/pages";
+import { localePath, type Locale } from "@/i18n";
 
 /**
  * Full-screen dark hero.
@@ -19,7 +22,9 @@ import { getDictionary, localePath, type Locale } from "@/i18n";
  *   complete and visible without it.
  */
 export function Hero({ locale }: { locale: Locale }) {
-  const t = getDictionary(locale);
+  const t = getPageCopy(locale);
+  const hero = t.home.hero;
+  const notice = byLaunch(hero.notice, LAUNCH);
   const { images } = getContent(locale);
   return (
     <HeroMotion
@@ -29,14 +34,20 @@ export function Hero({ locale }: { locale: Locale }) {
     >
       <Container className="flex flex-col pb-12 pt-32 sm:pt-40 lg:min-h-svh lg:pb-10">
         <p data-hero-eyebrow className="text-eyebrow uppercase text-subtle">
-          {t.hero.eyebrow}
+          {hero.eyebrow}
         </p>
 
         {/* Explicit lines, not a ch-based max-width: "ch" changes with the
             font, so the headline re-wrapped (and the hero jumped) when Sora
-            replaced its fallback on slow connections. */}
-        <h1 id="hero-title" data-hero-title className="relative z-10 mt-8 font-display text-display-xl">
-          <span className="block">{t.hero.title[0]}</span> <em className="block text-accent">{t.hero.title[1]}</em>
+            replaced its fallback on slow connections. Three lines, one size
+            down from the old two-line headline, so it clears the photo. */}
+        <h1 id="hero-title" data-hero-title className="relative z-10 mt-8 font-display text-display-lg lg:max-w-[58%]">
+          {hero.title.slice(0, -1).map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}{" "}
+          <em className="block text-accent">{hero.title[hero.title.length - 1]}</em>
         </h1>
 
         {/* Image frame: in flow on mobile, absolute right column on desktop.
@@ -70,29 +81,36 @@ export function Hero({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-10 lg:mt-auto lg:max-w-[46%]">
+        <div className="mt-6 flex flex-col gap-8 lg:mt-auto lg:max-w-[46%]">
           <p data-hero-fade className="max-w-md text-lead text-subtle text-pretty">
-            {t.hero.lead}
+            {hero.lead}
           </p>
           <div data-hero-fade className="flex flex-wrap items-center gap-4">
             <MagneticButton>
-              <ButtonLink href={localePath(locale, "/contact")}>{t.common.getEarlyAccess}</ButtonLink>
+              <ButtonLink href={LAUNCH.state === "open" ? LAUNCH.appUrl : localePath(locale, "/contact")}>
+                {byLaunch(t.cta.primary, LAUNCH)}
+              </ButtonLink>
             </MagneticButton>
-            <ButtonLink href={localePath(locale, "/services")} variant="outline">
-              {t.hero.secondary}
+            <ButtonLink href={localePath(locale, "/how-it-works")} variant="outline">
+              {hero.secondary}
             </ButtonLink>
           </div>
+          {notice && (
+            <p data-hero-fade className="max-w-md border-s-2 border-highlight ps-4 text-sm text-subtle text-pretty">
+              {notice}
+            </p>
+          )}
         </div>
 
         <a
           data-hero-fade
-          href="#manifesto"
+          href="#home-who"
           className="group mt-12 hidden items-center gap-4 self-start text-eyebrow uppercase text-subtle transition-colors hover:text-foreground lg:flex"
         >
           <span aria-hidden className="relative block h-12 w-px overflow-hidden bg-line">
             <span className="absolute inset-x-0 top-0 block h-1/3 bg-highlight motion-safe:animate-[scroll-cue_2.4s_var(--ease-in-out-quart)_infinite]" />
           </span>
-          {t.hero.scrollCue}
+          {hero.scrollCue}
         </a>
       </Container>
     </HeroMotion>

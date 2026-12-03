@@ -4,7 +4,7 @@ import "../globals.css";
 import { SiteDocument } from "@/components/layout/SiteDocument";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { homeTitle } from "@/lib/metadata";
-import { getDictionary } from "@/i18n";
+import { getPageCopy } from "@/i18n/pages";
 
 // Arabic: Readex Pro for all text (Arabic and Latin). Sora only for the
 // wordmark, so the logo looks the same in both languages.
@@ -22,7 +22,7 @@ const sora = Sora({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: homeTitle("ar"), template: `%s | ${SITE_NAME}` },
-  description: getDictionary("ar").meta.description,
+  description: getPageCopy("ar").home.meta.description,
   applicationName: SITE_NAME,
   twitter: { card: "summary_large_image" },
 };

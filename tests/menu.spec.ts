@@ -7,7 +7,7 @@ async function checkMenu(page: Page) {
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(overlay).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.includes("About"))).toBe(true);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.includes("How it works"))).toBe(true);
   // Page behind is inert and not scrollable.
   expect(await page.evaluate(() => !!document.querySelector("main")?.closest("[inert]"))).toBe(true);
   await page.keyboard.press("Escape");
@@ -43,8 +43,8 @@ test("following a menu link navigates and closes the menu", async ({ page }, inf
   await page.goto("/");
   await settle(page);
   await page.locator("button[aria-controls=menu-overlay]").click();
-  await page.locator("#menu-overlay a", { hasText: "Stories" }).click();
-  await page.waitForURL("/projects");
+  await page.locator("#menu-overlay a", { hasText: "FAQ" }).click();
+  await page.waitForURL("/faq");
   await expect(page.locator("button[aria-controls=menu-overlay]")).toHaveAttribute("aria-expanded", "false");
   expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 });

@@ -86,6 +86,8 @@ The brief was written for a generic corporate firm. For a money-transfer app the
 
 **Compliance guardrail:** no real fees, exchange rates, transfer times, licences, regulators, supported countries or security certifications. Every such claim stays labelled sample until the user provides real ones. Financial claims carry legal weight.
 
+**Updated 2026-12-03 (content pages build):** on the owner's instruction the site now names Sudan as the destination and the United States, the United Kingdom, Canada and Europe as sending regions. Everything else in the guardrail stands: facts come only from `src/data/facts.ts`, and an unfilled fact renders a visible marker and keeps its page out of search. The build plan for these pages is summarised in `docs/ROADMAP.md`.
+
 **Design direction:** minimal luxury stays, in the "private banking" register, using Obsidian, Ivory and Champagne from the brief. Fraunces + Inter Tight still fits. Imagery is cinematic, human and architectural (cities, hands, light) rather than stock "phone with app" shots. A device frame showing a styled UI mock can appear in the hero and the product showcase.
 
 ## Phase 2: Design system and architecture ✅ (2026-11-20)

@@ -46,16 +46,16 @@ test("Arabic pages: links stay in Arabic, except the language switch", async ({ 
 });
 
 test("language switch keeps the page, in both directions", async ({ page }) => {
-  await page.goto("/projects/close-to-home");
+  await page.goto("/how-it-works");
   await settle(page);
   if (isPhone(test.info())) await page.locator("header button[aria-controls=menu-overlay]").click();
   await page.locator("a[hreflang=ar]:visible").first().click();
-  await expect(page).toHaveURL(/\/ar\/projects\/close-to-home$/);
+  await expect(page).toHaveURL(/\/ar\/how-it-works$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await settle(page);
   if (isPhone(test.info())) await page.locator("header button[aria-controls=menu-overlay]").click();
   await page.locator("a[hreflang=en]:visible").first().click();
-  await expect(page).toHaveURL(/\/projects\/close-to-home$/);
+  await expect(page).toHaveURL(/\/how-it-works$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
@@ -70,21 +70,6 @@ test("axe: no violations on Arabic pages (reduced motion)", async ({ browser, ba
     expect(await axeViolations(page), route).toEqual([]);
   }
   await context.close();
-});
-
-test("RTL: the pinned Stories gallery travels toward the start (right) edge", async ({ page }, info) => {
-  test.skip(isPhone(info), "desktop pin");
-  await page.setViewportSize({ width: 1440, height: 820 });
-  await page.goto("/ar");
-  await settle(page);
-  const travel = () =>
-    page.evaluate(() => {
-      const track = document.querySelector("#stories [data-gallery-item]")!.parentElement!;
-      return new DOMMatrix(getComputedStyle(track).transform).m41;
-    });
-  const top = await page.evaluate(() => document.querySelector("#stories")!.getBoundingClientRect().top + scrollY);
-  await page.evaluate((y) => window.scrollTo(0, y + 600), top);
-  await expect.poll(travel, { timeout: 5_000 }).toBeGreaterThan(100);
 });
 
 test("no-JS Arabic form answers in Arabic", async ({ browser, baseURL }, info) => {

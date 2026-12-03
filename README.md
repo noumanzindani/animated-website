@@ -2,7 +2,18 @@
 
 An editorial, motion-rich marketing site for **Fastrans**, a money-transfer app. It's built with Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS v4, GSAP (ScrollTrigger, SplitText) and Lenis.
 
-> **This is a sample site.** All statistics, quotes, stories and articles are illustrative placeholders (`isSample: true` in `src/data`, shown with a "Sample" badge). The contact form validates input but **doesn't send anything**. The images are CC0 stock (see `public/images/CREDITS.md`).
+> **This is a draft site, not ready to publish.** The pages follow `content.md` (people abroad sending money to Sudan), in English and a draft Arabic translation. Every business fact (fees, licences, payout methods, company details) lives in **`src/data/facts.ts`** and is still empty, so the pages show visible **"To be confirmed"** markers and every page is hidden from search engines. The contact form validates input but **doesn't send anything**. The images are CC0 stock (see `public/images/CREDITS.md`).
+
+## Filling in the facts
+
+Open `src/data/facts.ts`. The comment at the top explains every kind of entry:
+
+- **`fill`**: a value (`"support@…"`), wording per language (`{ en, ar }`), or a longer answer as paragraphs and lists.
+- **`confirm`**: `true`, `false` or `null` for promises and decisions (the six standing promises, Bankak, cash pickup, business payments, and so on).
+- **`drafted` / `counsel`**: legal sign-off. `true` approves drafted wording; `{ en, ar }` is counsel's own text.
+- **`LAUNCH`**: switch to `{ state: "open", appUrl: "https://…" }` when the app opens. Every "Tell me when it opens" becomes "Get the app".
+
+A page leaves "draft" (loses its markers, becomes indexable and enters the sitemap) by itself once its last fact and gate are answered. Arabic pages also wait for `confirm["arabic.reviewed"]`. `npx playwright test -c playwright.unit.config.ts` checks the marker rules in a few seconds, without a browser.
 
 ## Running it
 
@@ -29,21 +40,27 @@ npx playwright test --project=chrome     # one profile against an already-runnin
 What's covered (`tests/`):
 
 - **intro:** the first-visit preloader plays once per session, never with reduced motion or without JavaScript.
-- **scroll:** route changes reset scroll; scroll animations never fire early; count-up figures are correct; reloads keep their position; the nav hides and shows on scroll.
-- **layout:** no horizontal overflow on any page; the pinned Stories gallery fits laptop-height windows; keyboard focus reaches every card.
+- **content:** every marker rule, both launch states, draft status matching what renders, and the Arabic copy using the same facts, links and anchors as the English (no browser needed).
+- **seo / links:** drafts are noindex and out of the sitemap; every internal link and `#anchor` resolves; no duplicate ids.
+- **scroll:** route changes reset scroll; scroll animations never fire early; reloads keep their position; the nav hides and shows on scroll.
+- **layout:** no horizontal overflow on any page; the hero's buttons stay in view at laptop sizes, in both languages.
 - **a11y:** axe (WCAG 2.2 AA plus best practice) on every page, including contrast with motion on; the skip link; section names.
 - **menu:** the phone menu's focus handling, inert background, Escape and scroll lock, with and without reduced motion.
-- **contact:** form errors with JavaScript, and the full no-JavaScript server path.
+- **contact:** form errors with JavaScript, the full no-JavaScript server path, and the topic list before launch.
 
 ## Where things live
 
-- `src/app/`: routes. `src/components/sections/`: home page sections. `src/components/animations/`: motion primitives. `src/data/`: all content.
+- `src/app/`: routes. `src/views/`: page content shared by both languages. `src/components/sections/`: home page sections. `src/components/animations/`: motion primitives.
+- `src/i18n/dictionaries/{en,ar}/*.ts`: page copy, one file per page per language. `src/i18n/dictionaries/{en,ar}.ts`: interface wording.
+- `src/data/facts.ts`: every business fact. `src/lib/rich.ts`: how copy refers to facts. `src/lib/page-status.ts`: draft status, noindex and sitemap.
 - `docs/PLAN.md`: the phase-by-phase build log, decisions and validation results.
 - `CLAUDE.md`: conventions for working on the code (motion rules, accessibility rules, Next.js 16 specifics).
 
 ## Open decisions for the owner
 
 1. **Contact delivery.** `src/lib/contact-actions.ts` validates on the server and has a marked spot for sending (email or CRM). Choose a provider and add its API key as an environment variable.
-2. **Real content and imagery.** Replace the sample data in `src/data/` and the 960px stock previews. Full-resolution brand photography will look sharper on large screens.
-3. **Legal pages.** The privacy policy is a sample outline. It needs real, reviewed text before launch.
-4. **First-visit intro vs. mobile LCP.** The preloader adds about 2–3 seconds to Lighthouse's mobile LCP on a first visit. Lighthouse always measures a first visit; later visits skip the intro. Options: keep it, shorten it, or skip it on slow connections.
+2. **Facts.** Fill `src/data/facts.ts` (the checklist in `content.md` section 14 lists them in plain words).
+3. **Legal review.** Privacy, Terms, the sanctions guide and every "Legal review pending" marker need a lawyer.
+4. **Arabic review.** The Arabic is a draft by Claude and needs a native speaker before `arabic.reviewed` is set.
+5. **Imagery.** The 960px stock previews should give way to licensed photography of the people the site serves.
+6. **First-visit intro vs. mobile LCP.** The preloader adds about 2–3 seconds to Lighthouse's mobile LCP on a first visit. Lighthouse always measures a first visit; later visits skip the intro. Options: keep it, shorten it, or skip it on slow connections.

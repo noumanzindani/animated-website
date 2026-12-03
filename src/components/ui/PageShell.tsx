@@ -13,6 +13,7 @@ export function PageShell({
   title,
   lead,
   aside,
+  notice,
   children,
   className,
 }: {
@@ -21,12 +22,15 @@ export function PageShell({
   lead?: React.ReactNode;
   /** Small content beside the lead on desktop (meta, badges). */
   aside?: React.ReactNode;
+  /** Draft notice (DraftNotice), above the eyebrow. */
+  notice?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
 }) {
   return (
     <main id="main" tabIndex={-1} className={cn("outline-none flex-1 pb-section", className)}>
       <Container as="header" className="pt-40 sm:pt-48">
+        {notice}
         {eyebrow && (
           <Reveal y={16}>
             <Eyebrow>{eyebrow}</Eyebrow>

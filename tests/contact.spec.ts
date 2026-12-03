@@ -16,6 +16,9 @@ test.describe("contact form with JavaScript", () => {
     // Wait for hydration: a click before it does a native (no-JS) submit,
     // which is covered separately below and doesn't move focus.
     await settle(page);
+    // A topic that needs a message ("Tell me when it opens" doesn't).
+    await page.locator("label", { hasText: "A transfer" }).click();
+    await expect(page.locator("input[name=topic][value=transfer]")).toBeChecked();
     await page.locator("main button[type=submit]").click();
     await expect(page.locator("#name")).toBeFocused();
     for (const id of ["name", "email", "message"]) {
@@ -56,6 +59,22 @@ test.describe("contact form without JavaScript", () => {
     await expect(page.locator("main [aria-invalid=true]")).toHaveCount(1);
 
     await page.fill("#message", "Hello, this is a test message long enough.");
+    await page.locator("main button[type=submit]").click();
+    await expect(page.getByText("checked but not sent")).toBeVisible();
+  });
+});
+
+test.describe("contact topics", () => {
+  test.beforeEach(async ({ page }) => skipIntro(page));
+
+  test("before launch the default topic is 'Tell me when it opens', its message is optional, and business is hidden", async ({ page }) => {
+    await page.goto("/contact");
+    await settle(page);
+    await expect(page.locator("input[name=topic][value=notify]")).toBeChecked();
+    await expect(page.locator("input[name=topic][value=business]")).toHaveCount(0);
+    await page.fill("#name", "Test Person");
+    await page.fill("#email", "test@example.com");
+    await page.locator("input[name=consent]").check();
     await page.locator("main button[type=submit]").click();
     await expect(page.getByText("checked but not sent")).toBeVisible();
   });

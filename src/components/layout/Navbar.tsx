@@ -13,6 +13,7 @@ import { introPlaying, onIntroReveal } from "@/lib/intro";
 import { LanguageSwitch, type LanguageSwitchLabels } from "./LanguageSwitch";
 import { localePath, type Locale } from "@/i18n/config";
 import type { NavItem } from "@/types";
+import type { MainNavItem } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 
 /** Past this scroll offset the bar may tuck away while scrolling down. */
@@ -35,7 +36,8 @@ export type NavbarLabels = {
   mainMenu: string;
   menu: string;
   close: string;
-  getEarlyAccess: string;
+  /** Primary button: "Tell me when it opens" before launch, "Get the app" after. */
+  primary: { label: string; href: string };
   language: LanguageSwitchLabels;
 };
 
@@ -48,10 +50,11 @@ export function Navbar({
   email,
 }: {
   locale: Locale;
-  nav: NavItem[];
+  nav: MainNavItem[];
   legal: NavItem[];
   labels: NavbarLabels;
-  email: string;
+  /** Support email, once it is a confirmed fact (src/data/facts.ts). */
+  email: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -126,7 +129,7 @@ export function Navbar({
           <Link href={localePath(locale, "/")} onClick={close} aria-label={labels.homeLabel}>
             <Logo />
           </Link>
-          <nav aria-label={labels.primaryNav} className="hidden items-center gap-8 text-sm font-medium lg:flex">
+          <nav aria-label={labels.primaryNav} className="hidden items-center gap-6 whitespace-nowrap text-sm font-medium lg:flex xl:gap-8">
             {/* usePathname is URL data: inside Suspense so it never blocks the static shell. */}
             <Suspense fallback={<NavLinks items={nav} />}>
               <ActiveNavLinks items={nav} />
@@ -140,10 +143,10 @@ export function Navbar({
             />
             <MagneticButton className="hidden will-change-transform sm:inline-block" strength={0.25}>
               <Link
-                href={localePath(locale, "/contact")}
-                className="inline-flex rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-mist transition-colors hover:bg-teal-ink"
+                href={labels.primary.href}
+                className="inline-flex whitespace-nowrap rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-mist transition-colors hover:bg-teal-ink"
               >
-                {labels.getEarlyAccess}
+                {labels.primary.label}
               </Link>
             </MagneticButton>
             <button
@@ -189,12 +192,12 @@ export function Navbar({
   );
 }
 
-function ActiveNavLinks({ items }: { items: NavItem[] }) {
+function ActiveNavLinks({ items }: { items: MainNavItem[] }) {
   return <NavLinks items={items} pathname={usePathname()} />;
 }
 
 /** Underline grows on hover; the current section keeps it, with aria-current. */
-function NavLinks({ items, pathname }: { items: NavItem[]; pathname?: string }) {
+function NavLinks({ items, pathname }: { items: MainNavItem[]; pathname?: string }) {
   return items.map((item) => {
     const active = pathname !== undefined && (pathname === item.href || pathname.startsWith(`${item.href}/`));
     return (
@@ -205,6 +208,8 @@ function NavLinks({ items, pathname }: { items: NavItem[]; pathname?: string }) 
         className={cn(
           "relative py-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right rtl:after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-(--duration-base) after:ease-(--ease-out-expo) hover:after:origin-left rtl:hover:after:origin-right hover:after:scale-x-100",
           active && "after:origin-left rtl:after:origin-right after:scale-x-100",
+          // Laptop widths fit four links; the rest join from xl (all six are in the menu and footer).
+          item.wide && "hidden xl:inline",
         )}
       >
         {item.label}

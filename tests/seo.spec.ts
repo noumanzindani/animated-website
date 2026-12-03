@@ -4,16 +4,28 @@ import { AR_ROUTES, ROUTES } from "./helpers";
 // Server output only: engine-independent, so run once.
 test.beforeEach(({}, info) => test.skip(info.project.name !== "chrome", "server output; checked once"));
 
-test("robots.txt points to the sitemap", async ({ request }) => {
+test("robots.txt advertises the sitemap only when it lists something", async ({ request }) => {
   const body = await (await request.get("/robots.txt")).text();
-  expect(body).toMatch(/^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m);
+  const xml = await (await request.get("/sitemap.xml")).text();
+  const listed = /<loc>/.test(xml);
+  if (listed) expect(body).toMatch(/^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m);
+  else expect(body).not.toMatch(/Sitemap:/);
 });
 
-test("sitemap lists every page in both languages, and every listed page is served", async ({ request }) => {
+test("drafts are noindex and out of the sitemap; everything else is listed", async ({ page, request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
-  const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  for (const route of [...ROUTES, ...AR_ROUTES]) expect(paths).toContain(route);
-  for (const path of paths) expect((await request.get(path)).status(), path).toBe(200);
+  const listed = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname));
+  for (const route of [...ROUTES, ...AR_ROUTES]) {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    const robots = (await page.locator('head meta[name="robots"]').getAttribute("content").catch(() => null)) ?? "";
+    const noindex = robots.includes("noindex");
+    // A visible marker or draft notice always means noindex (the reverse can be a gate, e.g. Arabic review).
+    const marked = (await page.locator("main [data-slot], main [data-draft]").count()) > 0;
+    if (marked) expect(noindex, `${route} shows markers but is indexable`).toBe(true);
+    expect(listed.has(route), `${route}: sitemap disagrees with robots`).toBe(!noindex);
+    if (noindex) expect(robots, route).toContain("follow");
+  }
+  for (const path of listed) expect((await request.get(path)).status(), path).toBe(200);
 });
 
 test("every page has a canonical URL, language alternates and a complete share card", async ({ page, request }) => {

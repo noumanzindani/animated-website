@@ -35,7 +35,7 @@ test("skip link moves focus to the visible main", async ({ page }, info) => {
 test("section headings keep their accessible names after splitting", async ({ page }) => {
   await page.goto("/");
   await settle(page);
-  for (const name of ["Built for the people between places.", "Where Fastrans fits.", "Trust, designed in."]) {
+  for (const name of ["Built for the people between places.", "Trust, designed in.", "Quick answers."]) {
     await expect(page.getByRole("region", { name })).toHaveCount(1);
   }
 });

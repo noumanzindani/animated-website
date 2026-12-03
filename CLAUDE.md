@@ -39,7 +39,9 @@ The build plan, phase log and decisions are in `docs/PLAN.md`. Read it before st
 - Teal (2.15:1) and Lime (1.35:1) fail as text on light backgrounds. On light, use `text-accent` (maps to `teal-ink`, 5.3:1). Lime is for navy surfaces and decoration only. Form controls use `border-subtle`, not `border-line` (WCAG 1.4.11).
 - Type: `font-display` (Sora, 600, no italic; emphasis inside headlines is colour-only via `<em className="text-accent">`) with `text-display-{xl,lg,md,sm}`, and body `font-sans` (Inter Tight) with `text-lead` and `text-eyebrow`. Spacing: `px-gutter`, `py-section`, `max-w-site`.
 - `/styleguide` is a dev-only token reference plus a "motion lab" that exercises each animation primitive (404 in production).
-- **Content rules:** everything in `src/data` is sample content with `isSample: true`, and sample stats, quotes and stories must render `<SampleBadge>`. Never add real-sounding fees, exchange rates, transfer times, supported countries, licences or regulators.
+- **Content rules:** the page copy comes from `content.md` (people abroad sending money to Sudan). Every business fact (fee, rate, transfer time, payout method, licence, regulator, company detail) lives in `src/data/facts.ts` and nowhere else. Until the owner fills a fact in, the page renders a visible "To be confirmed" marker (`SlotBadge`) in its place, and any page with an open marker is `noindex` and left out of the sitemap (`src/lib/page-status.ts`). Never write a fact into a dictionary or component, and never invent one.
+- **Countries:** Sudan (the destination) and the four sending regions (United States, United Kingdom, Canada, Europe) may be named, on the owner's instruction. No other country, town, bank or partner is named unless it comes from `facts.ts`. Sudan and South Sudan are different countries.
+- **Launch state:** `LAUNCH` in `src/data/facts.ts`. Copy that differs before and after launch is written once as `launch({ pre, open })`.
 - Images in `public/images` are CC0 960px previews (see `CREDITS.md`). Use them at about half the viewport width or less, through the typed `images` map in `src/data/images.ts`.
 
 ## Animation conventions

@@ -19,7 +19,7 @@ type Props = {
   legal: NavItem[];
   /** Accessible name of the menu's <nav>. */
   label: string;
-  email: string;
+  email: string | null;
   language: LanguageSwitchLabels;
 };
 
@@ -112,7 +112,8 @@ export function MenuOverlay({ open, onClose, returnFocusRef, locale, nav, legal,
       inert={!open}
       className="invisible fixed inset-0 z-40 flex flex-col bg-background px-gutter pb-10 pt-32 text-foreground"
     >
-      <nav aria-label={label} className="flex-1">
+      {/* Scrolls on its own when six links don't fit a short phone screen. */}
+      <nav aria-label={label} data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto pb-6">
         <ul className="space-y-1">
           {nav.map((item, i) => (
             <li key={item.href} className="overflow-hidden">
@@ -120,7 +121,7 @@ export function MenuOverlay({ open, onClose, returnFocusRef, locale, nav, legal,
                 data-menu-item
                 href={item.href}
                 onClick={onClose}
-                className="flex items-baseline gap-4 font-display text-display-lg transition-colors hover:text-accent"
+                className="flex items-baseline gap-4 font-display text-display-md transition-colors hover:text-accent"
               >
                 <span className="text-sm text-accent">{String(i + 1).padStart(2, "0")}</span>
                 {item.label}
@@ -131,9 +132,11 @@ export function MenuOverlay({ open, onClose, returnFocusRef, locale, nav, legal,
       </nav>
       <div data-menu-rule aria-hidden className="h-px bg-line" />
       <div data-menu-meta className="flex flex-wrap items-end justify-between gap-6 pt-6 text-sm text-subtle">
-        <a href={`mailto:${email}`} dir="ltr" className="hover:text-foreground">
-          {email}
-        </a>
+        {email && (
+          <a href={`mailto:${email}`} dir="ltr" className="hover:text-foreground">
+            {email}
+          </a>
+        )}
         <LanguageSwitch locale={locale} labels={language} onNavigate={onClose} className="hover:text-foreground" />
         {legal.map((item) => (
           <Link key={item.href} href={item.href} onClick={onClose} className="hover:text-foreground">

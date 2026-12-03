@@ -92,7 +92,7 @@ Each step follows the usual pattern: plan, build, run `npm run test:e2e`, then c
 | R1 ✅ | Remove unused 3D and Motion packages; rerun the tests | none | S |
 | R2 ✅ | Merge `feature/premium-redesign` into `master` | approval | S |
 | R3 | Contact delivery: provider SDK, environment key, spam guard (honeypot plus rate limit), success and failure states, tests | provider choice and key | M |
-| R4 | Real content: replace `src/data/*`, drop the `isSample` badges where the content is real, full-resolution photography (`next/image` sizes reviewed), legal text | copy, photos, legal review | L |
+| R4 ◐ | Real content. **Built:** the `content.md` pages in both languages, with every fact in `src/data/facts.ts` behind visible markers. **Still needed:** the facts themselves, legal review, Arabic review, full-resolution photography | facts, legal review, Arabic review, photos | L |
 | R5 ✅ | SEO and sharing: per-page metadata review, `sitemap.ts`, `robots.ts`, Open Graph image, structured data (Organization) | domain name | S |
 | R6 | Intro vs. mobile LCP decision; optional privacy-friendly analytics | decision | S |
 | R7 | Hosting: production deploy, domain, HTTPS, security headers, then a final Lighthouse and test pass on the live URL | host choice and domain | M |
@@ -100,9 +100,9 @@ Each step follows the usual pattern: plan, build, run `npm run test:e2e`, then c
 
 Order: R1 → R2 → (R3, R5 in parallel) → R4 → R6 → R7 → R8.
 
-## 8. Provisional content in use
+## 8. Content status
 
-All figures, quotes, stories and articles are clearly labelled samples. The images are 960px CC0 previews. The brand name, logo, palette and typography are confirmed. The tagline, wording and section structure are provisional and editable in `src/data/`.
+The sample figures, quotes, stories and articles are gone. The pages follow `content.md`; every business fact is a marked slot in `src/data/facts.ts`, and a page with an open slot is noindex and out of the sitemap. The images are still 960px CC0 previews.
 
 ## Log
 
@@ -129,3 +129,11 @@ All figures, quotes, stories and articles are clearly labelled samples. The imag
   - Reading font files inside the image handler made the route dynamic under Cache Components. Loading them at module scope fixed it.
 - **Validation:** `tests/seo.spec.ts` (robots, sitemap coverage with every URL served, a canonical and share card on every route, JSON-LD and logo). Full suite **82 passed, 0 failed** (two workers). An earlier run at full parallelism timed out 4 scroll tests while the machine was low on memory (about 2 GB free). They passed on rerun, and R5 doesn't touch scroll code.
 - **When the domain is known:** set `SITE_URL` on the host. Nothing else changes.
+
+### R4 (part 1): Content pages from content.md ◐ (2026-12-04)
+
+- **Routes:** Home, About, How it works, Where we send, FAQ, Contact, Privacy, Terms, the Journal and three guides, in English and Arabic. Product (`/services`) and Stories (`/projects`) are removed with their sample data, sections, views and tests. They return 404; the site was never deployed, so there are no redirects.
+- **Facts:** `src/data/facts.ts` holds every fact as `null`. Copy refers to facts with `rich` templates (`src/lib/rich.ts`), and a single `resolve()` decides what renders: the value, a "To be confirmed" / "Legal review pending" / "To be written by counsel" marker, or nothing.
+- **Draft status:** `src/lib/page-status.ts` uses the same `resolve()`, plus gates for the six standing promises, legal sign-off, contact delivery and Arabic review. Drafts get `noindex, follow`, a visible notice, and stay out of the sitemap; `robots.txt` drops its `Sitemap:` line while the sitemap is empty. Today every page is a draft.
+- **Launch:** `LAUNCH` switches all pre-launch wording ("Tell me when it opens") to launch wording in one line.
+- **Tests:** `tests/content.spec.ts` (marker rules, both launch states, draft status equals rendered markers, Arabic parity), `tests/links.spec.ts` (links, anchors, duplicate ids), and SEO, layout, scroll, menu and contact tests retargeted to the new pages.

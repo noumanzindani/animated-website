@@ -1,0 +1,223 @@
+import { expect, test } from "@playwright/test";
+import { facts, type Facts } from "../src/data/facts";
+import {
+  a,
+  b,
+  choice,
+  confirm,
+  counsel,
+  fact,
+  launch,
+  legal,
+  openSlots,
+  plain,
+  resolve,
+  resolveBlocks,
+  rich,
+  type Ctx,
+  type Out,
+  type OutBlock,
+} from "../src/lib/rich";
+import { home, cta } from "../src/i18n/dictionaries/en/home";
+import { about } from "../src/i18n/dictionaries/en/about";
+import { howItWorks } from "../src/i18n/dictionaries/en/how-it-works";
+import { whereWeSend } from "../src/i18n/dictionaries/en/where-we-send";
+import { faq } from "../src/i18n/dictionaries/en/faq";
+import { contact } from "../src/i18n/dictionaries/en/contact";
+import { privacy } from "../src/i18n/dictionaries/en/privacy";
+import { terms } from "../src/i18n/dictionaries/en/terms";
+import { getPageCopy } from "../src/i18n/pages";
+
+// Pure logic: no browser involved, so run it once.
+test.beforeEach(({}, info) => test.skip(info.project.name !== "chrome", "pure functions; checked once"));
+
+const clone = (f: Facts): Facts => JSON.parse(JSON.stringify(f));
+const PRE: Ctx["launch"] = { state: "pre-launch" };
+const OPEN: Ctx["launch"] = { state: "open", appUrl: "https://example.com/app" };
+const ctx = (f: Facts = facts, l: Ctx["launch"] = PRE, locale: Ctx["locale"] = "en"): Ctx => ({ facts: f, launch: l, locale });
+
+/** Every fact answered: text, true, and counsel wording. */
+function allFilled(): Facts {
+  const f = clone(facts);
+  for (const k of Object.keys(f.fill) as (keyof Facts["fill"])[]) f.fill[k] = { en: `[${k}]`, ar: `[${k}]` };
+  for (const k of Object.keys(f.confirm) as (keyof Facts["confirm"])[]) f.confirm[k] = true;
+  for (const k of Object.keys(f.drafted) as (keyof Facts["drafted"])[]) f.drafted[k] = true;
+  for (const k of Object.keys(f.counsel) as (keyof Facts["counsel"])[]) f.counsel[k] = { en: `[${k}]`, ar: `[${k}]` };
+  return f;
+}
+
+const badges = (out: Out[]) => {
+  const found: string[] = [];
+  const walk = (o: Out[]) =>
+    o.forEach((x) => {
+      if (typeof x === "string") return;
+      if (x.t === "badge") found.push(`${x.kind}:${x.key}`);
+      else if (x.t === "a" || x.t === "b") walk(x.body);
+    });
+  walk(out);
+  return found;
+};
+
+test.describe("resolve: one rule per marker", () => {
+  test("[FILL] inline: marker, then the value; plain strings are direction-neutral", () => {
+    const copy = rich`You need ${fact("id.documents")}.`;
+    expect(resolve(copy, ctx())).toEqual(["You need ", { t: "badge", kind: "fill", key: "id.documents" }, "."]);
+    const f = clone(facts);
+    f.fill["support.email"] = "help@example.com";
+    f.fill["id.documents"] = { en: "a passport", ar: "جواز سفر" };
+    expect(resolve(copy, ctx(f))).toEqual(["You need ", { t: "value", text: "a passport", neutral: false }, "."]);
+    expect(resolve(copy, ctx(f, PRE, "ar"))[1]).toEqual({ t: "value", text: "جواز سفر", neutral: false });
+    expect(resolve(rich`${fact("support.email")}`, ctx(f))).toEqual([{ t: "value", text: "help@example.com", neutral: true }]);
+  });
+
+  test("ISO dates are written out in the page language", () => {
+    const f = clone(facts);
+    f.fill["privacy.updated"] = "2027-01-31";
+    expect(plain(resolve(rich`${fact("privacy.updated")}`, ctx(f)))).toBe("January 31, 2027");
+    expect(plain(resolve(rich`${fact("privacy.updated")}`, ctx(f, PRE, "ar")))).toMatch(/2027/);
+  });
+
+  test("[CONFIRM]: null shows only the marker (D5), true the sentence, false nothing, with no stray spaces", () => {
+    const copy = rich`Yes. ${confirm("confirm.accountFree", "It is free.")} Then verify.`;
+    expect(resolve(copy, ctx())).toEqual(["Yes. ", { t: "badge", kind: "confirm", key: "confirm.accountFree" }, " Then verify."]);
+    const f = clone(facts);
+    f.confirm["confirm.accountFree"] = true;
+    expect(resolve(copy, ctx(f))).toEqual(["Yes. It is free. Then verify."]);
+    f.confirm["confirm.accountFree"] = false;
+    expect(resolve(copy, ctx(f))).toEqual(["Yes. Then verify."]);
+    expect(resolve(rich`${confirm("confirm.accountFree", "It is free.")}`, ctx(f))).toEqual([]);
+  });
+
+  test("choose-one answers: marker, then the yes or the no version", () => {
+    const copy = rich`${choice("decision.business", { yes: "Yes.", no: "No." })}`;
+    expect(badges(resolve(copy, ctx()))).toEqual(["confirm:decision.business"]);
+    const f = clone(facts);
+    f.confirm["decision.business"] = true;
+    expect(resolve(copy, ctx(f))).toEqual(["Yes."]);
+    f.confirm["decision.business"] = false;
+    expect(resolve(copy, ctx(f))).toEqual(["No."]);
+  });
+
+  test("[LEGAL] on a draft: draft plus marker, approved draft, or counsel's replacement only", () => {
+    const copy = rich`${legal("legal.notABank", "Not a bank.")} Next.`;
+    expect(resolve(copy, ctx())).toEqual(["Not a bank. ", { t: "badge", kind: "legal", key: "legal.notABank" }, " Next."]);
+    const f = clone(facts);
+    f.drafted["legal.notABank"] = true;
+    expect(resolve(copy, ctx(f))).toEqual(["Not a bank. Next."]);
+    f.drafted["legal.notABank"] = { en: "Counsel wording.", ar: "صياغة" };
+    expect(plain(resolve(copy, ctx(f)))).toBe("Counsel wording. Next.");
+  });
+
+  test("[LEGAL] with nothing drafted: marker until counsel's text is in", () => {
+    const copy = rich`${counsel("terms.liability")}`;
+    expect(badges(resolve(copy, ctx()))).toEqual(["counsel:terms.liability"]);
+    const f = clone(facts);
+    f.counsel["terms.liability"] = { en: "Liability text.", ar: "نص" };
+    expect(plain(resolve(copy, ctx(f)))).toBe("Liability text.");
+  });
+
+  test("[PRE-LAUNCH] picks one wording from LAUNCH; it is never a slot", () => {
+    const copy = rich`${launch({ pre: "Soon.", open: rich`Open in ${fact("sending.countriesShort")}.` })}`;
+    expect(resolve(copy, ctx())).toEqual(["Soon."]);
+    expect(badges(resolve(copy, ctx(facts, OPEN)))).toEqual(["fill:sending.countriesShort"]);
+    expect([...openSlots(copy, ctx())]).toEqual([]);
+    expect([...openSlots(copy, ctx(facts, OPEN))]).toEqual(["fill:sending.countriesShort"]);
+  });
+
+  test("links and bold keep their slots", () => {
+    const copy = rich`${a("/faq", rich`See ${fact("cost.fee")}`)} ${b("now")}`;
+    expect(badges(resolve(copy, ctx()))).toEqual(["fill:cost.fee"]);
+  });
+
+  test("blocks: structured facts render as blocks; a conditional block shows only its marker while undecided", () => {
+    const blocks = [
+      { slot: "payout.areas" as const },
+      { when: "decision.cashPickup" as const, blocks: [{ h: "Cash pickup" }, { p: rich`Check it is open.` }] },
+    ];
+    const none = resolveBlocks(blocks, ctx());
+    expect(none).toHaveLength(2);
+    expect(JSON.stringify(none)).not.toContain("Cash pickup");
+    const f = clone(facts);
+    f.fill["payout.areas"] = [{ h: { en: "Khartoum", ar: "الخرطوم" } }, { ul: ["A", "B"] }];
+    f.confirm["decision.cashPickup"] = true;
+    const filled: OutBlock[] = resolveBlocks(blocks, ctx(f));
+    expect(filled.map((x) => Object.keys(x)[0])).toEqual(["h", "ul", "h", "p"]);
+    f.confirm["decision.cashPickup"] = false;
+    expect(resolveBlocks(blocks, ctx(f))).toHaveLength(2);
+  });
+});
+
+const PAGES = { home, cta, about, howItWorks, whereWeSend, faq, contact, privacy, terms };
+
+test.describe("draft status matches what renders", () => {
+  test("with today's facts every page has open slots", () => {
+    for (const [name, copy] of Object.entries(PAGES)) {
+      if (name === "cta") continue;
+      expect(openSlots(copy, ctx()).size, name).toBeGreaterThan(0);
+    }
+  });
+
+  test("with every fact answered, no page has an open slot, before or after launch", () => {
+    const f = allFilled();
+    for (const l of [PRE, OPEN])
+      for (const [name, copy] of Object.entries(PAGES)) expect([...openSlots(copy, ctx(f, l))], `${name} ${l.state}`).toEqual([]);
+  });
+
+  test("openSlots finds exactly the markers resolve() renders", () => {
+    // Walk every Rich and Block[] in the copy and compare per value.
+    const ctxs = [ctx(), ctx(facts, OPEN), ctx(allFilled())];
+    const check = (value: unknown, path: string) => {
+      if (!value || typeof value !== "object") return;
+      if (Array.isArray(value)) {
+        const isRich = value.every((n) => typeof n === "string" || (n && typeof n === "object" && "t" in n));
+        const isBlocks = value.length > 0 && value.every((n) => n && typeof n === "object" && !Array.isArray(n) && !("t" in n));
+        if (isRich && value.length) {
+          for (const c of ctxs) expect([...openSlots(value, c)].sort(), path).toEqual([...new Set(badges(resolve(value as never, c)))].sort());
+          return;
+        }
+        if (isBlocks && value.every((n) => ["p", "ul", "ol", "h", "slot", "when"].some((k) => k in (n as object)))) {
+          for (const c of ctxs) {
+            const rendered = new Set<string>();
+            for (const blk of resolveBlocks(value as never, c))
+              for (const part of Object.values(blk)) {
+                const lists = Array.isArray(part) && Array.isArray(part[0]) ? part : [part];
+                for (const l of lists) if (Array.isArray(l)) badges(l as Out[]).forEach((x) => rendered.add(x));
+              }
+            expect([...openSlots(value, c)].sort(), path).toEqual([...rendered].sort());
+          }
+          return;
+        }
+        value.forEach((v, i) => check(v, `${path}[${i}]`));
+        return;
+      }
+      for (const [k, v] of Object.entries(value)) check(v, `${path}.${k}`);
+    };
+    for (const [name, copy] of Object.entries(PAGES)) check(copy, name);
+  });
+});
+
+test.describe("Arabic copy matches the English", () => {
+  /** Every slot, link target and anchor id under a path, as a sorted list. */
+  function skeleton(value: unknown, path = "", out: Map<string, string[]> = new Map()) {
+    if (!value || typeof value !== "object") return out;
+    const add = (item: string) => {
+      const top = path.split(".").slice(0, 3).join(".");
+      out.set(top, [...(out.get(top) ?? []), item]);
+    };
+    const o = value as Record<string, unknown>;
+    if (typeof o.t === "string" && "key" in o) add(`${o.t}:${o.key}`);
+    if (o.t === "a") add(`a:${o.href}`);
+    if (typeof o.slot === "string") add(`slot:${o.slot}`);
+    if (typeof o.when === "string") add(`when:${o.when}`);
+    if (typeof o.id === "string") add(`id:${o.id}`);
+    for (const [k, v] of Object.entries(o)) skeleton(v, path ? `${path}.${k}` : k, out);
+    return out;
+  }
+
+  test("same slots, links and ids in every section", () => {
+    const en = skeleton(getPageCopy("en"));
+    const ar = skeleton(getPageCopy("ar"));
+    expect([...ar.keys()].sort()).toEqual([...en.keys()].sort());
+    for (const [section, items] of en) expect([...(ar.get(section) ?? [])].sort(), section).toEqual([...items].sort());
+  });
+});

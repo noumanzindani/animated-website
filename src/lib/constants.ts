@@ -7,7 +7,6 @@ export const SITE_NAME = "Fastrans";
  */
 export const SITE_URL = (process.env.SITE_URL || "https://fastrans.example").replace(/\/+$/, "");
 
-// Placeholder until real contact details are provided (.example is a reserved domain).
-export const CONTACT_EMAIL = "hello@fastrans.example";
+// The support email is a business fact: src/data/facts.ts ("support.email").
 
 // Tagline, description and sample-content wording are per language: src/i18n/dictionaries.

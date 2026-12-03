@@ -4,7 +4,7 @@ import "../globals.css";
 import { SiteDocument } from "@/components/layout/SiteDocument";
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
 import { homeTitle } from "@/lib/metadata";
-import { getDictionary } from "@/i18n";
+import { getPageCopy } from "@/i18n/pages";
 
 // Display: wide geometric sans echoing the Fastrans wordmark. Variable weight.
 const sora = Sora({
@@ -23,7 +23,7 @@ const interTight = Inter_Tight({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: homeTitle("en"), template: `%s | ${SITE_NAME}` },
-  description: getDictionary("en").meta.description,
+  description: getPageCopy("en").home.meta.description,
   applicationName: SITE_NAME,
   // Pages without their own metadata (404s) still get a large share card.
   twitter: { card: "summary_large_image" },

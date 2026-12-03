@@ -1,7 +1,7 @@
-import { PrivacyView, privacyMetadata } from "@/views/privacy";
+import { LegalView, legalMetadata } from "@/views/legal";
 
-export const metadata = privacyMetadata("en");
+export const metadata = legalMetadata("privacy", "en");
 
 export default function Page() {
-  return <PrivacyView locale="en" />;
+  return <LegalView doc="privacy" locale="en" />;
 }
