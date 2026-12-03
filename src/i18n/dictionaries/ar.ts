@@ -33,6 +33,8 @@ export const ar: Dictionary = {
     switchLanguage: "English",
     switchLanguageLabel: "Read this page in English",
     cursor: { view: "عرض", read: "اقرأ", open: "افتح" },
+    quoteOpen: "«",
+    quoteClose: "»",
   },
   nav: {
     about: "من نحن",
@@ -76,7 +78,7 @@ export const ar: Dictionary = {
     eyebrow: "من نحن",
     title: "صُمّم لمن يعيشون بين مكانين.",
     body: [
-      "يعيش ملايين الناس بقدمٍ في مكانين: يعملون في بلد، ويرعون عائلاتهم في بلد آخر، ويتقاضون أجورهم بعملات لا ينفقونها.",
+      "يعيش ملايين الناس بقدمٍ في مكانين: يعملون في بلد، ويرعون عائلاتهم في بلد آخر، ويبنون أعمالاً لا تعترف بالحدود.",
       "نصمّم Fastrans من أجلهم، برصانة المصرف الخاص وسهولة التطبيقات التي يحبونها.",
     ],
     link: "المزيد عن Fastrans",

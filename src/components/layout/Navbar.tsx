@@ -10,8 +10,9 @@ import { useGsap } from "@/hooks/useGsap";
 import { ScrollTrigger } from "@/lib/gsap";
 import { duration, ease } from "@/lib/animations";
 import { introPlaying, onIntroReveal } from "@/lib/intro";
-import { mainNav } from "@/data/navigation";
-import { SITE_NAME } from "@/lib/constants";
+import { LanguageSwitch, type LanguageSwitchLabels } from "./LanguageSwitch";
+import { localePath, type Locale } from "@/i18n/config";
+import type { NavItem } from "@/types";
 import { cn } from "@/lib/utils";
 
 /** Past this scroll offset the bar may tuck away while scrolling down. */
@@ -28,7 +29,30 @@ const HIDE_AFTER = 160;
  *   stays visible near the top, while the menu is open, and whenever
  *   keyboard focus is inside it, so keyboard users never tab into a hidden bar.
  */
-export function Navbar() {
+export type NavbarLabels = {
+  homeLabel: string;
+  primaryNav: string;
+  mainMenu: string;
+  menu: string;
+  close: string;
+  getEarlyAccess: string;
+  language: LanguageSwitchLabels;
+};
+
+/** Labels and links arrive translated from the server (SiteDocument), so no dictionary ships to the browser. */
+export function Navbar({
+  locale,
+  nav,
+  legal,
+  labels,
+  email,
+}: {
+  locale: Locale;
+  nav: NavItem[];
+  legal: NavItem[];
+  labels: NavbarLabels;
+  email: string;
+}) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const header = useRef<HTMLElement>(null);
@@ -93,28 +117,33 @@ export function Navbar() {
       >
         <div
           className={cn(
-            "mx-auto flex max-w-site items-center justify-between rounded-full py-2.5 pl-5 pr-2.5 transition-colors duration-(--duration-fast)",
+            "mx-auto flex max-w-site items-center justify-between rounded-full py-2.5 ps-5 pe-2.5 transition-colors duration-(--duration-fast)",
             open
               ? "bg-transparent text-mist"
               : "bg-mist/95 text-navy shadow-[0_8px_30px_-12px_rgb(16_29_54/0.25)] ring-1 ring-navy/10 backdrop-blur-md",
           )}
         >
-          <Link href="/" onClick={close} aria-label={`${SITE_NAME}, home`}>
+          <Link href={localePath(locale, "/")} onClick={close} aria-label={labels.homeLabel}>
             <Logo />
           </Link>
-          <nav aria-label="Primary" className="hidden items-center gap-8 text-sm font-medium lg:flex">
+          <nav aria-label={labels.primaryNav} className="hidden items-center gap-8 text-sm font-medium lg:flex">
             {/* usePathname is URL data: inside Suspense so it never blocks the static shell. */}
-            <Suspense fallback={<NavLinks />}>
-              <ActiveNavLinks />
+            <Suspense fallback={<NavLinks items={nav} />}>
+              <ActiveNavLinks items={nav} />
             </Suspense>
           </nav>
           <div className="flex items-center gap-2">
+            <LanguageSwitch
+              locale={locale}
+              labels={labels.language}
+              className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium transition-colors hover:text-teal-ink"
+            />
             <MagneticButton className="hidden will-change-transform sm:inline-block" strength={0.25}>
               <Link
-                href="/contact"
+                href={localePath(locale, "/contact")}
                 className="inline-flex rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-mist transition-colors hover:bg-teal-ink"
               >
-                Get early access
+                {labels.getEarlyAccess}
               </Link>
             </MagneticButton>
             <button
@@ -125,7 +154,8 @@ export function Navbar() {
               aria-controls="menu-overlay"
               onClick={() => setOpen((o) => !o)}
             >
-              <span>{open ? "Close" : "Menu"}</span>
+              {/* Arabic labels run wider: on phones the label stays for screen readers only, so the bar never overflows. */}
+              <span className="max-sm:rtl:sr-only">{open ? labels.close : labels.menu}</span>
               <span aria-hidden className="relative block h-2.5 w-6">
                 <span
                   className={cn(
@@ -144,18 +174,28 @@ export function Navbar() {
           </div>
         </div>
       </header>
-      <MenuOverlay open={open} onClose={close} returnFocusRef={toggle} />
+      <MenuOverlay
+        open={open}
+        onClose={close}
+        returnFocusRef={toggle}
+        locale={locale}
+        nav={nav}
+        legal={legal}
+        label={labels.mainMenu}
+        email={email}
+        language={labels.language}
+      />
     </>
   );
 }
 
-function ActiveNavLinks() {
-  return <NavLinks pathname={usePathname()} />;
+function ActiveNavLinks({ items }: { items: NavItem[] }) {
+  return <NavLinks items={items} pathname={usePathname()} />;
 }
 
 /** Underline grows on hover; the current section keeps it, with aria-current. */
-function NavLinks({ pathname }: { pathname?: string }) {
-  return mainNav.map((item) => {
+function NavLinks({ items, pathname }: { items: NavItem[]; pathname?: string }) {
+  return items.map((item) => {
     const active = pathname !== undefined && (pathname === item.href || pathname.startsWith(`${item.href}/`));
     return (
       <Link
@@ -163,8 +203,8 @@ function NavLinks({ pathname }: { pathname?: string }) {
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative py-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-(--duration-base) after:ease-(--ease-out-expo) hover:after:origin-left hover:after:scale-x-100",
-          active && "after:origin-left after:scale-x-100",
+          "relative py-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right rtl:after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-(--duration-base) after:ease-(--ease-out-expo) hover:after:origin-left rtl:hover:after:origin-right hover:after:scale-x-100",
+          active && "after:origin-left rtl:after:origin-right after:scale-x-100",
         )}
       >
         {item.label}

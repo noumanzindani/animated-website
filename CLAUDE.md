@@ -23,11 +23,12 @@ Marketing site for **Fastrans**, a money-transfer app. Next.js 16.4 (App Router,
 ## Architecture
 
 - **Content is static TS data** in `src/data/` (`services`, `projects`, `insights`, `company`, `images`, `navigation`), typed by `src/types`. Collections export `getX(slug)` lookups. Route names follow the original site map, but their labels are Fastrans-specific: `/services` is "Product" and `/projects` is "Stories".
-- **Routes:** `/`, `/about`, `/contact`, `/privacy-policy`, and index plus `[slug]` pages for `services`, `projects` and `insights`. Slug pages use `generateStaticParams` from the data files. With Cache Components on, `dynamicParams` is unavailable, so unknown slugs go through `notFound()`.
+- **Routes:** `/`, `/about`, `/contact`, `/privacy-policy`, and index plus `[slug]` pages for `services`, `projects` and `insights`, in English (unprefixed) and Arabic (`/ar/...`, same English slugs). Slug pages use `generateStaticParams` from the data files. With Cache Components on, `dynamicParams` is unavailable, so unknown slugs go through `notFound()`.
 - **Slug pages read `params` inside `<Suspense>`** (sync page component → async `*Detail` child). That keeps the App Shell URL-independent for `partialPrefetching`. One consequence: an unknown slug renders the 404 UI with `noindex` but returns HTTP 200, because streaming has already started.
-- **Home page** (`src/app/page.tsx`) composes `src/components/sections/*`. Inner pages wrap content in `components/ui/PageShell`.
+- **Two root layouts, no `app/layout.tsx`:** `app/(en)/layout.tsx` (lang=en) and `app/ar/layout.tsx` (lang=ar, dir=rtl), both rendering `components/layout/SiteDocument`. Unmatched URLs use `app/global-not-found.tsx` (`experimental.globalNotFound`). Route files are thin wrappers (`<AboutView locale="ar" />`). The page content lives in `src/views/*` and is shared by both languages. A new page needs a view plus a route file in **both** trees.
+- **Home page** (`src/views/home.tsx`) composes `src/components/sections/*`, each taking `locale`. Inner pages wrap content in `components/ui/PageShell`.
 - **Smooth scroll:** `<SmoothScroll />` in the root layout renders nothing. It creates one Lenis instance (stored in `src/lib/scroll.ts`), driven by `gsap.ticker` and feeding `ScrollTrigger.update`. Native scroll is preserved (no transformed wrapper), so `fixed`, `sticky` and pinning work normally. It's skipped under reduced motion, and touch keeps native scroll. On route change it resets scroll and calls `ScrollTrigger.refresh()`. Use `resetScroll()` and `lockScroll()` from `@/lib/scroll`, not `window.scrollTo`.
-- **Page transitions:** `src/app/template.tsx` wraps pages in `PageTransition`, a React `<ViewTransition enter="page-enter" exit="page-exit">`. The keyframes are CSS in `globals.css`. The nav has `viewTransitionName: site-header` so it stays anchored. Enter and exit only fire in per-navigation boundaries (template or page), never in a layout.
+- **Page transitions:** each tree's `template.tsx` wraps pages in `PageTransition`, a React `<ViewTransition enter="page-enter" exit="page-exit">`. The keyframes are CSS in `globals.css`. The nav has `viewTransitionName: site-header` so it stays anchored. Enter and exit only fire in per-navigation boundaries (template or page), never in a layout.
 - **Cache Components keeps visited routes mounted but hidden** (React `<Activity>`). The DOM can contain hidden copies of earlier pages, so scope selectors to a ref, never `document`. Hidden Activities run effect cleanup, which reverts GSAP contexts.
 
 ## Design system
@@ -55,10 +56,30 @@ The build plan, phase log and decisions are in `docs/PLAN.md`. Read it before st
 - `useGsap` options: `desktopOnly`, `media` (an extra media condition, e.g. `TALL_ENOUGH_TO_PIN` for pinned frames) and `entrance`. Entrances below the fold are built lazily, one viewport ahead. The callback also receives `firstPaint`, `mediaChange` and `disposing()`. Never act on `window.scrollY` during a client-navigation mount: it is transient until the route's scroll reset. Size pinned or sticky frames by viewport **height** too (`svh`), and validate at real browser heights (about 650–800px on laptops), not just 900.
 - Don't size headings with `ch` units: `ch` changes when the web font replaces its fallback, which re-wraps and shifts layout (CLS). Use explicit lines or rem/vw.
 - The skip link is `components/layout/SkipLink` (focuses the visible `main#main`). Every page's `main` needs `id="main" tabIndex={-1}`.
-- **Metadata:** pages use `pageMetadata({ title, description, path })` from `@/lib/metadata`. It sets the canonical URL, Open Graph and Twitter fields, and the share image. Don't hand-write `openGraph` objects: a page's `openGraph` replaces the layout's and drops the file-based image. The origin is `SITE_URL` (`@/lib/constants`, from env). New routes also go in `src/app/sitemap.ts` and `tests/helpers.ts` `ROUTES`. The share image (`app/opengraph-image.tsx`) and `/logo.png` are rendered at build. Their fonts load at module scope, because reading files inside the handler makes the route dynamic under Cache Components.
+- **Metadata:** pages use `pageMetadata({ locale, title, description, path })` from `@/lib/metadata`, where `path` is locale-free. It sets the canonical URL, `hreflang` alternates (en, ar, x-default), Open Graph (with `og:locale`) and Twitter fields, and the share image (`/og.png`, a plain route: under route groups the `opengraph-image` file convention gets a hashed URL). Don't hand-write `openGraph` objects: a page's `openGraph` replaces the layout's. The origin is `SITE_URL` (`@/lib/constants`, from env). New routes also go in `src/app/sitemap.ts` and `tests/helpers.ts` `ROUTES`. The share image (`app/og.png/route.tsx`) and `/logo.png` are rendered at build. Their fonts load at module scope, because reading files inside the handler makes the route dynamic under Cache Components.
 - The contact form must keep working without JS: server-render defaults (`defaultChecked`) and refill from the action's returned `values`.
 - Anything that adds layout above the visible area after hydration (pin spacers) must compensate the scroll position. See `HorizontalGallery`. Call `lenis.resize()` before `lenis.scrollTo` past the old limit.
 - The reduced-motion CSS sets transitions to `0s`, not `0.01ms`, so script-shown elements are focusable in the same frame. Under reduced motion, toggle overlays directly instead of playing zero-length timelines.
+
+## Languages (English and Arabic)
+
+- **Where text lives:** interface and page copy in `src/i18n/dictionaries/{en,ar}.ts`. `ar` is typed as `Dictionary`, so a missing key is a type error. Collections (services, stories, articles, figures, quotes, image alts) live in `src/data/*.ts` (English, the single source for slugs, images, dates and numbers) plus the Arabic overlay `src/data/ar.ts`. Read them through `getContent(locale)` / `getService(locale, slug)` from `@/data`; a missing Arabic entry throws at build. **Never hardcode user-facing text in a component.**
+- **The Arabic text is a draft by Claude, pending native-speaker review.** Keep the same content rules as English (sample badges; no fees, rates, times, countries, licences or regulators).
+- **Locale plumbing:** server components take a `locale` prop and call `getDictionary(locale)`. Client components (Navbar, MenuOverlay, ContactForm, SkipLink) receive translated strings as props, and import only `@/i18n/config` (never the dictionaries) so no dictionary ships to the browser. Build internal links with `localePath(locale, "/about")`; a test fails if an Arabic page links to an English one.
+- **Language switch** (`components/layout/LanguageSwitch`) is a plain `<a hrefLang>` to the same path in the other language, never `next/link`. Each language has its own root layout, so switching is a full document load that resets Lenis, pins and the intro in the new direction.
+- **RTL rules:**
+  - Use logical utilities (`ms-/me-/ps-/pe-`, `start-/end-`, `border-s/e`, `text-start/end`), never `ml-/pl-/left-/right-` for layout.
+  - Transform origins and hover nudges have no logical form: add `rtl:` variants (`rtl:origin-right`, `rtl:group-hover:-translate-x-1`).
+  - Mirror directional arrows with `rtl:-scale-x-100`. Never mirror the emblem or the logo lockup (`dir="ltr"`).
+  - Wrap figures, emails and codes in `dir="ltr"` so "4.8/5" doesn't reorder.
+  - Motion that moves sideways checks `getComputedStyle(el).direction`: `HorizontalGallery` travels with positive x in RTL, and `ImageReveal`'s left/right are reading-relative.
+- **Arabic typography** (`globals.css`, `html[lang="ar"]`):
+  - Readex Pro for all text; the wordmark keeps Sora (`font-brand`).
+  - Letter-spacing is forced to 0, because tracking breaks letter joining.
+  - Display line-heights are taller.
+  - Never split Arabic into characters: `TextReveal` falls back to words.
+- **Forms:** validation messages come from the dictionary on both sides: `contactSchema(t.errors)` on the client, and on the server the action reads a hidden `locale` field (allow-listed), so no-JS errors are in the page's language too.
+- **Dates:** `formatDate(iso, locale)` (Arabic uses Western digits via `ar-u-nu-latn`).
 
 ## Things that differ from older Next.js / Tailwind setups
 

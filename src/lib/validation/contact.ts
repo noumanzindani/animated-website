@@ -1,30 +1,25 @@
 import { z } from "zod";
+import type { Dictionary } from "@/i18n/dictionaries/en";
 
-// Shared by the client form (React Hook Form) and the server action:
-// one source of truth for validation rules and messages.
+// Shared by the client form (React Hook Form) and the server action: one
+// source of truth for the rules. Messages come from the page's dictionary,
+// so errors read in the visitor's language on both sides.
 
-export const CONTACT_TOPICS = [
-  { value: "early-access", label: "Early access" },
-  { value: "business", label: "Fastrans for Business" },
-  { value: "press", label: "Press" },
-  { value: "other", label: "Something else" },
-] as const;
+export const CONTACT_TOPICS = ["early-access", "business", "press", "other"] as const;
 
-export const contactSchema = z.object({
-  name: z.string().trim().min(2, "Please enter your name.").max(100, "Please keep your name under 100 characters."),
-  email: z.email("Please enter a valid email address.").max(200),
-  topic: z.enum(CONTACT_TOPICS.map((t) => t.value) as [string, ...string[]], {
-    error: "Please choose a topic.",
-  }),
-  message: z
-    .string()
-    .trim()
-    .min(20, "Please tell us a little more (at least 20 characters).")
-    .max(2000, "Please keep your message under 2,000 characters."),
-  consent: z.boolean().refine((v) => v, "Please agree so we can reply to you."),
-});
+export type ContactErrors = Dictionary["form"]["errors"];
 
-export type ContactInput = z.infer<typeof contactSchema>;
+export function contactSchema(m: ContactErrors) {
+  return z.object({
+    name: z.string().trim().min(2, m.nameRequired).max(100, m.nameTooLong),
+    email: z.email(m.emailInvalid).max(200),
+    topic: z.enum(CONTACT_TOPICS, { error: m.topicRequired }),
+    message: z.string().trim().min(20, m.messageTooShort).max(2000, m.messageTooLong),
+    consent: z.boolean().refine((v) => v, m.consentRequired),
+  });
+}
+
+export type ContactInput = z.infer<ReturnType<typeof contactSchema>>;
 export type ContactField = keyof ContactInput;
 
 export type ContactState =

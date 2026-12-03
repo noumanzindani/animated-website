@@ -69,3 +69,6 @@ export const ROUTES = [
   "/contact",
   "/privacy-policy",
 ];
+
+/** The same pages in Arabic (English slugs, /ar prefix). */
+export const AR_ROUTES = ROUTES.map((r) => (r === "/" ? "/ar" : `/ar${r}`));

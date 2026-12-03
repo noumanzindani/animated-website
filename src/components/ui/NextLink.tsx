@@ -16,7 +16,7 @@ export function NextLink({ href, label, title }: { href: string; label: string; 
         <ArrowRight
           aria-hidden
           strokeWidth={1}
-          className="mb-4 size-10 shrink-0 transition-transform duration-(--duration-base) ease-(--ease-out-expo) group-hover:translate-x-2 sm:size-16"
+          className="mb-4 size-10 shrink-0 transition-transform duration-(--duration-base) ease-(--ease-out-expo) group-hover:translate-x-2 rtl:-scale-x-100 rtl:group-hover:-translate-x-2 sm:size-16"
         />
       </Link>
     </Container>

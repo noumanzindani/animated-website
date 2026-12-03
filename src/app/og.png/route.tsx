@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
+import { SITE_NAME } from "@/lib/constants";
+import { getDictionary } from "@/i18n";
+
+const SITE_TAGLINE = getDictionary("en").meta.tagline;
 import { brand, EmblemSvg, soraFonts } from "../_og/brand";
 
 // Share card for every route, referenced from pageMetadata() (lib/metadata.ts).

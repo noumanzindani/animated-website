@@ -63,7 +63,7 @@ function Specimen() {
           Talk to sales
         </ButtonLink>
         <AnimatedLink href="#">Animated link →</AnimatedLink>
-        <SampleBadge />
+        <SampleBadge locale="en" />
         <Eyebrow>Eyebrow label</Eyebrow>
       </div>
     </div>

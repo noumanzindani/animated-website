@@ -142,7 +142,7 @@ export function Preloader() {
         </span>
       </span>
       <span className="absolute inset-x-gutter bottom-10 block h-px bg-mist/15">
-        <span data-preloader-progress data-preloader-anim className="preloader-progress block h-full origin-left bg-teal" />
+        <span data-preloader-progress data-preloader-anim className="preloader-progress block h-full origin-left rtl:origin-right bg-teal" />
       </span>
     </div>
   );

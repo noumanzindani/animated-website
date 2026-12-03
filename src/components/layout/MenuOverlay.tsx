@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, type RefObject } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { DESKTOP, REDUCED_MOTION, duration, ease, stagger } from "@/lib/animations";
-import { legalNav, mainNav } from "@/data/navigation";
-import { CONTACT_EMAIL } from "@/lib/constants";
+import { LanguageSwitch, type LanguageSwitchLabels } from "./LanguageSwitch";
+import type { Locale } from "@/i18n/config";
+import type { NavItem } from "@/types";
 import { lockScroll } from "@/lib/scroll";
 
 type Props = {
@@ -13,6 +14,13 @@ type Props = {
   onClose: () => void;
   /** The toggle button: focus returns here when the menu closes. */
   returnFocusRef: RefObject<HTMLButtonElement | null>;
+  locale: Locale;
+  nav: NavItem[];
+  legal: NavItem[];
+  /** Accessible name of the menu's <nav>. */
+  label: string;
+  email: string;
+  language: LanguageSwitchLabels;
 };
 
 /** Everything outside the header and overlay is made inert while the menu is open. */
@@ -25,7 +33,7 @@ const BACKGROUND = "body > *:not(header):not(#menu-overlay):not(script):not(next
  *   the page behind is inert and scroll-locked. Escape closes.
  * - Closes itself if the viewport grows to the desktop layout (where the toggle is hidden).
  */
-export function MenuOverlay({ open, onClose, returnFocusRef }: Props) {
+export function MenuOverlay({ open, onClose, returnFocusRef, locale, nav, legal, label, email, language }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline>(null);
   const reducedRef = useRef(false);
@@ -104,9 +112,9 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: Props) {
       inert={!open}
       className="invisible fixed inset-0 z-40 flex flex-col bg-background px-gutter pb-10 pt-32 text-foreground"
     >
-      <nav aria-label="Main menu" className="flex-1">
+      <nav aria-label={label} className="flex-1">
         <ul className="space-y-1">
-          {mainNav.map((item, i) => (
+          {nav.map((item, i) => (
             <li key={item.href} className="overflow-hidden">
               <Link
                 data-menu-item
@@ -123,10 +131,11 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: Props) {
       </nav>
       <div data-menu-rule aria-hidden className="h-px bg-line" />
       <div data-menu-meta className="flex flex-wrap items-end justify-between gap-6 pt-6 text-sm text-subtle">
-        <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground">
-          {CONTACT_EMAIL}
+        <a href={`mailto:${email}`} dir="ltr" className="hover:text-foreground">
+          {email}
         </a>
-        {legalNav.map((item) => (
+        <LanguageSwitch locale={locale} labels={language} onNavigate={onClose} className="hover:text-foreground" />
+        {legal.map((item) => (
           <Link key={item.href} href={item.href} onClick={onClose} className="hover:text-foreground">
             {item.label}
           </Link>

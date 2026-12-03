@@ -10,7 +10,7 @@ import { getLenis } from "@/lib/scroll";
  *   several main#main elements; the visible one is the target.
  * Without JS it still works as a normal fragment link.
  */
-export function SkipLink() {
+export function SkipLink({ label }: { label: string }) {
   return (
     <a
       href="#main"
@@ -23,9 +23,9 @@ export function SkipLink() {
         if (lenis) lenis.scrollTo(main, { immediate: true });
         else main.scrollIntoView();
       }}
-      className="fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-navy px-5 py-3 text-sm text-mist focus-visible:translate-y-0"
+      className="fixed start-4 top-4 z-[200] -translate-y-24 rounded-full bg-navy px-5 py-3 text-sm text-mist focus-visible:translate-y-0"
     >
-      Skip to content
+      {label}
     </a>
   );
 }

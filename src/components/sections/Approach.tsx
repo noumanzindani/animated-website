@@ -3,8 +3,8 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SampleBadge } from "@/components/ui/SampleBadge";
 import { Section } from "@/components/ui/Section";
-import { images } from "@/data/images";
-import { principles } from "@/data/company";
+import { getContent } from "@/data";
+import { getDictionary, type Locale } from "@/i18n";
 import { ImageReveal } from "@/components/animations/ImageReveal";
 import { FocusList } from "@/components/animations/FocusList";
 
@@ -13,7 +13,9 @@ import { FocusList } from "@/components/animations/FocusList";
  * JS pinning) while the principles scroll past, each brightening as it
  * reaches the middle of the viewport. Mobile: image, then the list.
  */
-export function Approach({ index = "05" }: { index?: string }) {
+export function Approach({ locale, index = "05" }: { locale: Locale; index?: string }) {
+  const t = getDictionary(locale).security;
+  const { images, principles } = getContent(locale);
   return (
     <Section id="security" tone="dark" aria-labelledby="security-title">
       <Container className="grid gap-16 lg:grid-cols-12">
@@ -30,14 +32,14 @@ export function Approach({ index = "05" }: { index?: string }) {
         </figure>
         <div className="lg:col-span-6 lg:col-start-7">
           <SectionHeading
-            eyebrow="Security"
+            eyebrow={t.eyebrow}
             index={index}
             id="security-title"
-            title="Trust, designed in."
-            lead="Protection should reassure, not interrupt. Three principles shape every decision we make."
+            title={t.title}
+            lead={t.lead}
           />
           <p className="mt-6 flex items-center gap-3 text-xs text-subtle">
-            <SampleBadge /> These principles describe design intent, not certified controls.
+            <SampleBadge locale={locale} /> {t.note}
           </p>
           <FocusList className="mt-16 border-t border-line">
             {principles.map((principle, i) => (

@@ -21,6 +21,9 @@ import { cn } from "@/lib/utils";
  *
  * Pins the closest <section>. Children are the track items; mark each
  * focusable item `data-gallery-item`.
+ *
+ * Right-to-left pages: the track starts at the right edge and travels the
+ * other way (positive x); focus offsets are measured from the start edge.
  */
 export function HorizontalGallery({
   children,
@@ -41,9 +44,10 @@ export function HorizontalGallery({
       // child, which would stack on top of the transform.
       gsap.set(scope, { overflowX: "clip" });
 
+      const rtl = getComputedStyle(scope).direction === "rtl";
       const distance = () => Math.max(0, track.scrollWidth - scope.clientWidth);
       const tween = gsap.to(track, {
-        x: () => -distance(),
+        x: () => (rtl ? distance() : -distance()),
         ease: ease.scrub,
         scrollTrigger: {
           trigger: pinTarget,
@@ -76,8 +80,12 @@ export function HorizontalGallery({
       const onFocusIn = (e: FocusEvent) => {
         const item = (e.target as HTMLElement).closest<HTMLElement>("[data-gallery-item]");
         if (!item || !st) return;
-        // Scroll so the item sits about a gutter in from the left edge.
-        const offset = Math.min(distance(), Math.max(0, item.offsetLeft - 48));
+        // Scroll so the item sits about a gutter in from the start edge.
+        // Measured against the track's own box, so its current transform cancels out.
+        const box = item.getBoundingClientRect();
+        const start = track.getBoundingClientRect();
+        const fromStart = rtl ? start.right - box.right : box.left - start.left;
+        const offset = Math.min(distance(), Math.max(0, fromStart - 48));
         const y = st.start + (distance() ? (offset / distance()) * (st.end - st.start) : 0);
         const lenis = getLenis();
         if (lenis) lenis.scrollTo(y, { immediate: true });

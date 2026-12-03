@@ -3,36 +3,34 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { Section } from "@/components/ui/Section";
-import { images } from "@/data/images";
+import { getContent } from "@/data";
+import { getDictionary, localePath, type Locale } from "@/i18n";
 import { ImageReveal } from "@/components/animations/ImageReveal";
 import { Parallax } from "@/components/animations/Parallax";
 import { Reveal } from "@/components/animations/Reveal";
 
 /** Asymmetric split: narrow text column, wide image bleeding to the right gutter. */
-export function About() {
+export function About({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale).about;
+  const { images } = getContent(locale);
   return (
     <Section id="about" tone="deep" aria-labelledby="about-title">
       <Container className="grid gap-16 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-5">
           <SectionHeading
-            eyebrow="About"
+            eyebrow={t.eyebrow}
             index="02"
             id="about-title"
-            title="Built for the people between places."
+            title={t.title}
           />
           <Reveal className="mt-10 max-w-md space-y-5 text-subtle text-pretty">
-            <p>
-              Millions of people live with one foot in two places: working in one country, caring for family in
-              another, building businesses that ignore borders.
-            </p>
-            <p>
-              We design Fastrans for them, with the restraint of a private bank and the ease of the apps they
-              already love.
-            </p>
+            {t.body.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </Reveal>
           <Reveal delay={0.1}>
-            <AnimatedLink href="/about" className="mt-10">
-              More about Fastrans
+            <AnimatedLink href={localePath(locale, "/about")} className="mt-10">
+              {t.link}
             </AnimatedLink>
           </Reveal>
         </div>
@@ -49,8 +47,8 @@ export function About() {
             </Parallax>
           </ImageReveal>
           <figcaption className="mt-4 flex justify-between text-xs text-subtle">
-            <span>Structure, rhythm, restraint.</span>
-            <span>Sample imagery</span>
+            <span>{t.caption}</span>
+            <span>{t.imageNote}</span>
           </figcaption>
         </figure>
       </Container>

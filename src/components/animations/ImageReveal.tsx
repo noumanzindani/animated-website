@@ -13,6 +13,12 @@ const masks: Record<Direction, string> = {
   right: "inset(0% 0% 0% 100%)",
 };
 
+/** "left"/"right" are reading-direction relative: mirrored on right-to-left pages. */
+function logical(direction: Direction, el: Element): Direction {
+  if (direction === "up" || getComputedStyle(el).direction !== "rtl") return direction;
+  return direction === "left" ? "right" : "left";
+}
+
 /**
  * Mask reveal for media. Wraps server-rendered content (usually next/image):
  * the frame wipes open with clip-path while the media inside settles from
@@ -41,7 +47,7 @@ export function ImageReveal({
           delay,
           scrollTrigger: onScroll ? { trigger: scope, start: trigger.media, once: true } : undefined,
         })
-        .from(scope, { clipPath: masks[direction], duration: duration.slow, ease: ease.inOut })
+        .from(scope, { clipPath: masks[logical(direction, scope)], duration: duration.slow, ease: ease.inOut })
         .from(media, { scale: 1.18, duration: duration.slow * 1.5, ease: ease.out }, 0);
     },
     ref,

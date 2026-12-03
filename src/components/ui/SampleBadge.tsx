@@ -1,11 +1,11 @@
-import { SAMPLE_LABEL } from "@/lib/constants";
+import { getDictionary, type Locale } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /**
  * Visible marker for illustrative content (stats, quotes, stories).
  * Required by the brief: never present invented facts as real.
  */
-export function SampleBadge({ show = true, className }: { show?: boolean; className?: string }) {
+export function SampleBadge({ locale, show = true, className }: { locale: Locale; show?: boolean; className?: string }) {
   if (!show) return null;
   return (
     <span
@@ -14,7 +14,7 @@ export function SampleBadge({ show = true, className }: { show?: boolean; classN
         className,
       )}
     >
-      {SAMPLE_LABEL}
+      {getDictionary(locale).common.sample}
     </span>
   );
 }

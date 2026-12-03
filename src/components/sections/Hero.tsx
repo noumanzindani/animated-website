@@ -4,7 +4,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { TransferCard } from "@/components/ui/TransferCard";
 import { HeroMotion } from "@/components/animations/HeroMotion";
 import { MagneticButton } from "@/components/animations/MagneticButton";
-import { images } from "@/data/images";
+import { getContent } from "@/data";
+import { getDictionary, localePath, type Locale } from "@/i18n";
 
 /**
  * Full-screen dark hero.
@@ -17,7 +18,9 @@ import { images } from "@/data/images";
  *   HeroMotion and targets the data-hero-* attributes; the markup is
  *   complete and visible without it.
  */
-export function Hero() {
+export function Hero({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale);
+  const { images } = getContent(locale);
   return (
     <HeroMotion
       data-theme="dark"
@@ -26,19 +29,19 @@ export function Hero() {
     >
       <Container className="flex flex-col pb-12 pt-32 sm:pt-40 lg:min-h-svh lg:pb-10">
         <p data-hero-eyebrow className="text-eyebrow uppercase text-subtle">
-          Cross-border money, reconsidered
+          {t.hero.eyebrow}
         </p>
 
         {/* Explicit lines, not a ch-based max-width: "ch" changes with the
             font, so the headline re-wrapped (and the hero jumped) when Sora
             replaced its fallback on slow connections. */}
         <h1 id="hero-title" data-hero-title className="relative z-10 mt-8 font-display text-display-xl">
-          <span className="block">Money, moved</span> <em className="block text-accent">with care.</em>
+          <span className="block">{t.hero.title[0]}</span> <em className="block text-accent">{t.hero.title[1]}</em>
         </h1>
 
         {/* Image frame: in flow on mobile, absolute right column on desktop.
             The wipe clips the inner box only, so the card (which overhangs it) is never cut. */}
-        <div className="relative mt-12 mb-10 sm:mb-16 lg:absolute lg:inset-y-28 lg:right-gutter lg:m-0 lg:w-[38vw] xl:w-[34vw]">
+        <div className="relative mt-12 mb-10 sm:mb-16 lg:absolute lg:inset-y-28 lg:end-gutter lg:m-0 lg:w-[38vw] xl:w-[34vw]">
           <div
             data-hero-frame
             data-intro-media
@@ -61,23 +64,22 @@ export function Hero() {
             data-hero-card
             // 1024–1279px: inside the photo's lower-left corner (overhanging
             // it would cover the headline on short tablet/laptop screens).
-            className="absolute -bottom-10 left-4 origin-bottom-left sm:left-auto sm:right-6 lg:bottom-6 lg:left-6 lg:right-auto xl:-left-24 xl:bottom-16"
+            className="absolute -bottom-10 start-4 origin-bottom-left rtl:origin-bottom-right sm:start-auto sm:end-6 lg:bottom-6 lg:start-6 lg:end-auto xl:-start-24 xl:bottom-16"
           >
-            <TransferCard className="origin-bottom-left scale-[0.85] sm:scale-100 lg:scale-90 xl:scale-100" />
+            <TransferCard locale={locale} className="origin-bottom-left rtl:origin-bottom-right scale-[0.85] sm:scale-100 lg:scale-90 xl:scale-100" />
           </div>
         </div>
 
         <div className="mt-6 flex flex-col gap-10 lg:mt-auto lg:max-w-[46%]">
           <p data-hero-fade className="max-w-md text-lead text-subtle text-pretty">
-            Fastrans is a calmer way to send, receive and hold money across borders, with every detail visible
-            before you commit.
+            {t.hero.lead}
           </p>
           <div data-hero-fade className="flex flex-wrap items-center gap-4">
             <MagneticButton>
-              <ButtonLink href="/contact">Get early access</ButtonLink>
+              <ButtonLink href={localePath(locale, "/contact")}>{t.common.getEarlyAccess}</ButtonLink>
             </MagneticButton>
-            <ButtonLink href="/services" variant="outline">
-              Explore the product
+            <ButtonLink href={localePath(locale, "/services")} variant="outline">
+              {t.hero.secondary}
             </ButtonLink>
           </div>
         </div>
@@ -90,7 +92,7 @@ export function Hero() {
           <span aria-hidden className="relative block h-12 w-px overflow-hidden bg-line">
             <span className="absolute inset-x-0 top-0 block h-1/3 bg-highlight motion-safe:animate-[scroll-cue_2.4s_var(--ease-in-out-quart)_infinite]" />
           </span>
-          Scroll to explore
+          {t.hero.scrollCue}
         </a>
       </Container>
     </HeroMotion>

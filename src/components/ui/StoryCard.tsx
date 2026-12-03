@@ -4,15 +4,18 @@ import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@/types";
 import { SampleBadge } from "./SampleBadge";
 import { cn } from "@/lib/utils";
+import { localePath, type Locale } from "@/i18n";
 
 /** Use-case story card: tall image, audience, title, summary. */
 export function StoryCard({
+  locale,
   story,
   index,
   eager = false,
   headingLevel: H = "h3",
   className,
 }: {
+  locale: Locale;
   story: Project;
   index: number;
   /** Load immediately: set on a card that is the page's largest above-the-fold image. */
@@ -36,19 +39,19 @@ export function StoryCard({
       <div className="mt-6 flex items-center justify-between gap-4 text-eyebrow uppercase text-subtle">
         <span>
           <span className="font-display normal-case tracking-normal text-accent">{String(index + 1).padStart(2, "0")}</span>
-          <span className="ml-3">{story.audience}</span>
+          <span className="ms-3">{story.audience}</span>
         </span>
-        <SampleBadge show={story.isSample} />
+        <SampleBadge locale={locale} show={story.isSample} />
       </div>
       <H className="mt-4 font-display text-display-sm">
-        <Link href={`/projects/${story.slug}`} className="after:absolute after:inset-0">
+        <Link href={localePath(locale, `/projects/${story.slug}`)} className="after:absolute after:inset-0">
           {story.title}
         </Link>
       </H>
       <p className="mt-3 max-w-sm text-subtle text-pretty">{story.summary}</p>
       <ArrowUpRight
         aria-hidden
-        className="absolute right-4 top-4 size-6 text-mist opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100"
+        className="absolute end-4 top-4 size-6 text-mist opacity-0 rtl:-scale-x-100 transition-opacity duration-(--duration-fast) group-hover:opacity-100"
       />
     </article>
   );

@@ -22,6 +22,8 @@
   /* Type families (CSS variables set by next/font in layout.tsx) */
   --font-display: var(--font-sora), system-ui, sans-serif;
   --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  /* The wordmark: Sora in every language, so the logo never changes. */
+  --font-brand: var(--font-sora), system-ui, sans-serif;
 
   /* Fluid type scale, 375px → 1600px viewport */
   --text-display-xl: clamp(3.1rem, 1.3rem + 6.4vw, 9.25rem); /* sized for Sora (wide) */
@@ -106,6 +108,28 @@
   }
   .font-display em {
     font-style: normal;
+  }
+
+  /* Arabic (app/ar/layout.tsx sets lang="ar" dir="rtl" and loads Readex Pro).
+     - One face for Arabic and Latin text; the wordmark keeps Sora (.font-brand).
+     - No letter-spacing anywhere: tracking pulls joined Arabic letters apart.
+     - Taller display lines: Arabic ascenders and diacritics would be clipped
+       by the tight Latin line-heights and by TextReveal's line masks. */
+  html[lang="ar"] {
+    --font-display: var(--font-readex), system-ui, sans-serif;
+    --font-sans: var(--font-readex), system-ui, sans-serif;
+    --text-display-xl--line-height: 1.25;
+    --text-display-lg--line-height: 1.25;
+    --text-display-md--line-height: 1.35;
+    --text-display-sm--line-height: 1.45;
+    --text-lead--line-height: 1.75;
+  }
+  html[lang="ar"] body {
+    font-feature-settings: normal;
+    line-height: 1.8;
+  }
+  html[lang="ar"] body :not(.font-brand) {
+    letter-spacing: 0 !important;
   }
 
   ::selection {

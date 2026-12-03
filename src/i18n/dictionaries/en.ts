@@ -35,6 +35,8 @@ export const en = {
     /** Accessible name of the language switch. */
     switchLanguageLabel: "اقرأ هذه الصفحة بالعربية",
     cursor: { view: "View", read: "Read", open: "Open" },
+    quoteOpen: "“",
+    quoteClose: "”",
   },
   nav: {
     about: "About",
@@ -79,7 +81,7 @@ export const en = {
     eyebrow: "About",
     title: "Built for the people between places.",
     body: [
-      "Millions of people live with one foot in two places: working in one country, caring for family in another, getting paid in currencies they don't spend.",
+      "Millions of people live with one foot in two places: working in one country, caring for family in another, building businesses that ignore borders.",
       "We design Fastrans for them, with the restraint of a private bank and the ease of the apps they already love.",
     ],
     link: "More about Fastrans",

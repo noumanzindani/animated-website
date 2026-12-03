@@ -30,13 +30,13 @@ const config: Record<Split, { type: string; stagger: number; duration: number }>
  * and its lines/words/chars rise into it. On headings SplitText adds an
  * aria-label with the original text, so screen readers hear the sentence,
  * not fragments. Put an `id` used by aria-labelledby on this element itself.
- * Use `split="chars"` only on headings.
+ * Use `split="chars"` only on headings. Arabic is never split into
+ * characters (it would break letter joining): chars falls back to words.
  * `autoSplit` re-splits after font load and resize; the tween is recreated
  * in onSplit so it always targets the current fragments.
  */
 export function TextReveal({ children, as: Tag = "p", className, id, split = "lines", onScroll = true, delay = 0 }: Props) {
   const ref = useRef<HTMLElement>(null);
-  const { type, stagger: each, duration: d } = config[split];
   // Headings: SplitText labels the element and hides the fragments, which
   // screen readers honour (and aria-labelledby resolves to the label).
   // Elsewhere many screen readers ignore aria-label on a <p>, so leave the
@@ -45,13 +45,15 @@ export function TextReveal({ children, as: Tag = "p", className, id, split = "li
 
   useGsap(
     ({ gsap, scope }) => {
+      const mode: Split = split === "chars" && scope.closest(":lang(ar)") ? "words" : split;
+      const { type, stagger: each, duration: d } = config[mode];
       SplitText.create(scope, {
         type,
         mask: "lines",
         aria,
         autoSplit: true,
         onSplit: (self) =>
-          gsap.from(self[split], {
+          gsap.from(self[mode], {
             yPercent: 115,
             duration: d,
             ease: ease.out,

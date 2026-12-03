@@ -2,14 +2,17 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ButtonLink } from "@/components/ui/Button";
-import { images } from "@/data/images";
+import { getContent } from "@/data";
+import { getDictionary, localePath, type Locale } from "@/i18n";
 import { MagneticButton } from "@/components/animations/MagneticButton";
 import { Parallax } from "@/components/animations/Parallax";
 import { Reveal } from "@/components/animations/Reveal";
 import { TextReveal } from "@/components/animations/TextReveal";
 
 /** Closing call to action on a dark silk texture (soft source image suits full-bleed here). */
-export function ContactCTA() {
+export function ContactCTA({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale);
+  const { images } = getContent(locale);
   return (
     <section
       id="begin"
@@ -25,21 +28,21 @@ export function ContactCTA() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-navy via-navy/40 to-navy" />
       <Container className="flex flex-col items-center text-center">
         <Reveal y={16}>
-          <Eyebrow index="09">Begin</Eyebrow>
+          <Eyebrow index="09">{t.begin.eyebrow}</Eyebrow>
         </Reveal>
         <TextReveal as="h2" id="begin-title" split="words" className="mt-10 max-w-[12ch] font-display text-display-xl text-balance">
-          Ready when <em className="text-accent">you are.</em>
+          {t.begin.title[0]} <em className="text-accent">{t.begin.title[1]}</em>
         </TextReveal>
         <Reveal delay={0.25} className="mt-10 flex flex-col items-center">
           <p className="max-w-md text-lead text-subtle text-pretty">
-            Join the early access list, or talk to us about Fastrans for your business.
+            {t.begin.lead}
           </p>
           <div className="mt-12 flex flex-wrap justify-center gap-4">
             <MagneticButton>
-              <ButtonLink href="/contact">Get early access</ButtonLink>
+              <ButtonLink href={localePath(locale, "/contact")}>{t.common.getEarlyAccess}</ButtonLink>
             </MagneticButton>
-            <ButtonLink href="/contact" variant="outline">
-              Talk to sales
+            <ButtonLink href={localePath(locale, "/contact")} variant="outline">
+              {t.begin.sales}
             </ButtonLink>
           </div>
         </Reveal>

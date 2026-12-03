@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { contactSchema, type ContactState } from "@/lib/validation/contact";
+import { defaultLocale, getDictionary, isLocale } from "@/i18n";
 
 /**
  * Validates a contact submission on the server. Never trust client validation.
@@ -22,7 +23,10 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     message: text("message"),
     consent: formData.get("consent") === "on",
   };
-  const parsed = contactSchema.safeParse(values);
+  // The form posts its page language; anything else falls back to English.
+  const submitted = formData.get("locale");
+  const locale = isLocale(submitted) ? submitted : defaultLocale;
+  const parsed = contactSchema(getDictionary(locale).form.errors).safeParse(values);
 
   if (!parsed.success) {
     return { status: "error", fieldErrors: z.flattenError(parsed.error).fieldErrors, values };

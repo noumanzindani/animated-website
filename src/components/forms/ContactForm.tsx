@@ -13,6 +13,8 @@ import {
   type ContactInput,
   type ContactState,
 } from "@/lib/validation/contact";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
 import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
@@ -27,14 +29,17 @@ const fieldClass =
  * without JS. With JS, React Hook Form validates instantly on the client
  * first, then submits the same FormData through the action.
  */
-export function ContactForm() {
+type FormText = Dictionary["form"];
+
+/** Strings arrive from the server page (only the form slice of the dictionary ships to the browser). */
+export function ContactForm({ locale, t }: { locale: Locale; t: FormText }) {
   const [state, formAction, pending] = useActionState(submitContact, initialState);
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<ContactInput>({
-    resolver: zodResolver(contactSchema),
+    resolver: zodResolver(contactSchema(t.errors)),
     mode: "onTouched",
     defaultValues: { topic: "early-access", consent: false },
   });
@@ -44,7 +49,7 @@ export function ContactForm() {
   const prev = state.status === "error" ? state.values : undefined;
   const errorFor = (field: ContactField) => errors[field]?.message ?? serverErrors[field]?.[0];
 
-  if (state.status === "validated") return <SubmittedMessage />;
+  if (state.status === "validated") return <SubmittedMessage t={t} />;
 
   // RHF passes the submit event; read the form from it (no ref needed).
   const onValid = (_values: ContactInput, event?: React.BaseSyntheticEvent) => {
@@ -55,36 +60,38 @@ export function ContactForm() {
   return (
     <form action={formAction} onSubmit={handleSubmit(onValid)} noValidate className="space-y-10">
       {/* Honeypot (spam trap). Hidden from people and assistive tech. */}
-      <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">
+      <div aria-hidden className="absolute -start-[9999px] size-px overflow-hidden">
         <label>
-          Company <input type="text" name="company" tabIndex={-1} autoComplete="off" />
+          {t.honeypot} <input type="text" name="company" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+      {/* The server answers validation errors in this language (also without JS). */}
+      <input type="hidden" name="locale" value={locale} />
 
       <div className="grid gap-10 sm:grid-cols-2">
-        <Field label="Name" id="name" error={errorFor("name")}>
+        <Field label={t.name} id="name" error={errorFor("name")}>
           <input id="name" type="text" autoComplete="name" className={fieldClass} defaultValue={prev?.name} {...aria("name", errorFor("name"))} {...register("name")} />
         </Field>
-        <Field label="Email" id="email" error={errorFor("email")}>
+        <Field label={t.email} id="email" error={errorFor("email")}>
           <input id="email" type="email" autoComplete="email" className={fieldClass} defaultValue={prev?.email} {...aria("email", errorFor("email"))} {...register("email")} />
         </Field>
       </div>
 
       <fieldset>
-        <legend className="text-eyebrow uppercase text-subtle">Topic</legend>
+        <legend className="text-eyebrow uppercase text-subtle">{t.topic}</legend>
         <div className="mt-5 flex flex-wrap gap-3">
-          {CONTACT_TOPICS.map((t) => (
-            <label key={t.value} className="cursor-pointer">
+          {CONTACT_TOPICS.map((topic) => (
+            <label key={topic} className="cursor-pointer">
               <input
                 type="radio"
-                value={t.value}
+                value={topic}
                 // Server-rendered default, so the form is valid without JS too.
-                defaultChecked={(prev?.topic || "early-access") === t.value}
+                defaultChecked={(prev?.topic || "early-access") === topic}
                 className="peer sr-only"
                 {...register("topic")}
               />
               <span className="inline-flex rounded-full border border-subtle px-5 py-2.5 text-sm transition-colors peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent hover:border-foreground">
-                {t.label}
+                {t.topics[topic]}
               </span>
             </label>
           ))}
@@ -92,7 +99,7 @@ export function ContactForm() {
         {errorFor("topic") && <ErrorText id="topic-error">{errorFor("topic")}</ErrorText>}
       </fieldset>
 
-      <Field label="Message" id="message" error={errorFor("message")}>
+      <Field label={t.message} id="message" error={errorFor("message")}>
         <textarea id="message" rows={5} className={cn(fieldClass, "resize-y")} defaultValue={prev?.message} {...aria("message", errorFor("message"))} {...register("message")} />
       </Field>
 
@@ -105,7 +112,7 @@ export function ContactForm() {
             {...aria("consent", errorFor("consent"))}
             {...register("consent")}
           />
-          <span>I agree that Fastrans may use these details to reply to my message, as described in the Privacy Policy.</span>
+          <span>{t.consent}</span>
         </label>
         {errorFor("consent") && <ErrorText id="consent-error">{errorFor("consent")}</ErrorText>}
       </div>
@@ -113,10 +120,10 @@ export function ContactForm() {
       <div className="flex flex-wrap items-center gap-6 border-t border-line pt-10">
         <button type="submit" disabled={pending} className={buttonClasses("solid", "disabled:opacity-60")}>
           {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
-          {pending ? "Checking…" : "Send message"}
-          {!pending && <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />}
+          {pending ? t.pending : t.submit}
+          {!pending && <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" aria-hidden />}
         </button>
-        <p className="text-xs text-subtle">Sample form: messages are validated but not delivered.</p>
+        <p className="text-xs text-subtle">{t.footnote}</p>
       </div>
     </form>
   );
@@ -154,7 +161,7 @@ function ErrorText({ id, children }: { id: string; children: React.ReactNode }) 
  * screen-reader users hear the result and the message scrolls into view (the
  * form it replaces is much taller).
  */
-function SubmittedMessage() {
+function SubmittedMessage({ t }: { t: FormText }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -162,10 +169,10 @@ function SubmittedMessage() {
   return (
     <div ref={ref} tabIndex={-1} role="status" className="scroll-mt-32 border-t border-line pt-10 focus:outline-none">
       <CircleCheck className="size-8 text-accent" strokeWidth={1.25} aria-hidden />
-      <p className="mt-6 font-display text-display-sm">Your message looks good.</p>
+      <p className="mt-6 font-display text-display-sm">{t.doneTitle}</p>
       <p className="mt-4 max-w-md text-subtle">
-        This is a sample site, so the message was checked but <strong className="text-foreground">not sent</strong>.
-        Nobody will receive it yet.
+        {t.doneBody[0]} <strong className="text-foreground">{t.doneBody[1]}</strong>
+        {t.doneBody[2]}
       </p>
     </div>
   );

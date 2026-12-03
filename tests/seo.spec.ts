@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ROUTES } from "./helpers";
+import { AR_ROUTES, ROUTES } from "./helpers";
 
 // Server output only: engine-independent, so run once.
 test.beforeEach(({}, info) => test.skip(info.project.name !== "chrome", "server output; checked once"));
@@ -9,19 +9,25 @@ test("robots.txt points to the sitemap", async ({ request }) => {
   expect(body).toMatch(/^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m);
 });
 
-test("sitemap lists every page, and every listed page is served", async ({ request }) => {
+test("sitemap lists every page in both languages, and every listed page is served", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  for (const route of ROUTES) expect(paths).toContain(route);
+  for (const route of [...ROUTES, ...AR_ROUTES]) expect(paths).toContain(route);
   for (const path of paths) expect((await request.get(path)).status(), path).toBe(200);
 });
 
-test("every page has a canonical URL and a complete share card", async ({ page, request }) => {
-  for (const route of ROUTES) {
+test("every page has a canonical URL, language alternates and a complete share card", async ({ page, request }) => {
+  for (const route of [...ROUTES, ...AR_ROUTES]) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     const head = page.locator("head");
     const canonical = await head.locator('link[rel="canonical"]').getAttribute("href");
     expect(new URL(canonical!).pathname, route).toBe(route);
+    const english = route === "/ar" ? "/" : route.replace(/^\/ar\//, "/");
+    const arabic = english === "/" ? "/ar" : `/ar${english}`;
+    for (const [lang, path] of [["en", english], ["ar", arabic], ["x-default", english]]) {
+      const href = await head.locator(`link[rel="alternate"][hreflang="${lang}"]`).getAttribute("href");
+      expect(new URL(href!).pathname, `${route} hreflang=${lang}`).toBe(path);
+    }
     for (const prop of ["og:title", "og:description", "og:url", "og:image"])
       await expect(head.locator(`meta[property="${prop}"]`), `${route} ${prop}`).toHaveCount(1);
     await expect(head.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");

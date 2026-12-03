@@ -38,7 +38,7 @@ export function Emblem({ className, title }: { className?: string; title?: strin
 /** Wordmark set in type. Uppercase, wide tracking, echoing the supplied lockup. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("font-display font-bold uppercase leading-none tracking-[0.14em]", className)}>
+    <span className={cn("font-brand font-bold uppercase leading-none tracking-[0.14em]", className)}>
       Fastrans
     </span>
   );
@@ -47,7 +47,8 @@ export function Wordmark({ className }: { className?: string }) {
 /** Horizontal lockup: emblem + wordmark. Accessible name via the wrapping link. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-3", className)}>
+    // dir="ltr": the lockup reads emblem → wordmark in every language.
+    <span dir="ltr" className={cn("inline-flex items-center gap-3", className)}>
       <Emblem className="w-9" />
       <Wordmark className="text-[1.05rem]" />
     </span>

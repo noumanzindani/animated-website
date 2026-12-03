@@ -20,9 +20,9 @@ export function AnimatedLink({
   const classes = cn(
     "group relative inline-flex items-center gap-2 pb-1",
     // underline: scaleX 0 → 1, origin swaps so it exits the way it entered
-    "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right after:scale-x-0 after:bg-current",
+    "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-right rtl:after:origin-left after:scale-x-0 after:bg-current",
     "after:transition-transform after:duration-(--duration-base) after:ease-(--ease-out-expo)",
-    "hover:after:origin-left hover:after:scale-x-100 focus-visible:after:origin-left focus-visible:after:scale-x-100",
+    "hover:after:origin-left rtl:hover:after:origin-right hover:after:scale-x-100 focus-visible:after:origin-left rtl:focus-visible:after:origin-right focus-visible:after:scale-x-100",
     className,
   );
 
