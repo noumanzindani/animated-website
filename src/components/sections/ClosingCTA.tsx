@@ -5,6 +5,7 @@ import { Accent } from "@/components/ui/Accent";
 import { ButtonLink } from "@/components/ui/Button";
 import { getContent } from "@/data";
 import { LAUNCH } from "@/data/facts";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 import { byLaunch } from "@/lib/rich";
 import { getPageCopy } from "@/i18n/pages";
 import { localePath, type Locale } from "@/i18n";
@@ -74,6 +75,7 @@ export function ClosingCTA({
                 {question ? t.how : second.label}
               </ButtonLink>
             </div>
+            <StoreBadges locale={locale} className="mt-8 justify-center" />
           </Reveal>
         </Container>
       </div>

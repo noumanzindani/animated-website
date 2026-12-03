@@ -28,6 +28,16 @@ Unsplash License (https://unsplash.com/license): free for commercial use, no att
 | `guide-sanctions.jpg` | 2H Media | https://unsplash.com/photos/a-wooden-table-topped-with-papers-and-a-pen-spScdgWY-_c |
 | `cta-dusk.jpg` | Mohammed Mojahed | https://unsplash.com/photos/Pxcgcicx0kI |
 
+## Store badges (`public/badges/`)
+
+Official, unmodified badges, downloaded 2026-12-04. Only Google Play's built-in transparent margin was trimmed. App Store and the Apple logo are trademarks of Apple Inc.; Google Play and the Google Play logo are trademarks of Google LLC. Both may be used only as links to the app's store page (see `src/lib/stores.ts`).
+
+| File | Source |
+|---|---|
+| `app-store.svg` | Apple's badge service (tools.applemediaservices.com), "Download on the App Store", black, en-us. It has no Arabic version, so Arabic pages use this one too |
+| `google-play-en.png` | https://play.google.com/intl/en_us/badges/, English |
+| `google-play-ar.png` | The same page, Arabic |
+
 ## Fonts embedded in generated images
 
 `src/app/_og/sora-600.woff` and `sora-700.woff`: Sora by Jonathan Barnbrook and Julián Moncada, SIL Open Font License 1.1, files from Fontsource (latin subset). Used only by the build-time share image (`/opengraph-image`). The site itself loads Sora through `next/font/google`.

@@ -31,7 +31,9 @@
  * HOW TO LAUNCH
  *   Change LAUNCH to { state: "open", appUrl: "https://…" }. Every "Tell me
  *   when it opens" becomes "Get the app", and present-tense wording replaces
- *   the pre-launch wording. Nothing else needs editing.
+ *   the pre-launch wording. Also fill STORES with the app's store pages: the
+ *   official App Store and Google Play badges appear (hero, closing band,
+ *   How it works, footer) once LAUNCH is open and the link is in.
  *
  * This file imports nothing, on purpose.
  */
@@ -51,6 +53,14 @@ export type CounselValue = Text | null;
 export type Launch = { state: "pre-launch" } | { state: "open"; appUrl: `https://${string}` };
 
 export const LAUNCH = { state: "pre-launch" } satisfies Launch as Launch;
+
+/** The app's store pages. A badge shows only when its link is set and LAUNCH is open. */
+export type Stores = {
+  appStore: `https://apps.apple.com/${string}` | null;
+  googlePlay: `https://play.google.com/store/apps/${string}` | null;
+};
+
+export const STORES: Stores = { appStore: null, googlePlay: null };
 
 const fill = {
   // ── Company ──────────────────────────────────────────────────────────

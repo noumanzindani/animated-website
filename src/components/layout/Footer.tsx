@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Emblem, Wordmark } from "@/components/ui/Logo";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 import { legalNav, mainNav } from "@/data/navigation";
 import { SITE_NAME } from "@/lib/constants";
 import { supportEmail } from "@/lib/contact-details";
@@ -19,6 +20,7 @@ export function Footer({ locale }: { locale: Locale }) {
         <div className="grid gap-16 border-t border-line pt-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <p className="max-w-xs font-display text-display-sm">{t.meta.tagline}</p>
+            <StoreBadges locale={locale} className="mt-8" />
             {email && (
               <a href={`mailto:${email}`} dir="ltr" className="group mt-8 inline-flex items-center gap-2 text-subtle hover:text-foreground">
                 {email}

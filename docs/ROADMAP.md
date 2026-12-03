@@ -148,3 +148,9 @@ The sample figures, quotes, stories and articles are gone. The pages follow `con
 - **Unsplash License:** 9 photos, most of Sudan by Sudanese photographers (Mohammed Mojahed, Ahmed Alghali, Ahmed Babiker, ammar nassir). Rejected: Khartoum landmarks (they would imply a payout area), the Meroë pyramids, and portraits needing model releases. The hero was then swapped for a silhouette, so no recognisable face sits in the hero.
 - **Code:** `ImageAsset.position` (the focal point) and `PageFigure` (a wide photo on Where we send, guide pages and About). The app's services screen is not used: 8 of its 9 tiles would need blurring.
 - **Still wanted from the owner:** a clean app screenshot (demo name, no partner tiles) and a larger `sec4-4`.
+
+### Store badges (2026-12-04)
+
+- The official App Store and Google Play badges are in `public/badges` (English, plus Google's Arabic; Apple has no Arabic version). They appear in the hero, the closing band, How it works and the footer.
+- They show only once `LAUNCH` is open and `STORES` has the store link. Apple and Google allow the badges only as links to the app's store page.
+- The owner's Arabic outline badges were not used: they aren't official artwork.

@@ -37,6 +37,7 @@ export const ar: Dictionary = {
       legal: "هذه مسودة بلغة مبسطة للمراجعة القانونية، وليست وثيقة قانونية. لا تعتمد عليها.",
       footer: "موقع قيد الإعداد. التفاصيل المعلَّمة «قيد التأكيد» ليست نهائية بعد.",
     },
+    stores: { appStore: "تنزيل من App Store", googlePlay: "احصل عليه من Google Play" },
     contents: "في هذه الصفحة",
     lastUpdated: "آخر تحديث",
     lastChecked: "آخر مراجعة",

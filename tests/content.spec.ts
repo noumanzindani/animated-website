@@ -28,6 +28,7 @@ import { privacy } from "../src/i18n/dictionaries/en/privacy";
 import { terms } from "../src/i18n/dictionaries/en/terms";
 import { getPageCopy } from "../src/i18n/pages";
 import { images } from "../src/data/images";
+import { storeLinks } from "../src/lib/stores";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -250,4 +251,12 @@ test.describe("images", () => {
     const files = readdirSync("public/images").filter((f) => /\.(jpe?g|png|webp|avif)$/.test(f));
     expect(files.filter((f) => !declared.has(f))).toEqual([]);
   });
+});
+
+test("store badges: none before launch, and only for stores with a link", () => {
+  const both = { appStore: "https://apps.apple.com/app/id1" as const, googlePlay: "https://play.google.com/store/apps/details?id=x" as const };
+  expect(storeLinks(PRE, both)).toEqual([]);
+  expect(storeLinks(OPEN, { appStore: null, googlePlay: null })).toEqual([]);
+  expect(storeLinks(OPEN, { ...both, appStore: null }).map((l) => l.store)).toEqual(["googlePlay"]);
+  expect(storeLinks(OPEN, both).map((l) => l.store)).toEqual(["appStore", "googlePlay"]);
 });

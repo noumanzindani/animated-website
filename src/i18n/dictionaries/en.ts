@@ -41,6 +41,8 @@ export const en = {
       legal: "This is a plain-language draft for legal review, not a legal document. Do not rely on it.",
       footer: "Draft site. Details marked “To be confirmed” are not yet final.",
     },
+    /** Alt text of the official store badges (StoreBadges). */
+    stores: { appStore: "Download on the App Store", googlePlay: "Get it on Google Play" },
     contents: "On this page",
     lastUpdated: "Last updated",
     lastChecked: "Last checked",

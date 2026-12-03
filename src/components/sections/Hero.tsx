@@ -6,6 +6,7 @@ import { HeroMotion } from "@/components/animations/HeroMotion";
 import { MagneticButton } from "@/components/animations/MagneticButton";
 import { getContent } from "@/data";
 import { LAUNCH } from "@/data/facts";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 import { byLaunch } from "@/lib/rich";
 import { getPageCopy } from "@/i18n/pages";
 import { localePath, type Locale } from "@/i18n";
@@ -96,6 +97,7 @@ export function Hero({ locale }: { locale: Locale }) {
               {hero.secondary}
             </ButtonLink>
           </div>
+          <StoreBadges locale={locale} />
           {notice && (
             <p data-hero-fade className="max-w-md border-s-2 border-highlight ps-4 text-sm text-subtle text-pretty">
               {notice}

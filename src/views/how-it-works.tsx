@@ -11,6 +11,7 @@ import { JumpLinks } from "@/components/ui/JumpLinks";
 import { RichText } from "@/components/ui/RichText";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { Section } from "@/components/ui/Section";
+import { StoreBadges } from "@/components/ui/StoreBadges";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ClosingCTA } from "@/components/sections/ClosingCTA";
 import { Reveal } from "@/components/animations/Reveal";
@@ -75,6 +76,7 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
           {/* The real app screen (owner's; unconfirmed services and personal details blurred). */}
           <div className="lg:col-span-4 lg:col-start-9">
             <figure className="overflow-hidden rounded-[2rem] bg-navy px-6 pt-10 lg:sticky lg:top-28">
+              <StoreBadges locale={locale} className="mb-8 justify-center" />
               <Image
                 src={app.src}
                 alt={app.alt}
