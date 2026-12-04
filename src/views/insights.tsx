@@ -12,6 +12,8 @@ import { PageFigure } from "@/components/ui/PageFigure";
 import { Accent } from "@/components/ui/Accent";
 import { DraftNotice } from "@/components/ui/DraftNotice";
 import { ClosingCTA } from "@/components/sections/ClosingCTA";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { article, breadcrumbs } from "@/lib/structured-data";
 import { getContent } from "@/data";
 import { liveGuides, type Guide } from "@/data/guides";
 import { getPageCopy } from "@/i18n/pages";
@@ -87,12 +89,14 @@ async function InsightDetail({ locale, params }: { locale: Locale; params: SlugP
   const guide = findGuide(slug);
   if (!guide) notFound();
   const { guides, journal } = getPageCopy(locale);
-  const common = getDictionary(locale).common;
+  const { common, nav } = getDictionary(locale);
   const t = guides[guide.slug];
   const live = liveGuides();
   const next = live[(live.findIndex((g) => g.slug === guide.slug) + 1) % live.length];
   const image = getContent(locale).images[guide.image];
   const path = `/insights/${guide.slug}`;
+  /** The heading as one line, without its closing full stop: for breadcrumbs and the article headline. */
+  const headline = t.heading.join(" ").replace(/\.$/, "");
 
   return (
     <PageShell
@@ -132,6 +136,12 @@ async function InsightDetail({ locale, params }: { locale: Locale; params: SlugP
       {next && next.slug !== guide.slug && (
         <NextLink href={localePath(locale, `/insights/${next.slug}`)} label={journal.next} title={guides[next.slug].heading.join(" ")} />
       )}
+      <JsonLd data={breadcrumbs(locale, [[nav.insights, "/insights"], [headline, path]])} />
+      <JsonLd
+        data={article(locale, { path, headline, description: t.meta.description, image: image.src })}
+        path={path}
+        locale={locale}
+      />
       <div className="mt-section">
         <ClosingCTA locale={locale} secondary="faq" />
       </div>

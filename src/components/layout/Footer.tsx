@@ -7,6 +7,8 @@ import { StoreBadges } from "@/components/ui/StoreBadges";
 import { legalNav, mainNav, regionNav } from "@/data/navigation";
 import { SITE_NAME } from "@/lib/constants";
 import { supportEmail } from "@/lib/contact-details";
+import { socialLinks } from "@/lib/social";
+import { SOCIAL } from "@/data/facts";
 import { anyDraft } from "@/lib/page-status";
 import { getDictionary, type Locale } from "@/i18n";
 
@@ -14,6 +16,7 @@ import { getDictionary, type Locale } from "@/i18n";
 export function Footer({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
   const email = supportEmail();
+  const social = socialLinks(SOCIAL);
   return (
     <footer data-theme="dark" className="relative overflow-hidden bg-background pt-24 text-foreground">
       <Container>
@@ -26,6 +29,21 @@ export function Footer({ locale }: { locale: Locale }) {
                 {email}
                 <ArrowUpRight aria-hidden className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
               </a>
+            )}
+            {social.length > 0 && (
+              <nav aria-label={t.common.social.title} className="mt-10">
+                <p className="text-eyebrow uppercase text-subtle">{t.common.social.title}</p>
+                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+                  {social.map((link) => (
+                    <li key={link.network}>
+                      <AnimatedLink href={link.href} external>
+                        <span dir="ltr">{t.common.social.names[link.network]}</span>
+                        <span className="sr-only"> {t.common.social.newTab}</span>
+                      </AnimatedLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             )}
           </div>
           <nav aria-label={t.common.footerNav} className="md:col-span-3 md:col-start-7">

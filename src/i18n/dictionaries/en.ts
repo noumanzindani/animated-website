@@ -43,6 +43,12 @@ export const en = {
     },
     /** Alt text of the official store badges (StoreBadges). */
     stores: { appStore: "Download on the App Store", googlePlay: "Get it on Google Play" },
+    /** Footer social links (SOCIAL in facts.ts). Network names stay as the brands write them. */
+    social: {
+      title: "Follow",
+      newTab: "(opens in a new tab)",
+      names: { instagram: "Instagram", facebook: "Facebook", x: "X", tiktok: "TikTok", linkedin: "LinkedIn", youtube: "YouTube" },
+    },
     contents: "On this page",
     lastUpdated: "Last updated",
     lastChecked: "Last checked",

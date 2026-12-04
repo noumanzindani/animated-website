@@ -6,6 +6,8 @@ import { Accent } from "@/components/ui/Accent";
 import { DraftNotice } from "@/components/ui/DraftNotice";
 import { RichText } from "@/components/ui/RichText";
 import { ClosingCTA } from "@/components/sections/ClosingCTA";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { faqPage } from "@/lib/structured-data";
 import { getPageCopy } from "@/i18n/pages";
 import type { Locale } from "@/i18n";
 
@@ -66,6 +68,7 @@ export function FaqView({ locale }: { locale: Locale }) {
           ))}
         </div>
       </Container>
+      <JsonLd data={faqPage(locale, groups.flatMap(([, group]) => Object.values(group.items)))} path={PATH} locale={locale} />
       <ClosingCTA locale={locale} question />
     </PageShell>
   );

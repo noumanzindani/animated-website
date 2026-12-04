@@ -9,6 +9,8 @@ import { JumpLinks } from "@/components/ui/JumpLinks";
 import { RichText } from "@/components/ui/RichText";
 import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { ClosingCTA } from "@/components/sections/ClosingCTA";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbs, faqPage } from "@/lib/structured-data";
 import { REGIONS, faqItem, fromBlocks, regionPath, type Region, type RegionKey } from "@/data/regions";
 import { getPageCopy } from "@/i18n/pages";
 import { getDictionary, localePath, type Locale } from "@/i18n";
@@ -26,7 +28,7 @@ export function RegionView({ locale, regionKey }: { locale: Locale; regionKey: R
   const r = region(regionKey);
   const t = copy.regions[regionKey];
   const s = copy.regions.shared;
-  const common = getDictionary(locale).common;
+  const { common, nav } = getDictionary(locale);
   const path = regionPath(r);
   return (
     <PageShell
@@ -93,6 +95,8 @@ export function RegionView({ locale, regionKey }: { locale: Locale; regionKey: R
           ))}
         </ul>
       </CopySection>
+      <JsonLd data={breadcrumbs(locale, [[nav.whereWeSend, "/where-we-send"], [t.footer, path]])} />
+      <JsonLd data={faqPage(locale, r.faq.map((ref) => faqItem(copy, ref)))} path={path} locale={locale} />
       <ClosingCTA locale={locale} secondary="how" />
     </PageShell>
   );

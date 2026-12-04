@@ -38,6 +38,11 @@ export const ar: Dictionary = {
       footer: "موقع قيد الإعداد. التفاصيل المعلَّمة «قيد التأكيد» ليست نهائية بعد.",
     },
     stores: { appStore: "تنزيل من App Store", googlePlay: "احصل عليه من Google Play" },
+    social: {
+      title: "تابعنا",
+      newTab: "(يفتح في علامة تبويب جديدة)",
+      names: { instagram: "Instagram", facebook: "Facebook", x: "X", tiktok: "TikTok", linkedin: "LinkedIn", youtube: "YouTube" },
+    },
     contents: "في هذه الصفحة",
     lastUpdated: "آخر تحديث",
     lastChecked: "آخر مراجعة",

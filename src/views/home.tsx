@@ -11,7 +11,8 @@ import { AnimatedLink } from "@/components/ui/AnimatedLink";
 import { DraftNotice } from "@/components/ui/DraftNotice";
 import { Container } from "@/components/ui/Container";
 import { pageMetadata } from "@/lib/metadata";
-import { SITE_NAME, SITE_URL } from "@/lib/constants";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { organization } from "@/lib/structured-data";
 import { getPageCopy } from "@/i18n/pages";
 import { localePath, type Locale } from "@/i18n";
 
@@ -20,26 +21,12 @@ export const homeMetadata = (locale: Locale): Metadata => {
   return pageMetadata({ locale, absoluteTitle: meta.title, description: meta.description, path: "/" });
 };
 
-// Organization structured data. Only facts that are confirmed (name, URL,
-// logo); no addresses, licences or contact points until they're real.
-const organization = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: SITE_NAME,
-  url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
-};
-
 // Preloader, navigation and footer are rendered by the root layout.
 export function HomeView({ locale }: { locale: Locale }) {
   const t = getPageCopy(locale).home;
   return (
     <main id="main" tabIndex={-1} className="outline-none flex-1">
-      <script
-        type="application/ld+json"
-        // Escape "<" so data can never close the script element.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={organization()} />
       <Hero locale={locale} />
       <Container className="pt-10">
         <DraftNotice path="/" locale={locale} className="mb-0" />

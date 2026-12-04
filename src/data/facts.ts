@@ -62,6 +62,14 @@ export type Stores = {
 
 export const STORES: Stores = { appStore: null, googlePlay: null };
 
+/**
+ * Social profiles. A link shows in the footer, and in the search markup
+ * (Organization sameAs), only once its full URL is set. Never guess a handle.
+ */
+export type Social = Record<"instagram" | "facebook" | "x" | "tiktok" | "linkedin" | "youtube", `https://${string}` | null>;
+
+export const SOCIAL: Social = { instagram: null, facebook: null, x: null, tiktok: null, linkedin: null, youtube: null };
+
 const fill = {
   // ── Company ──────────────────────────────────────────────────────────
   /** The real founding story in two or three sentences: who, when, why. */
@@ -235,7 +243,7 @@ const fill = {
   /** In-app chat and its hours. */
   "support.inApp": null,
   /** Support email address. */
-  "support.email": null,
+  "support.email": "info@fastransfs.com",
   /** Phone numbers by country and hours. See confirm "support.hasPhone" to remove the line. */
   "support.phone": null,
   /** Support languages. */

@@ -6,6 +6,7 @@ import { siteCtx } from "@/lib/site-ctx";
 import { localePath, type Locale } from "@/i18n";
 
 const linkClass = "text-accent underline decoration-1 underline-offset-4 hover:decoration-2";
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Resolved copy as inline elements. Server component. */
 export function Inline({ out, locale }: { out: Out[]; locale: Locale }) {
@@ -16,6 +17,13 @@ export function Inline({ out, locale }: { out: Out[]; locale: Locale }) {
         return <SlotBadge key={i} kind={o.kind} slotKey={o.key} locale={locale} />;
       case "value":
         // Emails, numbers and codes keep their order inside right-to-left text.
+        // An email fact is a mail link.
+        if (o.neutral && EMAIL.test(o.text))
+          return (
+            <a key={i} href={`mailto:${o.text}`} dir="ltr" className={`inline-block ${linkClass}`}>
+              {o.text}
+            </a>
+          );
         return o.neutral ? (
           <span key={i} dir="ltr" className="inline-block">
             {o.text}

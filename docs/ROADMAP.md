@@ -160,3 +160,14 @@ The sample figures, quotes, stories and articles are gone. The pages follow `con
 - Four pages, one per sending region, in English and Arabic: `/send-money-to-sudan-from-{usa,uk,canada,europe}`. The keyword-exact addresses were the owner's choice. The layout follows a competitor's per-country pages: the region's sending fact, three steps, payout, cost, a few FAQ answers, links to the other regions.
 - Template `src/views/region.tsx`; data `src/data/regions.ts`; copy `dictionaries/{en,ar}/regions.ts`. The copy is not from content.md: Claude drafted it for the owner's sign-off. Payout, cost and FAQ answers are reused, not rewritten, so a fact filled once appears on every page.
 - Linked from Where we send and from a "Send from" list in the footer. Drafts (noindex, out of the sitemap) until the `sending.*` fact, promises P1 and P2 and `sending.regions` are confirmed.
+
+### Search-result markup (2026-12-04)
+
+- schema.org JSON-LD, built in `src/lib/structured-data.ts` and rendered by `components/seo/JsonLd`: Organization (home), BreadcrumbList (region pages and guides), FAQPage (FAQ and region pages), Article (guides).
+- Markup that repeats page copy (FAQ answers, article headlines) renders only once the page is out of draft, so a search result never shows a "To be confirmed" marker. Breadcrumbs and Organization hold no facts and render now.
+- Next step once pages leave draft: check a few URLs in Google's Rich Results Test.
+
+### Support email and social links (2026-12-04)
+
+- `support.email` is filled (owner's address). It links in the footer and on Contact; an email fact inside copy now renders as a mailto link.
+- `SOCIAL` in facts.ts holds the profile URLs. The footer shows a "Follow" list and the Organization markup lists them as `sameAs`, only for networks with a URL. All empty for now: the owner will send the real links.

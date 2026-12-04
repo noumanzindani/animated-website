@@ -31,6 +31,8 @@ import { images } from "../src/data/images";
 import { storeLinks } from "../src/lib/stores";
 import { REGIONS, faqItem, regionPath } from "../src/data/regions";
 import { pageStatus } from "../src/lib/page-status";
+import { breadcrumbs, faqPage, jsonLdString, organization } from "../src/lib/structured-data";
+import { socialLinks } from "../src/lib/social";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -279,4 +281,39 @@ test.describe("region pages", () => {
       for (const ref of r.faq)
         for (const locale of ["en", "ar"] as const) expect(faqItem(getPageCopy(locale), ref)?.q, `${locale} ${ref}`).toBeTruthy();
   });
+});
+
+test.describe("structured data", () => {
+  test("breadcrumbs: Home first, numbered, absolute URLs in the page's language", () => {
+    const b = breadcrumbs("ar", [["أين نرسل", "/where-we-send"], ["المملكة المتحدة", "/send-money-to-sudan-from-uk"]]);
+    const items = b.itemListElement as { position: number; name: string; item: string }[];
+    expect(items.map((i) => i.position)).toEqual([1, 2, 3]);
+    expect(items[0].item).toMatch(/^https?:\/\/[^/]+\/ar$/);
+    expect(items[2].item).toMatch(/\/ar\/send-money-to-sudan-from-uk$/);
+  });
+
+  test("FAQ markup: every question once facts are in, answers in plain text with no markers", () => {
+    for (const locale of ["en", "ar"] as const) {
+      const items = Object.values(getPageCopy(locale).faq.groups).flatMap((g) => Object.values(g.items) as { q: string; a: never }[]);
+      const filled = faqPage(locale, items, ctx(allFilled(), OPEN, locale));
+      const qs = filled.mainEntity as { name: string; acceptedAnswer: { text: string } }[];
+      expect(qs).toHaveLength(items.length);
+      for (const q of qs) expect(q.acceptedAnswer.text, q.name).not.toMatch(/To be confirmed|قيد التأكيد|^\s*$/);
+      // With today's facts an answer that is only a marker is left out, never published empty.
+      for (const q of faqPage(locale, items, ctx(facts, PRE, locale)).mainEntity as typeof qs) expect(q.acceptedAnswer.text.trim()).not.toBe("");
+    }
+  });
+
+  test("the JSON is safe inside a script element", () => {
+    expect(jsonLdString({ x: "</script><b>" })).not.toContain("<");
+  });
+});
+
+test("social links: only the profiles that are set, also in the search markup", () => {
+  const none = { instagram: null, facebook: null, x: null, tiktok: null, linkedin: null, youtube: null } as const;
+  expect(socialLinks(none)).toEqual([]);
+  expect(organization(none)).not.toHaveProperty("sameAs");
+  const some = { ...none, x: "https://x.com/example", instagram: "https://instagram.com/example" } as const;
+  expect(socialLinks(some).map((l) => l.network)).toEqual(["instagram", "x"]);
+  expect(organization(some).sameAs).toEqual(["https://instagram.com/example", "https://x.com/example"]);
 });

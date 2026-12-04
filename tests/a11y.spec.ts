@@ -5,6 +5,8 @@ test.beforeEach(async ({ page }) => skipIntro(page));
 
 test("axe: no violations on any page (reduced motion)", async ({ browser, baseURL }, info) => {
   test.skip(info.project.name !== "chrome" && info.project.name !== "phone-chrome", "axe results are engine-independent");
+  // One test walks every page, so its budget grows with the route list.
+  test.setTimeout(8_000 * (ROUTES.length + 1));
   const context = await browser.newContext({ reducedMotion: "reduce", baseURL, viewport: page_viewport(info.project.name) });
   const page = await context.newPage();
   for (const route of [...ROUTES, "/does-not-exist"]) {
