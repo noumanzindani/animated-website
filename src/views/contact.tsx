@@ -52,7 +52,7 @@ export function ContactView({ locale }: { locale: Locale }) {
             width={photo.width}
             height={photo.height}
             sizes="(min-width: 1024px) 24rem, 100vw"
-            className="mb-10 h-auto w-full max-w-sm rounded-sm"
+            className="mb-10 h-auto w-full max-w-sm rounded-media"
           />
           <h2 id="contact-reach-title" className="font-display text-display-sm">
             <Accent parts={t.reach.title} />

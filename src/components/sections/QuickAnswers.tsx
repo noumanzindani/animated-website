@@ -22,7 +22,12 @@ export function QuickAnswers({ locale }: { locale: Locale }) {
         </div>
         <Reveal stagger className="border-t border-line lg:col-span-7 lg:col-start-6">
           {t.items.map((item) => (
-            <div key={item.q} data-reveal-item className="border-b border-line py-8">
+            <div key={item.q} data-reveal-item className="group relative border-b border-line py-8 ps-0 transition-[padding] duration-(--duration-base) ease-(--ease-out-expo) hover:ps-6">
+              {/* Accent bar slides in from the start side on hover. */}
+              <span
+                aria-hidden
+                className="absolute inset-y-8 start-0 w-1 origin-top scale-y-0 rounded-full bg-highlight transition-transform duration-(--duration-base) ease-(--ease-out-expo) group-hover:scale-y-100"
+              />
               <h3 className="font-display text-xl sm:text-2xl">{item.q}</h3>
               <p className="mt-3 max-w-[42rem] text-lg leading-8 text-subtle text-pretty">
                 <RichText value={item.a} locale={locale} />

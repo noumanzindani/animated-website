@@ -25,7 +25,7 @@ export function DraftNotice({
     <p
       data-draft
       className={cn(
-        "mb-10 flex max-w-3xl items-start gap-3 rounded-sm border border-dashed border-subtle px-4 py-3 text-sm leading-relaxed text-foreground",
+        "mb-10 flex max-w-3xl items-start gap-3 rounded-card border border-dashed border-subtle px-4 py-3 text-sm leading-relaxed text-foreground",
         className,
       )}
     >

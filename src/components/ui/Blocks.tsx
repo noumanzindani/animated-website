@@ -27,13 +27,13 @@ export function Blocks({
       {out.map((block, i) => {
         if ("p" in block)
           return (
-            <p key={i}>
+            <p key={i} data-reveal-item>
               <Inline out={block.p} locale={locale} />
             </p>
           );
         if ("ul" in block)
           return (
-            <ul key={i} className="list-disc space-y-2 ps-6 marker:text-accent">
+            <ul key={i} data-reveal-item className="list-disc space-y-2 ps-6 marker:text-accent">
               {block.ul.map((item, j) => (
                 <li key={j}>
                   <Inline out={item} locale={locale} />
@@ -43,7 +43,7 @@ export function Blocks({
           );
         if ("ol" in block)
           return (
-            <ol key={i} className="list-decimal space-y-2 ps-6 marker:font-display marker:text-accent">
+            <ol key={i} data-reveal-item className="list-decimal space-y-2 ps-6 marker:font-display marker:text-accent">
               {block.ol.map((item, j) => (
                 <li key={j}>
                   <Inline out={item} locale={locale} />
@@ -53,12 +53,12 @@ export function Blocks({
           );
         if ("h" in block)
           return (
-            <H key={i} id={block.id} className="pt-6 font-display text-xl leading-snug text-foreground sm:text-2xl">
+            <H key={i} id={block.id} data-reveal-item className="pt-6 font-display text-xl leading-snug text-foreground sm:text-2xl">
               <Inline out={block.h} locale={locale} />
             </H>
           );
         return (
-          <p key={i}>
+          <p key={i} data-reveal-item>
             <AnimatedLink href={localePath(locale, block.link)} className="text-foreground">
               <Inline out={block.text} locale={locale} />
             </AnimatedLink>

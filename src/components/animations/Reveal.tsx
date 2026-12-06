@@ -25,7 +25,9 @@ export function Reveal({ children, as: Tag = "div", className, stagger = false, 
 
   useGsap(
     ({ gsap, scope }) => {
-      const targets = stagger ? scope.querySelectorAll("[data-reveal-item]") : scope;
+      const items = stagger ? scope.querySelectorAll("[data-reveal-item]") : null;
+      // No marked items (e.g. arbitrary children): reveal the block as one.
+      const targets = items?.length ? items : scope;
       gsap.from(targets, {
         // opacity, not autoAlpha: visibility:hidden would drop not-yet-revealed
         // content from the accessibility tree for screen-reader users reading ahead.

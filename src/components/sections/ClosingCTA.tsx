@@ -46,7 +46,7 @@ export function ClosingCTA({
       <div
         id="begin"
         data-theme="dark"
-        className="relative isolate mx-auto max-w-site overflow-hidden rounded-[2rem] bg-background py-24 text-foreground sm:py-32"
+        className="relative isolate mx-auto max-w-site overflow-hidden rounded-media bg-background py-24 text-foreground sm:py-32"
       >
         <div aria-hidden className="absolute inset-0 -z-10">
           <Parallax className="size-full" speed={18}>
@@ -54,6 +54,11 @@ export function ClosingCTA({
           </Parallax>
         </div>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-navy via-navy/40 to-navy" />
+        {/* Slow brand-colour glow wandering behind the copy. */}
+        <div
+          aria-hidden
+          className="glow-drift absolute -inset-1/4 -z-10 bg-[radial-gradient(circle_at_30%_30%,rgb(0_191_166/0.28),transparent_45%),radial-gradient(circle_at_75%_70%,rgb(166_232_91/0.18),transparent_45%)]"
+        />
         <Container className="flex flex-col items-center text-center">
           <Reveal y={16}>
             <Eyebrow>{t.eyebrow}</Eyebrow>

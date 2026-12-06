@@ -11,7 +11,7 @@ export function PageFigure({ image, eager = false, className }: { image: ImageAs
   return (
     <Container className={className}>
       <figure className="lg:ms-[16.666%] lg:w-2/3">
-        <ImageReveal className="aspect-[16/9] rounded-sm">
+        <ImageReveal className="aspect-[16/9] rounded-media">
           <Image
             src={image.src}
             alt={image.alt}

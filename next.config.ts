@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Self-contained server in .next/standalone (server.js + only the runtime
+  // node_modules it needs), for cPanel "Setup Node.js App". See docs/DEPLOY.md.
+  output: "standalone",
   experimental: {
     agentFeedback: true,
     // Two root layouts (English, Arabic) and no app/layout.tsx: unmatched URLs

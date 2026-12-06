@@ -49,6 +49,17 @@ export const en = {
       newTab: "(opens in a new tab)",
       names: { instagram: "Instagram", facebook: "Facebook", x: "X", tiktok: "TikTok", linkedin: "LinkedIn", youtube: "YouTube" },
     },
+    /** Hero slideshow controls (HeroSlides). Slide names read "1 of 3". */
+    slider: {
+      label: "How Fastrans works",
+      pause: "Pause slideshow",
+      play: "Play slideshow",
+      prev: "Previous slide",
+      next: "Next slide",
+      show: "Show slide",
+      of: "of",
+    },
+    backToTop: "Back to top",
     contents: "On this page",
     lastUpdated: "Last updated",
     lastChecked: "Last checked",

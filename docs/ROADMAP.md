@@ -171,3 +171,29 @@ The sample figures, quotes, stories and articles are gone. The pages follow `con
 
 - `support.email` is filled (owner's address). It links in the footer and on Contact; an email fact inside copy now renders as a mailto link.
 - `SOCIAL` in facts.ts holds the profile URLs. The footer shows a "Follow" list and the Organization markup lists them as `sameAs`, only for networks with a URL. All empty for now: the owner will send the real links.
+
+### Hero slider, ticker and animated footer (2026-12-04)
+
+- **Hero slider** (`HeroSlides`, `useSlider`): the hero frame walks through the three steps from the home copy, each on its own photo (`heroSender`, `homeFamily`, `sendNileDusk`). The headline stays fixed. Autoplay every 6s after the intro, with a Pause/Play button, Previous/Next, segment indicators that fill over time, swipe and arrow keys. In Arabic the wipe, arrows, swipes and keys follow the reading direction. Slide 1 is still the preloaded LCP image and the only one the preloader waits for. Reduced motion: no autoplay, instant changes. No JS: slide 1 shows.
+- **Ticker** under the hero: the tagline and the three Trust titles on a loop, faster while scrolling and reversing on scroll up (desktop). Decorative repetition, so `aria-hidden`.
+- **Footer**: the rule draws in, the tagline rises, the columns stagger, and the emblem and wordmark assemble as the page ends (scrubbed on desktop). New: a primary call to action at the top and "Back to top" (focuses `main`).
+- New dictionary keys: `common.slider`, `common.backToTop` (Arabic drafted, pending native review like the rest).
+- Not ported from the earlier master-based work: the testimonials slider. This branch has no quotes (content rules), so there is nothing to show.
+- Tests: `tests/slider.spec.ts` (English and RTL), `tests/footer.spec.ts`; the reduced-motion intro check ignores inactive slides.
+
+### Finance-style redesign: full-screen hero, card sliders, rounded media (2026-12-04)
+
+- **Hero** is now a full-screen slider: full-bleed photos under a navy scrim, each slowly zooming; the `h1` stays while the line under it changes per slide (existing copy: hero lead, Who it is for, Trust); the transfer card and the app screen float on the end side and lean toward the pointer; a numbered slide bar fills over 7s. It does not pause on mouse hover (the pointer is always over a full-screen hero), only on focus, Pause, off-screen and reduced motion.
+- **Card sliders** (`CardSlider`): How it works (three photo cards) and the Journal guides. Native scroll-snap, autoplay every 5s, counter, progress, Previous/Next, mirrored in Arabic; the track is focusable for keyboard users.
+- A regions slider was tried and removed: the footer's "Send from" list (already on `feature/content-pages`) covers it.
+- **Every section animated:** copy blocks stagger in one by one, About gets a floating label chip, Questions rows get a hover accent bar, the closing CTA and footer brand card get a drifting brand glow.
+- **Rounded media everywhere:** `rounded-media` / `rounded-card` tokens on every photo frame, card and panel.
+- **Footer:** tagline with language switch and Back to top, a rounded brand card (logo, description, email, store badges, social), Explore / Send from / Legal columns, the assembling lockup.
+- **Photos still needed:** finance/business stock photos could not be downloaded from this machine (blocked), so the sliders reuse the owner's and existing Unsplash photos. New photos drop in through `src/data/images.ts` (plus `ar.ts` alts and `CREDITS.md`).
+- **Reduced motion:** with Windows "Animation effects" off, browsers ask sites to reduce motion and every animation here stands still by design.
+
+### Sliders keep running (2026-12-04)
+
+- **Owner's decision:** the hero slider, the card sliders and the band under the hero keep running even when the visitor's system asks for reduced motion (Windows "Show animations" off). Slides then change without transition animations; reveals, zooms and glows still stand still. The Pause buttons stop any slider (WCAG 2.2.2). The exemptions are marked in `globals.css` and `useSlider`.
+- **Autoplay no longer stops by accident:** it used to pause whenever focus was inside a slider, so one mouse click on Next or a slide number stopped it until you clicked elsewhere. It now pauses only for keyboard focus. Hover pause is off by default.
+- Band under the hero: twice as fast (18s per loop), larger logos.

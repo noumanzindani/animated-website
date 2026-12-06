@@ -20,7 +20,7 @@ for (const [w, h] of [
   [1366, 650],
   [1024, 700],
 ]) {
-  test(`hero fits a ${w}x${h} window: buttons in view, headline clear of the photo`, async ({ page }, info) => {
+  test(`hero fits a ${w}x${h} window: buttons in view, headline clear of the floating cards`, async ({ page }, info) => {
     test.skip(isPhone(info), "desktop layout");
     await page.setViewportSize({ width: w, height: h });
     for (const route of ["/", "/ar"]) {
@@ -28,14 +28,14 @@ for (const [w, h] of [
       await settle(page);
       const r = await page.evaluate(() => {
         const title = document.getElementById("hero-title")!.getBoundingClientRect();
-        const frame = document.querySelector("[data-hero-frame]")!.getBoundingClientRect();
+        const card = document.querySelector("[data-hero-card]")!.getBoundingClientRect();
         const buttons = [...document.querySelectorAll("#main a[class*='h-14']")].slice(0, 2).map((a) => a.getBoundingClientRect().bottom);
         const rtl = document.documentElement.dir === "rtl";
-        return { overlap: rtl ? frame.right - title.left : title.right - frame.left, bottom: Math.max(...buttons), ih: innerHeight };
+        return { overlap: rtl ? card.right - title.left : title.right - card.left, bottom: Math.max(...buttons), ih: innerHeight };
       });
       expect(r.bottom, `${route}: hero buttons below the fold`).toBeLessThanOrEqual(r.ih);
-      // The headline may overlap the photo a little (editorial layering), never run across it.
-      expect(r.overlap, `${route}: headline runs over the photo`).toBeLessThan(120);
+      // The photo is a full-bleed background now; the headline must stay clear of the floating card.
+      expect(r.overlap, `${route}: headline runs into the floating card`).toBeLessThanOrEqual(0);
     }
   });
 }

@@ -40,7 +40,9 @@ export function CopySection({
             title={typeof title === "string" ? title : <Accent parts={title} />}
           />
         </div>
-        <Reveal className="lg:col-span-7 xl:col-span-6 xl:col-start-7">{children}</Reveal>
+        <Reveal stagger className="lg:col-span-7 xl:col-span-6 xl:col-start-7">
+          {children}
+        </Reveal>
       </Container>
     </Section>
   );

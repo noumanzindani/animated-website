@@ -9,7 +9,7 @@ import { duration, ease, stagger } from "@/lib/animations";
  * Hero choreography. Renders the hero <section>; its children stay server
  * components and opt in with data attributes:
  * - [data-hero-eyebrow], [data-hero-title] (split into words), [data-hero-frame]
- *   (image box: clip-path wipe; its img settles from a zoom), [data-hero-card],
+ *   (slider frame: clip-path wipe; the active slide's img settles from a zoom), [data-hero-card],
  *   [data-hero-fade] (copy, CTAs, scroll cue; staggered).
  * - [data-hero-drift] / [data-hero-title]: desktop scroll parallax.
  *
@@ -33,7 +33,7 @@ export function HeroMotion({ children, ...props }: React.ComponentProps<"section
         .from(q("[data-hero-eyebrow]"), { yPercent: 100, opacity: 0, duration: duration.base }, 0)
         .from(split?.words ?? [], { yPercent: 115, duration: duration.slow, stagger: 0.07 }, 0.05)
         .from(q("[data-hero-frame]"), { clipPath: "inset(100% 0% 0% 0%)", duration: duration.slow, ease: ease.inOut }, 0.15)
-        .from(q("[data-hero-frame] img"), { scale: 1.25, duration: duration.slow * 1.6 }, 0.15)
+        .from(q("[data-hero-frame] [data-active] img"), { scale: 1.25, duration: duration.slow * 1.6 }, 0.15)
         .from(q("[data-hero-card]"), { y: 60, rotate: -4, opacity: 0, duration: duration.slow }, 0.75)
         .from(q("[data-hero-fade]"), { y: 28, opacity: 0, duration: duration.base, stagger: stagger.items }, 0.6);
     },

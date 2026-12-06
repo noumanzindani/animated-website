@@ -23,7 +23,7 @@ export function Approach({ locale, index = "05" }: { locale: Locale; index?: str
     <Section id="home-trust" tone="dark" aria-labelledby="home-trust-title">
       <Container className="grid gap-16 lg:grid-cols-12">
         <figure className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-          <ImageReveal className="aspect-[3/4] rounded-sm lg:aspect-[4/5] lg:max-h-[calc(100svh-9rem)]">
+          <ImageReveal className="aspect-[3/4] rounded-media lg:aspect-[4/5] lg:max-h-[calc(100svh-9rem)]">
             <Image src={images.trustArcade.src} alt={images.trustArcade.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
           </ImageReveal>
         </figure>

@@ -37,6 +37,8 @@ test.describe("first-load intro", () => {
     const hidden = await page.evaluate(
       () =>
         [...document.querySelectorAll("main h1, main h2, main p")].filter((e) => {
+          // Slider slides other than the current one are hidden by design, not by motion.
+          if (e.closest('[aria-roledescription="slide"]:not([data-active])')) return false;
           const cs = getComputedStyle(e);
           return cs.visibility === "hidden" || cs.opacity === "0";
         }).length,

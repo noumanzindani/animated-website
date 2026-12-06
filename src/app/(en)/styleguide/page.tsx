@@ -13,6 +13,7 @@ import { ImageReveal } from "@/components/animations/ImageReveal";
 import { Parallax } from "@/components/animations/Parallax";
 import { CountUp } from "@/components/animations/CountUp";
 import { MagneticButton } from "@/components/animations/MagneticButton";
+import { Marquee } from "@/components/animations/Marquee";
 import { Emblem, Logo } from "@/components/ui/Logo";
 import { images } from "@/data/images";
 
@@ -126,10 +127,10 @@ function MotionLab() {
         ))}
       </Reveal>
       <div className="grid gap-10 md:grid-cols-2">
-        <ImageReveal className="aspect-[4/5] rounded-sm">
+        <ImageReveal className="aspect-[4/5] rounded-media">
           <Image src={images.aboutNileBoat.src} alt={images.aboutNileBoat.alt} fill sizes="50vw" className="object-cover" />
         </ImageReveal>
-        <Parallax className="aspect-[4/5] rounded-sm" speed={14}>
+        <Parallax className="aspect-[4/5] rounded-media" speed={14}>
           <Image src={images.trustArcade.src} alt={images.trustArcade.alt} fill sizes="50vw" className="object-cover" />
         </Parallax>
       </div>
@@ -140,6 +141,13 @@ function MotionLab() {
       <MagneticButton>
         <ButtonLink href="#">Magnetic button</ButtonLink>
       </MagneticButton>
+      <Marquee className="font-display text-display-sm" seconds={20}>
+        {["Marquee", "scroll to speed up", "reverses on scroll up"].map((t) => (
+          <span key={t} className="mx-8 whitespace-nowrap">
+            {t}
+          </span>
+        ))}
+      </Marquee>
     </Container>
   );
 }

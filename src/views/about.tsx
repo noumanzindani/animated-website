@@ -35,7 +35,7 @@ export function AboutView({ locale }: { locale: Locale }) {
     >
       <section id="about-why" aria-labelledby="about-why-title">
         <Container className="grid gap-16 lg:grid-cols-12">
-          <figure className="relative aspect-[4/5] overflow-hidden rounded-sm lg:col-span-5">
+          <figure className="relative aspect-[4/5] overflow-hidden rounded-media lg:col-span-5">
             <Image
               src={images.aboutNileBoat.src}
               alt={images.aboutNileBoat.alt}

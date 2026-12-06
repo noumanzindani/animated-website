@@ -33,8 +33,8 @@ export function About({ locale }: { locale: Locale }) {
             </AnimatedLink>
           </Reveal>
         </div>
-        <figure className="lg:col-span-6 lg:col-start-7">
-          <ImageReveal direction="left" className="aspect-[5/4] rounded-sm">
+        <figure className="relative lg:col-span-6 lg:col-start-7">
+          <ImageReveal direction="left" className="aspect-[5/4] rounded-media">
             <Parallax className="size-full" speed={12}>
               <Image
                 src={images.homeFamily.src}
@@ -46,6 +46,13 @@ export function About({ locale }: { locale: Locale }) {
               />
             </Parallax>
           </ImageReveal>
+          {/* Floating label chip over the photo's lower start corner. */}
+          <Reveal y={24} delay={0.6} className="absolute -bottom-5 start-5 sm:start-8">
+            <p className="float-bob flex items-center gap-3 rounded-full bg-navy px-5 py-3 text-sm text-mist shadow-xl shadow-navy/25">
+              <span aria-hidden className="size-2 rounded-full bg-lime" />
+              {t.eyebrow}
+            </p>
+          </Reveal>
         </figure>
       </Container>
     </Section>

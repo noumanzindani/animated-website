@@ -49,6 +49,10 @@
   --spacing-section: clamp(6rem, 4rem + 9vw, 14rem);
   --container-site: 100rem; /* 1600px */
 
+  /* Corner radius for every photo frame, card and panel (rounded-media / rounded-card). */
+  --radius-media: 1.75rem;
+  --radius-card: 1.25rem;
+
   /* Motion (mirrors src/lib/animations.ts for CSS-only transitions) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
@@ -242,6 +246,88 @@ html[data-intro="play"] [data-preloader] {
   }
 }
 
+/* Slider indicator: the active segment fills while autoplay runs (HeroSlides slide bar, .slider-fill). */
+@keyframes slider-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Ambient motion, motion-safe only (the global reduced-motion rule stops them too):
+   - .float-bob: floating cards drift up and down (hero);
+   - .glow-drift: soft brand-colour glow wanders behind panels (CTA, footer);
+   - .ken-burns: the active photo slowly zooms (hero, card sliders). */
+@media (prefers-reduced-motion: no-preference) {
+  .float-bob {
+    animation: float-bob 6s var(--ease-in-out-quart) infinite alternate;
+  }
+  .glow-drift {
+    animation: glow-drift 14s ease-in-out infinite alternate;
+  }
+  .ken-burns {
+    animation: ken-burns 9s linear both;
+  }
+}
+@keyframes float-bob {
+  to {
+    translate: 0 -14px;
+  }
+}
+@keyframes glow-drift {
+  0% {
+    translate: -8% -6%;
+    scale: 1;
+  }
+  100% {
+    translate: 10% 8%;
+    scale: 1.2;
+  }
+}
+@keyframes ken-burns {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.08;
+  }
+}
+
+/* Card slider track (CardSlider.tsx): native scroll-snap, no visible scrollbar. */
+.card-track {
+  scrollbar-width: none;
+}
+.card-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ticker band (Marquee.tsx): the track holds two copies, so shifting it by
+   half loops seamlessly. In RTL the copies sit leftwards, so it shifts the
+   other way. It runs under reduced motion too (owner's decision, 2026-12-04;
+   see the exemption in the reduced-motion block below); hovering pauses it.
+   JS may change its playbackRate with scroll velocity (motion-safe only). */
+.marquee-track {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+[dir="rtl"] .marquee-track {
+  animation-name: marquee-rtl;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+
 /* ── Route transitions (React <ViewTransition>, see PageTransition.tsx) ──
    Outgoing page dims and sinks; incoming page wipes up over it. */
 ::view-transition {
@@ -308,6 +394,16 @@ html[data-intro="play"] [data-preloader] {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+  /* Exemptions (owner's decision, 2026-12-04): the ticker keeps looping and
+     slider indicators keep filling over their interval, so the sliders read
+     as running. Everything else above still stands still. */
+  .marquee-track {
+    animation-duration: var(--marquee-duration, 40s) !important;
+    animation-iteration-count: infinite !important;
+  }
+  .slider-fill {
+    animation-duration: var(--interval) !important;
   }
 }
 

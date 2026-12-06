@@ -75,7 +75,7 @@ export function HowItWorksView({ locale }: { locale: Locale }) {
           </div>
           {/* The real app screen (owner's; unconfirmed services and personal details blurred). */}
           <div className="lg:col-span-4 lg:col-start-9">
-            <figure className="overflow-hidden rounded-[2rem] bg-navy px-6 pt-10 lg:sticky lg:top-28">
+            <figure className="overflow-hidden rounded-media bg-navy px-6 pt-10 lg:sticky lg:top-28">
               <StoreBadges locale={locale} className="mb-8 justify-center" />
               <Image
                 src={app.src}
