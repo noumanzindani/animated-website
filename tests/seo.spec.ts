@@ -4,6 +4,18 @@ import { AR_ROUTES, ROUTES } from "./helpers";
 // Server output only: engine-independent, so run once.
 test.beforeEach(({}, info) => test.skip(info.project.name !== "chrome", "server output; checked once"));
 
+test("every response carries the security headers", async ({ request }) => {
+  for (const path of ["/", "/ar", "/contact", "/sitemap.xml", "/og.png"]) {
+    const h = (await request.get(path)).headers();
+    expect(h["strict-transport-security"], path).toContain("max-age=");
+    expect(h["x-content-type-options"], path).toBe("nosniff");
+    expect(h["x-frame-options"], path).toBe("SAMEORIGIN");
+    expect(h["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
+    expect(h["content-security-policy"], path).toContain("frame-ancestors 'self'");
+    expect(h["x-powered-by"], path).toBeUndefined();
+  }
+});
+
 test("robots.txt advertises the sitemap only when it lists something", async ({ request }) => {
   const body = await (await request.get("/robots.txt")).text();
   const xml = await (await request.get("/sitemap.xml")).text();

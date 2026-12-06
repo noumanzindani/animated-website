@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run test:e2e`: production build, then the Playwright suite in `tests/` (chrome, webkit, firefox, phone-chrome, phone-webkit). Run one test with `npx playwright test tests/menu.spec.ts --project=phone-webkit` against an already-running `npm run start`. The first time on a machine, run `npx playwright install webkit firefox`.
 - `npx playwright test -c playwright.unit.config.ts`: only `tests/content.spec.ts` (marker rules, launch states, draft status, image checks). No browser or server, takes seconds. Run it after touching `facts.ts`, page copy or images.
 
-`SITE_URL` (no trailing slash) sets canonical URLs, the sitemap and robots. Without it they use `https://fastrans.example`. The build is `output: "standalone"` for cPanel/Passenger hosting (`docs/DEPLOY.md`). `docs/ROADMAP.md` lists what's left before launch.
+`SITE_URL` (no trailing slash) sets canonical URLs, the sitemap and robots. Without it they use `https://fastrans.example`. The site is live at https://fastransfs.com on a Hostinger Node.js Web App that builds and deploys every push to `master` (`docs/DEPLOY.md`). Security headers are set in `next.config.ts` `headers()`. `docs/ROADMAP.md` lists what's left before launch.
 
 Tests run against the production build on purpose: dev Strict Mode double-runs effects, which changes motion timing. Run the suite after any change to motion, scroll or layout code.
 

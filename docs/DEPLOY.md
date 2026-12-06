@@ -1,78 +1,64 @@
-# Deploying to cPanel shared hosting ("Setup Node.js App")
+# Deploying to Hostinger (Node.js Web App, GitHub auto-deploy)
 
-The site runs as a small Node.js server (Next.js `output: "standalone"`). cPanel's
-**Setup Node.js App** (Phusion Passenger) starts it and serves it on the domain.
-Node.js **20.9 or newer** is required (Next.js 16).
+The live site is https://fastransfs.com, hosted as a **Node.js Web App** on Hostinger's
+Business Web Hosting plan. Hostinger pulls the GitHub repository, builds it on its own
+servers and runs the Next.js server. Every push to `master` deploys automatically.
 
-## 1. Build the package (on the developer machine)
+## How it is set up
 
-```bash
-npm ci
-SITE_URL=https://fastransfs.com npm run build     # the domain is baked into canonical URLs, share cards, sitemap
-```
+hPanel → **Websites** → **Add website** → **Node.js Web App** → import from GitHub, with
+these build settings:
 
-Then assemble one folder, `fastrans-app/`:
-
-| Copy from | To |
+| Setting | Value |
 |---|---|
-| `.next/standalone/*` | `fastrans-app/` (contains `server.js`, `package.json`, a trimmed `node_modules`) |
-| `.next/static` | `fastrans-app/.next/static` |
-| `public` | `fastrans-app/public` |
+| Repository | `noumanzindani/animated-website` |
+| Branch | `master` |
+| Framework | Next.js |
+| Node.js version | **22.x** (Next.js 16 needs 20.9 or newer) |
+| Domain | `fastransfs.com` |
+| Environment variable | `SITE_URL` = `https://fastransfs.com` (no trailing slash) |
 
-**Image library for Linux.** The build machine is Windows, so `node_modules/@img` only holds
-`sharp-win32-x64`. Install the Linux binaries in a scratch folder and copy them in, then
-remove the Windows one:
+`SITE_URL` is read **at build time**: it is baked into canonical URLs, language alternates,
+share cards, the sitemap and robots.txt. If it is missing, they point at
+`https://fastrans.example`. After changing it, redeploy.
 
-```bash
-npm install --os=linux --cpu=x64 --libc=glibc sharp@<version in node_modules/sharp>
-# copy node_modules/@img/sharp-linux-x64 and sharp-libvips-linux-x64 into fastrans-app/node_modules/@img/
-```
+SSL comes from Hostinger and is on for both `fastransfs.com` and `www.fastransfs.com`.
 
-Zip the *contents* of `fastrans-app/` with forward-slash paths (Windows: `tar -a -cf fastrans-app.zip -C fastrans-app server.js package.json .next node_modules public src`).
-PowerShell's `Compress-Archive` writes backslashes, which Linux extracts as odd file names.
+## Update the site
 
-Check before uploading: `PORT=3100 node server.js` inside the folder, then open the pages.
-
-## 2. Upload and start (cPanel)
-
-1. **File Manager** → home folder (not `public_html`) → **+ Folder** `fastrans-app` → open it →
-   **Upload** `fastrans-app.zip` → right-click → **Extract** → delete the zip.
-   Make sure **Settings → Show Hidden Files** is on, and check that `.next` is there.
-2. **Setup Node.js App** → **Create Application**:
-   - Node.js version: **22.x** (or the newest 20.x/22.x offered, at least 20.9)
-   - Application mode: **Production**
-   - Application root: `fastrans-app`
-   - Application URL: `fastransfs.com` (leave the path empty)
-   - Application startup file: `server.js`
-   - Environment variables: `SITE_URL` = `https://fastransfs.com`, `NODE_ENV` = `production`
-   - **Create**, then **Start App** (or **Restart**).
-3. **Do not click "Run NPM Install".** The package already contains exactly the
-   `node_modules` the server needs, including the Linux image library; npm install would
-   replace them with the full development list.
-4. The domain must point at this hosting account, with SSL on (**SSL/TLS Status → Run AutoSSL**).
-   cPanel writes an `.htaccess` into `public_html` that hands the domain to the Node app:
-   leave it there.
-
-## 3. Check it
-
-Open https://fastransfs.com, https://fastransfs.com/ar and https://fastransfs.com/contact.
-If you see an error page, read `fastrans-app/stderr.log` in File Manager.
-
-## Update later
-
-Build a new package (step 1), upload and extract it over `fastrans-app` (overwrite),
-then **Setup Node.js App → Restart**.
+1. Work on a branch, run `npm run build` and the tests locally (`npm run test:e2e`).
+2. Merge into `master` and push. Hostinger runs `npm install` and `npm run build`, then
+   restarts the app. It takes a few minutes. The build log is in hPanel, on the
+   website's deployment page; read it there if a deploy fails.
+3. Open https://fastransfs.com, `/ar` and `/contact` to check.
 
 ## Roll back
 
-Keep every zip you upload. To go back: extract the previous zip over `fastrans-app`
-and **Restart**. To take the site down entirely: **Setup Node.js App → Stop App**.
+Revert the bad commit on `master` and push (`git revert <commit>` then `git push`).
+Hostinger deploys the reverted code like any other push. Don't force-push `master`.
+
+## Things specific to this host
+
+- **Process limit during the build.** The shared plan caps how many processes an account
+  may run. Turbopack's default runs the Tailwind CSS loader in a pool of child processes,
+  which failed there with "node process exited before we could connect to it".
+  `next.config.ts` sets `experimental.turbopackPluginRuntimeStrategy: "workerThreads"`
+  to run it in threads instead. Keep it.
+- **Bot protection.** Hostinger's CDN answers automated browsers (Lighthouse, Playwright,
+  headless Chrome) with HTTP 403, so performance audits can't run against the live URL
+  from a script. Run Lighthouse against a local production build
+  (`npm run build && npm run start`) or use the browser's own DevTools on the live site.
+- **Security headers** (HSTS, nosniff, frame protection, referrer and permissions policy,
+  a CSP without script rules) are set in `next.config.ts` `headers()`, so they ship with
+  the app rather than the host. The CDN adds its own `upgrade-insecure-requests` CSP;
+  browsers apply both.
+- **Memory.** The server needs roughly 150–300 MB; the plan's limits are shared across
+  all sites on the account.
 
 ## Known limits
 
 - **The contact form does not send messages yet.** It validates and shows a confirmation,
   but no email or CRM provider is connected (`src/lib/contact-actions.ts`). Connect one
-  before relying on it.
+  before relying on it. Its API key will go in the same environment variables panel.
 - Every page is still a draft ("To be confirmed" markers), so all pages are `noindex` and
   the sitemap is empty until the facts in `src/data/facts.ts` are filled in.
-- Shared hosts limit memory per process; the server typically needs about 150–300 MB.

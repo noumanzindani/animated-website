@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // Self-contained server in .next/standalone (server.js + only the runtime
-  // node_modules it needs), for cPanel "Setup Node.js App". See docs/DEPLOY.md.
+  // node_modules it needs). Hosting: Hostinger Node.js Web App, see docs/DEPLOY.md.
   output: "standalone",
   experimental: {
     agentFeedback: true,
@@ -17,6 +17,33 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  poweredByHeader: false,
+  // Security headers on every response (pages, assets, sitemap, images).
+  // No script-src CSP: the intro script and JSON-LD are inline, and a nonce
+  // would make every page dynamic. These directives don't restrict scripts.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          // HTTPS only for two years. Not includeSubDomains or preload: those
+          // would bind every future subdomain and are hard to undo.
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
+          },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
