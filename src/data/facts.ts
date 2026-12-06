@@ -91,7 +91,10 @@ const fill = {
 
   // ── Sending side ─────────────────────────────────────────────────────
   /** One-line list of sending countries. */
-  "sending.countriesShort": null,
+  "sending.countriesShort": {
+    en: "You can send from the United States, the United Kingdom, Canada and Europe.",
+    ar: "يمكنك الإرسال من الولايات المتحدة والمملكة المتحدة وكندا وأوروبا.",
+  },
   /** Full list of sending countries, with US states and Canadian provinces. */
   "sending.countriesFull": null,
   /** United States: states, sending currency, payment methods, limits, licence statement. */
@@ -135,9 +138,19 @@ const fill = {
 
   // ── Sudan side ───────────────────────────────────────────────────────
   /** Each payout method you offer, with one line on how the recipient gets the money. */
-  "payout.methods": null,
+  "payout.methods": [
+    {
+      ul: [
+        { en: "Bank account: we pay into your recipient's bank account in Sudan.", ar: "حساب مصرفي: نصرف المبلغ في حساب المستلم المصرفي في السودان." },
+        { en: "Bankak: we pay into your recipient's Bankak account, ready to use in the app.", ar: "بنكك: نصرف المبلغ في حساب المستلم على بنكك، جاهزاً للاستخدام في التطبيق." },
+      ],
+    },
+  ],
   /** Short inline list of payout methods ("bank account, mobile banking app or cash pickup"). */
-  "payout.methodsShort": null,
+  "payout.methodsShort": {
+    en: "Your recipient can be paid into a bank account in Sudan or into their Bankak account.",
+    ar: "يمكن صرف المبلغ للمستلم في حساب مصرفي في السودان أو في حسابه على بنكك.",
+  },
   /** One short paragraph per payout method: what the recipient does, shows and needs, and any cost on their side. */
   "payout.methodsDetail": null,
   /** To a bank account: which banks, what details are needed, typical time. */
@@ -153,7 +166,10 @@ const fill = {
   /** The payout currency or currencies, and one sentence on how your rate is set. */
   "payout.currency": null,
   /** Other countries you can send to, if any. If none: "Today Fastrans sends to Sudan only. We will say here when that changes." */
-  "payout.otherCountries": null,
+  "payout.otherCountries": {
+    en: "Today Fastrans sends to Sudan only. We will say here when that changes.",
+    ar: "يرسل Fastrans اليوم إلى السودان فقط. وسنذكر ذلك هنا عندما يتغير.",
+  },
   /** The other countries, as an inline list (only if you send to any). */
   "payout.otherCountriesList": null,
   /** The account types you pay into (only if you do not offer cash pickup). */
@@ -199,9 +215,15 @@ const fill = {
 
   // ── Money ────────────────────────────────────────────────────────────
   /** Your fee structure in one sentence. */
-  "cost.fee": null,
+  "cost.fee": {
+    en: "Our fee is 2% of the amount you send.",
+    ar: "رسومنا 2% من المبلغ الذي ترسله.",
+  },
   /** Say plainly whether your exchange rate includes a margin. */
-  "cost.margin": null,
+  "cost.margin": {
+    en: "Our exchange rate includes a margin on top of the 2% fee. You see the rate and the exact amount your recipient gets before you pay.",
+    ar: "يتضمن سعر الصرف لدينا هامشاً إضافة إلى رسوم 2%. ترى سعر الصرف والمبلغ الدقيق الذي يحصل عليه المستلم قبل أن تدفع.",
+  },
   /** One sentence on how your rate is set, and whether it includes a margin. */
   "cost.rateBasis": null,
   /** How Fastrans sets its rate, in two or three plain sentences (rates guide). */
@@ -235,7 +257,10 @@ const fill = {
 
   // ── Support ──────────────────────────────────────────────────────────
   /** Support hours and languages, in one line. */
-  "support.hoursLanguages": null,
+  "support.hoursLanguages": {
+    en: "Every day, 08:00 to 02:00 Sudan time, in Arabic and English.",
+    ar: "كل يوم، من 08:00 إلى 02:00 بتوقيت السودان، بالعربية والإنجليزية.",
+  },
   /** Who answers support questions, and in which languages. */
   "support.who": null,
   /** Support channels (in-app chat, email, phone) with hours. */
@@ -301,23 +326,23 @@ const confirm = {
 
   // ── Decisions ────────────────────────────────────────────────────────
   /** We serve people living in the United States, the United Kingdom, Canada and Europe. */
-  "sending.regions": null,
+  "sending.regions": true,
   /** The contact form really delivers messages (so "we will write to you" is a promise we can keep). */
   "decision.contactDelivers": null,
   /** A native speaker has reviewed the Arabic. Until true, every /ar page stays hidden from search. */
   "arabic.reviewed": null,
   /** Fastrans pays into Bankak. false removes the Bankak guide everywhere. */
-  "decision.bankak": null,
+  "decision.bankak": true,
   /** Fastrans pays into bank accounts in Sudan. */
-  "decision.bankPayout": null,
+  "decision.bankPayout": true,
   /** Fastrans pays into mobile banking apps in Sudan. */
-  "decision.mobileAppPayout": null,
+  "decision.mobileAppPayout": true,
   /** Fastrans offers cash pickup in Sudan. */
   "decision.cashPickup": null,
   /** Business payments are supported. */
   "decision.business": null,
   /** Fastrans also sends to countries other than Sudan. */
-  "decision.otherCountries": null,
+  "decision.otherCountries": false,
   /** Fastrans sends to South Sudan. */
   "decision.southSudan": null,
   /** Recipients can be paid in US dollars. */

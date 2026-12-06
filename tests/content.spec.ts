@@ -126,16 +126,16 @@ test.describe("resolve: one rule per marker", () => {
   });
 
   test("[PRE-LAUNCH] picks one wording from LAUNCH; it is never a slot", () => {
-    const copy = rich`${launch({ pre: "Soon.", open: rich`Open in ${fact("sending.countriesShort")}.` })}`;
+    const copy = rich`${launch({ pre: "Soon.", open: rich`Open in ${fact("company.details")}.` })}`;
     expect(resolve(copy, ctx())).toEqual(["Soon."]);
-    expect(badges(resolve(copy, ctx(facts, OPEN)))).toEqual(["fill:sending.countriesShort"]);
+    expect(badges(resolve(copy, ctx(facts, OPEN)))).toEqual(["fill:company.details"]);
     expect([...openSlots(copy, ctx())]).toEqual([]);
-    expect([...openSlots(copy, ctx(facts, OPEN))]).toEqual(["fill:sending.countriesShort"]);
+    expect([...openSlots(copy, ctx(facts, OPEN))]).toEqual(["fill:company.details"]);
   });
 
   test("links and bold keep their slots", () => {
-    const copy = rich`${a("/faq", rich`See ${fact("cost.fee")}`)} ${b("now")}`;
-    expect(badges(resolve(copy, ctx()))).toEqual(["fill:cost.fee"]);
+    const copy = rich`${a("/faq", rich`See ${fact("company.legalName")}`)} ${b("now")}`;
+    expect(badges(resolve(copy, ctx()))).toEqual(["fill:company.legalName"]);
   });
 
   test("blocks: structured facts render as blocks; a conditional block shows only its marker while undecided", () => {
