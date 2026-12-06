@@ -33,7 +33,8 @@ const fieldClass =
 type FormText = Dictionary["form"];
 
 /** Strings arrive from the server page (only the form slice of the dictionary ships to the browser). */
-export function ContactForm({ locale, t, topics }: { locale: Locale; t: FormText; topics: ContactTopic[] }) {
+/** `delivers`: Brevo is configured, so messages really go out (src/lib/brevo.ts). */
+export function ContactForm({ locale, t, topics, delivers }: { locale: Locale; t: FormText; topics: ContactTopic[]; delivers: boolean }) {
   const [state, formAction, pending] = useActionState(submitContact, initialState);
   const {
     register,
@@ -49,10 +50,12 @@ export function ContactForm({ locale, t, topics }: { locale: Locale; t: FormText
 
   const serverErrors = state.status === "error" ? state.fieldErrors : {};
   // Without JS the form is re-rendered by the server after each submit: refill it.
-  const prev = state.status === "error" ? state.values : undefined;
+  const prev = state.status === "error" || state.status === "failed" ? state.values : undefined;
   const errorFor = (field: ContactField) => errors[field]?.message ?? serverErrors[field]?.[0];
 
-  if (state.status === "validated") return <SubmittedMessage t={t} />;
+  if (state.status === "validated") return <SubmittedMessage title={t.doneTitle} body={t.doneBody} />;
+  if (state.status === "sent")
+    return <SubmittedMessage title={t.sentTitle} body={[state.topic === "notify" ? t.sentNotify : t.sentBody]} />;
 
   // RHF passes the submit event; read the form from it (no ref needed).
   const onValid = (_values: ContactInput, event?: React.BaseSyntheticEvent) => {
@@ -131,13 +134,19 @@ export function ContactForm({ locale, t, topics }: { locale: Locale; t: FormText
         {errorFor("consent") && <ErrorText id="consent-error">{errorFor("consent")}</ErrorText>}
       </div>
 
+      {state.status === "failed" && (
+        <p role="alert" className="text-sm text-[#9b3b2f] [[data-theme=dark]_&]:text-[#e8a597]">
+          {t.failed}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center gap-6 border-t border-line pt-10">
         <button type="submit" disabled={pending} className={buttonClasses("solid", "disabled:opacity-60")}>
           {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : null}
           {pending ? t.pending : t.submit}
           {!pending && <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" aria-hidden />}
         </button>
-        <p className="text-xs text-subtle">{t.footnote}</p>
+        {!delivers && <p className="text-xs text-subtle">{t.footnote}</p>}
       </div>
     </form>
   );
@@ -176,7 +185,7 @@ function ErrorText({ id, children }: { id: string; children: React.ReactNode }) 
  * screen-reader users hear the result and the message scrolls into view (the
  * form it replaces is much taller).
  */
-function SubmittedMessage({ t }: { t: FormText }) {
+function SubmittedMessage({ title, body }: { title: string; body: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -184,10 +193,17 @@ function SubmittedMessage({ t }: { t: FormText }) {
   return (
     <div ref={ref} tabIndex={-1} role="status" className="scroll-mt-32 border-t border-line pt-10 focus:outline-none">
       <CircleCheck className="size-8 text-accent" strokeWidth={1.25} aria-hidden />
-      <p className="mt-6 font-display text-display-sm">{t.doneTitle}</p>
+      <p className="mt-6 font-display text-display-sm">{title}</p>
+      {/* One sentence, or [before, bold, after]. */}
       <p className="mt-4 max-w-md text-subtle">
-        {t.doneBody[0]} <strong className="text-foreground">{t.doneBody[1]}</strong>
-        {t.doneBody[2]}
+        {body[0]}
+        {body[1] && (
+          <>
+            {" "}
+            <strong className="text-foreground">{body[1]}</strong>
+            {body[2]}
+          </>
+        )}
       </p>
     </div>
   );

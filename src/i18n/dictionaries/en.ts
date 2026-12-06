@@ -130,6 +130,10 @@ export const en = {
     honeypot: "Company",
     doneTitle: "Your message looks good.",
     doneBody: ["The form is not connected to an inbox yet, so your message was checked but", "not sent", ". Nobody will receive it yet."],
+    sentTitle: "Thank you. Your message is on its way.",
+    sentBody: "We have received it and will reply to the email address you gave.",
+    sentNotify: "You are on the list. We will write to you once, when you can send from your country.",
+    failed: "Sorry, your message could not be sent. Please try again in a few minutes, or email us at the address on this page.",
     errors: {
       nameRequired: "Please enter your name.",
       nameTooLong: "Please keep your name under 100 characters.",

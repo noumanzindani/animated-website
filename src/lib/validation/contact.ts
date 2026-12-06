@@ -43,13 +43,15 @@ export function contactSchema(m: ContactErrors, topics: readonly ContactTopic[] 
 export type ContactInput = z.infer<ReturnType<typeof contactSchema>>;
 export type ContactField = keyof ContactInput;
 
+/** What was submitted, so a no-JS round trip can refill the form. */
+export type ContactValues = { name: string; email: string; topic: string; country: string; message: string; consent: boolean };
+
 export type ContactState =
   | { status: "idle" }
-  | {
-      status: "error";
-      fieldErrors: Partial<Record<ContactField, string[]>>;
-      /** What was submitted, so a no-JS round trip can refill the form. */
-      values: { name: string; email: string; topic: string; country: string; message: string; consent: boolean };
-    }
-  /** Validated on the server but NOT delivered: no provider configured yet. */
-  | { status: "validated" };
+  | { status: "error"; fieldErrors: Partial<Record<ContactField, string[]>>; values: ContactValues }
+  /** Validated on the server but NOT delivered: Brevo is not configured. */
+  | { status: "validated" }
+  /** Delivered: the team was emailed (and a sign-up joined the waiting list). */
+  | { status: "sent"; topic: ContactTopic }
+  /** Valid, but Brevo did not accept it. The form stays filled in to try again. */
+  | { status: "failed"; values: ContactValues };

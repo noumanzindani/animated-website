@@ -4,17 +4,19 @@ import { z } from "zod";
 import { contactSchema, type ContactState } from "@/lib/validation/contact";
 import { visibleTopics } from "@/lib/contact-topics";
 import { defaultLocale, getDictionary, isLocale } from "@/i18n";
+import { addToWaitlist, brevoConfig, sendContactEmail } from "@/lib/brevo";
 
 /**
  * Validates a contact submission on the server. Never trust client validation.
  *
- * TODO: deliver the message. No email or CRM provider is configured yet, so a
- * valid submission returns `validated` and the UI says plainly that it was
- * not sent. Add the provider call where marked below.
+ * Delivery goes through Brevo (src/lib/brevo.ts): the team gets an email, and
+ * "Tell me when it opens" sign-ups also join the waiting list. Until Brevo is
+ * configured, a valid submission returns `validated` and the UI says plainly
+ * that it was not sent.
  */
 export async function submitContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
   // Honeypot: real users never see or fill this field.
-  if (formData.get("company")) return { status: "validated" };
+  if (formData.get("company")) return brevoConfig() ? { status: "sent", topic: "other" } : { status: "validated" };
 
   const text = (key: string) => String(formData.get(key) ?? "").slice(0, 4000);
   const values = {
@@ -35,7 +37,27 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     return { status: "error", fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
-  // ── Delivery goes here (e.g. Resend, a CRM API). Use parsed.data. ──
+  const config = brevoConfig();
+  if (!config) return { status: "validated" };
 
-  return { status: "validated" };
+  // The team reads the email in English, whatever the page language.
+  const en = getDictionary("en").form;
+  const data = parsed.data;
+  const message = {
+    ...data,
+    topicLabel: en.topics[data.topic],
+    countryLabel: data.country ? en.countries[data.country] : "",
+    locale,
+  };
+  try {
+    await sendContactEmail(config, message);
+  } catch (error) {
+    console.error("Contact form: email not sent.", error);
+    return { status: "failed", values };
+  }
+  if (data.topic === "notify") {
+    // The team already has the email; a list failure is logged, not shown.
+    await addToWaitlist(config, message).catch((error) => console.error("Contact form: not added to the waiting list.", error));
+  }
+  return { status: "sent", topic: data.topic };
 }

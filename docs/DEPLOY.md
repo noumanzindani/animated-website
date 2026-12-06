@@ -55,10 +55,44 @@ Hostinger deploys the reverted code like any other push. Don't force-push `maste
 - **Memory.** The server needs roughly 150–300 MB; the plan's limits are shared across
   all sites on the account.
 
+## Contact form email (Brevo)
+
+The contact form sends through Brevo (`src/lib/brevo.ts`):
+- Every message is emailed to the team. The visitor's address is the reply-to.
+- "Tell me when it opens" sign-ups also join a Brevo list, with their page language and
+  country, so the single launch email can go out in English or Arabic, country by
+  country.
+
+Until the variables below are set, the form only validates and says plainly that nothing
+was sent.
+
+1. **Verify the domain.** In Brevo, go to **Senders, domains & dedicated IPs** →
+   **Domains**, add `fastransfs.com`, and add the DNS records Brevo shows (DKIM, DMARC)
+   in hPanel → **DNS**. Then add the sender `info@fastransfs.com` under **Senders**.
+2. **Create the waiting list.** Go to **Contacts** → **Lists**, create a list named
+   "Waiting list" and note its ID number.
+3. **Add the contact attributes.** Go to **Contacts** → **Settings** → **Contact
+   attributes** and add two text attributes, `LANGUAGE` and `COUNTRY`. Without them,
+   sign-ups are still added, but with the name only.
+4. **Create an API key.** Go to **SMTP & API** → **API keys** and create one.
+5. **Set the environment variables** in hPanel, then **redeploy**. The contact page reads
+   them at build time to decide whether to show the "not connected yet" note.
+
+   | Variable | Value |
+   |---|---|
+   | `BREVO_API_KEY` | the key from step 4 (secret: never commit it) |
+   | `BREVO_SENDER_EMAIL` | `info@fastransfs.com` (the verified sender) |
+   | `CONTACT_TO_EMAIL` | the inbox that receives messages (defaults to the sender) |
+   | `BREVO_WAITLIST_LIST_ID` | the list ID from step 2 |
+6. **Test the live form.** Send one message on `/contact` and one "Tell me when it opens".
+   Check that the email arrives and the contact appears in the list. Then set
+   `decision.contactDelivers` to `true` in `src/data/facts.ts`, so pages may promise
+   "we will write to you".
+
+If Brevo rejects a message, the visitor is told it was not sent and the form stays
+filled in. The error is written to the app's log in hPanel.
+
 ## Known limits
 
-- **The contact form does not send messages yet.** It validates and shows a confirmation,
-  but no email or CRM provider is connected (`src/lib/contact-actions.ts`). Connect one
-  before relying on it. Its API key will go in the same environment variables panel.
 - Every page is still a draft ("To be confirmed" markers), so all pages are `noindex` and
   the sitemap is empty until the facts in `src/data/facts.ts` are filled in.

@@ -15,6 +15,7 @@ import { ContactForm } from "@/components/forms/ContactForm";
 import { LAUNCH, facts } from "@/data/facts";
 import { byLaunch } from "@/lib/rich";
 import { visibleTopics } from "@/lib/contact-topics";
+import { brevoConfig } from "@/lib/brevo";
 import { getPageCopy } from "@/i18n/pages";
 import { getDictionary, localePath, type Locale } from "@/i18n";
 
@@ -42,7 +43,7 @@ export function ContactView({ locale }: { locale: Locale }) {
       <Container className="grid gap-20 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <SectionHeading id="contact-form-title" size="sm" title={<Accent parts={t.formTitle} />} className="mb-12" />
-          <ContactForm locale={locale} t={d.form} topics={visibleTopics()} />
+          <ContactForm locale={locale} t={d.form} topics={visibleTopics()} delivers={brevoConfig() !== null} />
         </div>
         <aside aria-labelledby="contact-reach-title" className="lg:col-span-4 lg:col-start-9">
           {/* The owner's photo is 750px wide: keep it at 24rem or less. */}

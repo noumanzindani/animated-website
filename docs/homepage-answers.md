@@ -199,6 +199,8 @@ Sudan is on UTC+2 all year and does not change its clocks.
 
 ## Q12. Email service for the sign-up form: `confirm["decision.contactDelivers"]`
 
+**Decision (2026-12-06):** Brevo. It is built (`src/lib/brevo.ts`). The setup steps are in `docs/DEPLOY.md`, under "Contact form email (Brevo)". The value becomes true after the live test.
+
 **Blocks the homepage:** yes. **Who decides:** the owner chooses the service, and Claude builds it.
 
 "Tell me when it opens" is the contact form with its "notify" topic. Today it sends nothing (`src/lib/contact-actions.ts`). The form needs to do two things:
