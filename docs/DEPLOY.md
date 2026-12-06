@@ -59,9 +59,11 @@ Hostinger deploys the reverted code like any other push. Don't force-push `maste
 
 The contact form sends through Brevo (`src/lib/brevo.ts`):
 - Every message is emailed to the team. The visitor's address is the reply-to.
-- "Tell me when it opens" sign-ups also join a Brevo list, with their page language and
-  country, so the single launch email can go out in English or Arabic, country by
-  country.
+- "Tell me when it opens" sign-ups get a confirmation email from Brevo (double opt-in).
+  They join the waiting list only after clicking its link, so nobody can sign up an
+  address that isn't theirs. Their page language and country go with them, so the single
+  launch email can go out in English or Arabic, country by country. After confirming,
+  they land on the home page in their language.
 
 Until the variables below are set, the form only validates and says plainly that nothing
 was sent.
@@ -74,18 +76,23 @@ was sent.
 3. **Add the contact attributes.** Go to **Contacts** → **Settings** → **Contact
    attributes** and add two text attributes, `LANGUAGE` and `COUNTRY`. Without them,
    sign-ups are still added, but with the name only.
-4. **Create an API key.** Go to **SMTP & API** → **API keys** and create one.
-5. **Set the environment variables** in hPanel, then **redeploy**. The contact page reads
+4. **Create the confirmation email.** Brevo's double opt-in needs a template that
+   contains its confirmation link. Brevo's help centre has the steps; search for
+   "double opt-in template". Note the template's ID.
+5. **Create an API key.** Go to **SMTP & API** → **API keys** and create one.
+6. **Set the environment variables** in hPanel, then **redeploy**. The contact page reads
    them at build time to decide whether to show the "not connected yet" note.
 
    | Variable | Value |
    |---|---|
-   | `BREVO_API_KEY` | the key from step 4 (secret: never commit it) |
+   | `BREVO_API_KEY` | the key from step 5 (secret: never commit it) |
    | `BREVO_SENDER_EMAIL` | `info@fastransfs.com` (the verified sender) |
    | `CONTACT_TO_EMAIL` | the inbox that receives messages (defaults to the sender) |
    | `BREVO_WAITLIST_LIST_ID` | the list ID from step 2 |
-6. **Test the live form.** Send one message on `/contact` and one "Tell me when it opens".
-   Check that the email arrives and the contact appears in the list. Then set
+   | `BREVO_DOI_TEMPLATE_ID` | the template ID from step 4. Without it, nobody joins the list. |
+7. **Test the live form.** Send one message on `/contact` and one "Tell me when it opens"
+   with your own address. Check that the message arrives, that the confirmation email
+   arrives, and that after you click its link the contact appears in the list. Then set
    `decision.contactDelivers` to `true` in `src/data/facts.ts`, so pages may promise
    "we will write to you".
 

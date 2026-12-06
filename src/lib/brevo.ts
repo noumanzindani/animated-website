@@ -8,6 +8,9 @@
  *   BREVO_SENDER_EMAIL       required. A sender verified in Brevo (Senders, domains).
  *   CONTACT_TO_EMAIL         where messages go. Defaults to the sender address.
  *   BREVO_WAITLIST_LIST_ID   the Brevo list that "Tell me when it opens" sign-ups join.
+ *   BREVO_DOI_TEMPLATE_ID    the double opt-in email template. Sign-ups join the
+ *                            list only after clicking its link. Without it,
+ *                            nobody is added to the list (the team email still goes).
  *
  * Without the first two the form only validates and says plainly that nothing
  * was sent.
@@ -16,18 +19,22 @@
 // BREVO_API_URL exists only so tests can point at a local fake; leave it unset.
 const API = process.env.BREVO_API_URL || "https://api.brevo.com/v3";
 
-export type BrevoConfig = { apiKey: string; sender: string; to: string; waitlistId: number | null };
+export type BrevoConfig = { apiKey: string; sender: string; to: string; waitlistId: number | null; doiTemplateId: number | null };
 
 export function brevoConfig(): BrevoConfig | null {
   const apiKey = process.env.BREVO_API_KEY?.trim();
   const sender = process.env.BREVO_SENDER_EMAIL?.trim();
   if (!apiKey || !sender) return null;
-  const list = Number(process.env.BREVO_WAITLIST_LIST_ID);
+  const id = (name: string) => {
+    const n = Number(process.env[name]);
+    return Number.isInteger(n) && n > 0 ? n : null;
+  };
   return {
     apiKey,
     sender,
     to: process.env.CONTACT_TO_EMAIL?.trim() || sender,
-    waitlistId: Number.isInteger(list) && list > 0 ? list : null,
+    waitlistId: id("BREVO_WAITLIST_LIST_ID"),
+    doiTemplateId: id("BREVO_DOI_TEMPLATE_ID"),
   };
 }
 
@@ -77,22 +84,34 @@ export async function sendContactEmail(config: BrevoConfig, m: ContactMessage) {
 }
 
 /**
- * Adds a "Tell me when it opens" sign-up to the waiting list, with the page
- * language and the country, so the launch email can go out in the right
- * language and country by country. LANGUAGE and COUNTRY must exist as contact
- * attributes in Brevo; if they don't, the contact is still added with the name only.
+ * Starts a "Tell me when it opens" sign-up with Brevo's double opt-in: Brevo
+ * emails the address a confirmation link, and the contact joins the waiting
+ * list only after clicking it. The form is public, so this stops anyone
+ * signing up an address that isn't theirs, and nothing Brevo holds for an
+ * existing contact is changed by the form itself.
+ *
+ * The page language and country go with it, so the launch email can go out
+ * in the right language and country by country. LANGUAGE and COUNTRY must
+ * exist as contact attributes in Brevo; if they don't, the name alone is sent.
+ *
+ * Returns true when the confirmation email was requested. Throws if Brevo
+ * refuses both attempts.
  */
-export async function addToWaitlist(config: BrevoConfig, m: ContactMessage) {
-  if (!config.waitlistId) return;
-  const contact = (attributes: Record<string, string>) => ({
-    email: m.email,
-    attributes,
-    listIds: [config.waitlistId],
-    updateEnabled: true,
-  });
+export async function startWaitlistSignup(config: BrevoConfig, m: ContactMessage, redirectionUrl: string): Promise<boolean> {
+  const { waitlistId, doiTemplateId } = config;
+  if (!waitlistId || !doiTemplateId) return false;
+  const request = (attributes: Record<string, string>) =>
+    post(config, "/contacts/doubleOptinConfirmation", {
+      email: m.email,
+      attributes,
+      includeListIds: [waitlistId],
+      templateId: doiTemplateId,
+      redirectionUrl,
+    });
   try {
-    await post(config, "/contacts", contact({ FIRSTNAME: m.name, LANGUAGE: m.locale, COUNTRY: m.country }));
+    await request({ FIRSTNAME: m.name, LANGUAGE: m.locale, COUNTRY: m.country });
   } catch {
-    await post(config, "/contacts", contact({ FIRSTNAME: m.name }));
+    await request({ FIRSTNAME: m.name });
   }
+  return true;
 }

@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 export function HomeSteps({ locale }: { locale: Locale }) {
   const t = getPageCopy(locale).home.steps;
   const { images } = getContent(locale);
-  const photos = [images.appDashboard, images.guideBankak, images.homeFamily];
+  const photos = [images.appDashboard, images.guideBankak, images.homeCall];
   return (
     <Section id="home-steps" aria-labelledby="home-steps-title">
       <Container>

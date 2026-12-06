@@ -10,6 +10,9 @@ Supplied by Fastrans. The people in the team photo agreed to appear.
 |---|---|---|
 | `team-street.jpg` | Fastrans team, street promotion | Owner's photo |
 | `app-dashboard.webp` | Fastrans app home screen (Arabic) | Owner's design. Name, phone number, points and the services not yet confirmed (top-up, other services, wallet) are blurred; background made transparent |
+| `home-call.jpg` | Man smiling on a phone call (home page, step 03) | Owner's image, supplied 2026-12-06 |
+| `about-couple.jpg` | Older woman and man on a street (About page) | Owner's image, supplied 2026-12-06. A passer-by in a military-style uniform is blurred |
+| `guide-bankak-shop.jpg` | Man with a phone and a shopkeeper at a market stall (Bankak guide) | Owner's image, supplied 2026-12-06 |
 | `contact-phone.webp` | Man reading his phone at home | Owner's image. Only 750px wide: keep it at 24rem or less |
 
 ## Unsplash

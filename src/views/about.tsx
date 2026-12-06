@@ -37,9 +37,9 @@ export function AboutView({ locale }: { locale: Locale }) {
         <Container className="grid gap-16 lg:grid-cols-12">
           <figure className="relative aspect-[4/5] overflow-hidden rounded-media lg:col-span-5">
             <Image
-              src={images.aboutNileBoat.src}
-              alt={images.aboutNileBoat.alt}
-              style={{ objectPosition: images.aboutNileBoat.position }}
+              src={images.aboutCouple.src}
+              alt={images.aboutCouple.alt}
+              style={{ objectPosition: images.aboutCouple.position }}
               fill
               loading="eager" // partly above the fold on desktop: LCP candidate
               sizes="(min-width: 1024px) 40vw, 100vw"

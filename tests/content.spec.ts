@@ -243,7 +243,8 @@ test.describe("images", () => {
       const meta = await sharp(file).metadata();
       expect([meta.width, meta.height], key).toEqual([img.width, img.height]);
       // The owner's small photo is the one exception, and it is shown at 24rem or less.
-      if (key !== "contactPhone") expect(Math.max(img.width, img.height), `${key} is too small`).toBeGreaterThanOrEqual(1400);
+      // The owner's two newer photos are about 1,150px wide: enough where they are used.
+      if (!["contactPhone", "aboutCouple", "bankakShop"].includes(key)) expect(Math.max(img.width, img.height), `${key} is too small`).toBeGreaterThanOrEqual(1400);
       expect(statSync(file).size, `${key} is too heavy`).toBeLessThan(800 * 1024);
       expect(credits, `${key} has no CREDITS.md row`).toContain("`" + img.src.split("/").pop() + "`");
       expect(new RegExp(`images\\.${key}\\b|"${key}"`).test(code), `${key} is not used`).toBe(true);

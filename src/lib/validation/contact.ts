@@ -51,7 +51,7 @@ export type ContactState =
   | { status: "error"; fieldErrors: Partial<Record<ContactField, string[]>>; values: ContactValues }
   /** Validated on the server but NOT delivered: Brevo is not configured. */
   | { status: "validated" }
-  /** Delivered: the team was emailed (and a sign-up joined the waiting list). */
-  | { status: "sent"; topic: ContactTopic }
+  /** Delivered: the team was emailed. `confirm`: a sign-up was sent the double opt-in email. */
+  | { status: "sent"; topic: ContactTopic; confirm: boolean }
   /** Valid, but Brevo did not accept it. The form stays filled in to try again. */
   | { status: "failed"; values: ContactValues };

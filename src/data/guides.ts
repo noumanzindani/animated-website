@@ -8,7 +8,7 @@ import type { ImageKey } from "./images";
  * `promises`/`approved`: gates that keep the guide out of search until true.
  */
 export const GUIDES = [
-  { slug: "send-money-to-bankak-from-abroad", image: "guideBankak", requires: "decision.bankak", promises: [3] },
+  { slug: "send-money-to-bankak-from-abroad", image: "bankakShop", requires: "decision.bankak", promises: [3] },
   { slug: "sudanese-pound-exchange-rates", image: "guideRates", promises: [1] },
   { slug: "sudan-sanctions-family-transfers", image: "guideSanctions", promises: [6], approved: "guide3.approved" },
 ] as const satisfies readonly {

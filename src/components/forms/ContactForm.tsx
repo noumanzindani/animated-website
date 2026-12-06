@@ -55,7 +55,12 @@ export function ContactForm({ locale, t, topics, delivers }: { locale: Locale; t
 
   if (state.status === "validated") return <SubmittedMessage title={t.doneTitle} body={t.doneBody} />;
   if (state.status === "sent")
-    return <SubmittedMessage title={t.sentTitle} body={[state.topic === "notify" ? t.sentNotify : t.sentBody]} />;
+    return (
+      <SubmittedMessage
+        title={state.confirm ? t.confirmTitle : t.sentTitle}
+        body={[state.confirm ? t.confirmBody : state.topic === "notify" ? t.sentNotify : t.sentBody]}
+      />
+    );
 
   // RHF passes the submit event; read the form from it (no ref needed).
   const onValid = (_values: ContactInput, event?: React.BaseSyntheticEvent) => {

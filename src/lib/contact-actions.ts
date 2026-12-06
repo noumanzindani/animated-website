@@ -4,7 +4,9 @@ import { z } from "zod";
 import { contactSchema, type ContactState } from "@/lib/validation/contact";
 import { visibleTopics } from "@/lib/contact-topics";
 import { defaultLocale, getDictionary, isLocale } from "@/i18n";
-import { addToWaitlist, brevoConfig, sendContactEmail } from "@/lib/brevo";
+import { brevoConfig, sendContactEmail, startWaitlistSignup } from "@/lib/brevo";
+import { SITE_URL } from "@/lib/constants";
+import { localePath } from "@/i18n/config";
 
 /**
  * Validates a contact submission on the server. Never trust client validation.
@@ -16,7 +18,7 @@ import { addToWaitlist, brevoConfig, sendContactEmail } from "@/lib/brevo";
  */
 export async function submitContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
   // Honeypot: real users never see or fill this field.
-  if (formData.get("company")) return brevoConfig() ? { status: "sent", topic: "other" } : { status: "validated" };
+  if (formData.get("company")) return brevoConfig() ? { status: "sent", topic: "other", confirm: false } : { status: "validated" };
 
   const text = (key: string) => String(formData.get(key) ?? "").slice(0, 4000);
   const values = {
@@ -55,9 +57,15 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     console.error("Contact form: email not sent.", error);
     return { status: "failed", values };
   }
+  let confirm = false;
   if (data.topic === "notify") {
-    // The team already has the email; a list failure is logged, not shown.
-    await addToWaitlist(config, message).catch((error) => console.error("Contact form: not added to the waiting list.", error));
+    // The team already has the email, so a list failure is logged, not shown.
+    // After confirming, the visitor lands on the home page in their language.
+    const home = `${SITE_URL}${localePath(locale, "/")}`;
+    confirm = await startWaitlistSignup(config, message, home).catch((error) => {
+      console.error("Contact form: waiting-list confirmation not sent.", error);
+      return false;
+    });
   }
-  return { status: "sent", topic: data.topic };
+  return { status: "sent", topic: data.topic, confirm };
 }
