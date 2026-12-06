@@ -112,6 +112,17 @@ export const en = {
     },
     /** Shown under the message field when the topic is "Tell me when it opens". */
     messageOptional: "Optional for this topic.",
+    country: "Where you would send from",
+    /** Shown next to the country label for every topic except "Tell me when it opens". */
+    countryOptional: "Optional for this topic.",
+    countryChoose: "Choose…",
+    countries: {
+      us: "United States",
+      uk: "United Kingdom",
+      canada: "Canada",
+      europe: "A country in Europe",
+      elsewhere: "Somewhere else",
+    },
     consent: "I agree that Fastrans may use these details to reply to my message, as described in the Privacy Policy.",
     submit: "Send message",
     pending: "Checking…",
@@ -124,6 +135,7 @@ export const en = {
       nameTooLong: "Please keep your name under 100 characters.",
       emailInvalid: "Please enter a valid email address.",
       topicRequired: "Please choose a topic.",
+      countryRequired: "Please choose where you would send from, so we can tell you when it opens there.",
       messageTooShort: "Please tell us a little more (at least 20 characters).",
       messageTooLong: "Please keep your message under 2,000 characters.",
       consentRequired: "Please agree so we can reply to you.",

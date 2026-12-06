@@ -119,7 +119,7 @@ export const guides = {
     heading: ["Is it legal to send", "money to Sudan?"],
     lead: [
       {
-        p: rich`${legal("guide3.approved", "There is no general ban on sending personal money to family in Sudan from the United States, the United Kingdom, the European Union or Canada. Sanctions do apply to listed people, companies and some banks.")}`,
+        p: rich`${legal("guide3.approved", "There is no general ban on sending personal money to family in Sudan from the United States, the United Kingdom, the European Union or Canada. Sanctions do apply to listed people, groups and companies, and to at least one Sudanese bank.")}`,
       },
     ],
     checked: [{ p: rich`${fact("guide3.checked")}` }],
@@ -139,9 +139,9 @@ export const guides = {
           { p: rich`Sanctions today work mainly through lists. Governments name people, companies and organisations, and it is unlawful to send money to them or for them.` },
           {
             ul: [
-              rich`United States: a sanctions programme that lists people and entities, including some linked to the fighting since April 2023, and older listings relating to Darfur.`,
+              rich`United States: a sanctions programme that lists people and entities, including some linked to the fighting since April 2023, and older listings relating to Darfur. Since 2025, a chemical-weapons determination has also restricted some exports and US aid.`,
               rich`United Kingdom: asset freezes on listed people and entities, and restrictions on military goods and related services.`,
-              rich`European Union: a list of people and entities whose assets are frozen.`,
+              rich`European Union: a list of people and entities whose assets are frozen, and, since July 2026, a ban on buying or importing gold from Sudan.`,
               rich`Canada: a ban on dealings with listed people and entities, and an arms embargo.`,
             ],
           },

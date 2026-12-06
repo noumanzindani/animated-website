@@ -172,11 +172,11 @@ export const faq = {
       items: {
         isLegal: {
           q: "Is it legal to send money to Sudan?",
-          a: rich`${legal("legal.noGeneralBan", "There is no general ban on sending personal money to family in Sudan from the US, the UK, the EU or Canada. Sanctions target listed people, companies and some banks, and arms-related trade. We screen every transfer.")} ${a("/insights/sudan-sanctions-family-transfers", "Our guide to sanctions and family transfers")} explains more.`,
+          a: rich`${legal("legal.noGeneralBan", "There is no general ban on sending personal money to family in Sudan from the US, the UK, the EU or Canada. Sanctions target listed people, groups and companies, at least one Sudanese bank, and some trade, such as arms and, in the EU, Sudanese gold. We screen every transfer.")} ${a("/insights/sudan-sanctions-family-transfers", "Our guide to sanctions and family transfers")} explains more.`,
         },
         sanctions: {
           q: "Is Sudan still under sanctions?",
-          a: rich`${legal("legal.stillSanctions", "The broad US embargo on Sudan ended in 2017. The US, the UK, the EU and Canada still sanction listed people, companies and at least one Sudanese bank, and restrict arms-related trade. Most transfers to family are not affected. We screen each one and will tell you if we cannot send it.")}`,
+          a: rich`${legal("legal.stillSanctions", "The broad US trade embargo on Sudan ended in 2017. The US, the UK, the EU and Canada still sanction listed people, groups, companies and at least one Sudanese bank, and restrict some trade, including arms. None of this bans personal money sent to family, but we cannot send to a listed person or through a listed bank. We screen each transfer and will tell you if we cannot send it.")}`,
         },
         safe: {
           q: "Is Fastrans safe to use?",

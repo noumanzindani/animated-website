@@ -4,6 +4,7 @@ import { settle, skipIntro } from "./helpers";
 async function fillValid(page: Page) {
   await page.fill("#name", "Test Person");
   await page.fill("#email", "test@example.com");
+  await page.selectOption("#country", "us");
   await page.fill("#message", "Hello, this is a test message long enough.");
   await page.locator("input[name=consent]").check();
 }
@@ -75,6 +76,10 @@ test.describe("contact topics", () => {
     await page.fill("#name", "Test Person");
     await page.fill("#email", "test@example.com");
     await page.locator("input[name=consent]").check();
+    // This topic needs to know where the person would send from.
+    await page.locator("main button[type=submit]").click();
+    await expect(page.locator("#country-error")).toBeVisible();
+    await page.selectOption("#country", "uk");
     await page.locator("main button[type=submit]").click();
     await expect(page.getByText("checked but not sent")).toBeVisible();
   });

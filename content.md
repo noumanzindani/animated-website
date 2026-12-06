@@ -668,11 +668,11 @@ Contact us with the transfer reference. `[FILL: what you check, how long it usua
 
 #### Is it legal to send money to Sudan?
 
-There is no general ban on sending personal money to family in Sudan from the US, the UK, the EU or Canada. Sanctions target listed people, companies and some banks, and arms-related trade. We screen every transfer. `[LEGAL: confirm wording, and cover each European country you serve.]` Our guide to sanctions and family transfers explains more.
+There is no general ban on sending personal money to family in Sudan from the US, the UK, the EU or Canada. Sanctions target listed people, groups and companies, at least one Sudanese bank, and some trade, such as arms and, in the EU, Sudanese gold. We screen every transfer. `[LEGAL: confirm wording, and cover each European country you serve.]` Our guide to sanctions and family transfers explains more.
 
 #### Is Sudan still under sanctions?
 
-The broad US embargo on Sudan ended in 2017. The US, the UK, the EU and Canada still sanction listed people, companies and at least one Sudanese bank, and restrict arms-related trade. Most transfers to family are not affected. We screen each one and will tell you if we cannot send it. `[LEGAL: confirm wording]`
+The broad US trade embargo on Sudan ended in 2017. The US, the UK, the EU and Canada still sanction listed people, groups, companies and at least one Sudanese bank, and restrict some trade, including arms. None of this bans personal money sent to family, but we cannot send to a listed person or through a listed bank. We screen each transfer and will tell you if we cannot send it. `[LEGAL: confirm wording]`
 
 #### Is Fastrans safe to use?
 
@@ -1223,7 +1223,7 @@ Your lawyer must approve this guide before it is published. It describes the law
 
 **H1:** Is it legal to send / money to Sudan?
 
-**Lead:** There is no general ban on sending personal money to family in Sudan from the United States, the United Kingdom, the European Union or Canada. Sanctions do apply to listed people, companies and some banks. `[LEGAL: approve this guide in full]`
+**Lead:** There is no general ban on sending personal money to family in Sudan from the United States, the United Kingdom, the European Union or Canada. Sanctions do apply to listed people, groups and companies, and to at least one Sudanese bank. `[LEGAL: approve this guide in full]`
 
 **Last checked:** `[FILL: date]`
 
@@ -1237,9 +1237,9 @@ For many years the United States banned most dealings with Sudan. That broad emb
 
 Sanctions today work mainly through lists. Governments name people, companies and organisations, and it is unlawful to send money to them or for them.
 
-- **United States:** a sanctions programme that lists people and entities, including some linked to the fighting since April 2023, and older listings relating to Darfur.
+- **United States:** a sanctions programme that lists people and entities, including some linked to the fighting since April 2023, and older listings relating to Darfur. Since 2025, a chemical-weapons determination has also restricted some exports and US aid.
 - **United Kingdom:** asset freezes on listed people and entities, and restrictions on military goods and related services.
-- **European Union:** a list of people and entities whose assets are frozen.
+- **European Union:** a list of people and entities whose assets are frozen, and, since July 2026, a ban on buying or importing gold from Sudan.
 - **Canada:** a ban on dealings with listed people and entities, and an arms embargo.
 
 At least one Sudanese bank is on these lists. A transfer to an account at a listed bank cannot be sent, whoever the recipient is.

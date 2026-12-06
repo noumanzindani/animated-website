@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CircleCheck, LoaderCircle } from "lucide-react";
 import { submitContact } from "@/lib/contact-actions";
 import {
+  CONTACT_COUNTRIES,
   contactSchema,
   type ContactTopic,
   type ContactField,
@@ -42,7 +43,7 @@ export function ContactForm({ locale, t, topics }: { locale: Locale; t: FormText
   } = useForm<ContactInput>({
     resolver: zodResolver(contactSchema(t.errors, topics)),
     mode: "onTouched",
-    defaultValues: { topic: topics[0], consent: false },
+    defaultValues: { topic: topics[0], country: "", consent: false },
   });
   const topic = useWatch({ control, name: "topic" });
 
@@ -100,6 +101,17 @@ export function ContactForm({ locale, t, topics }: { locale: Locale; t: FormText
         </div>
         {errorFor("topic") && <ErrorText id="topic-error">{errorFor("topic")}</ErrorText>}
       </fieldset>
+
+      <Field label={t.country} id="country" error={errorFor("country")} hint={topic !== "notify" ? t.countryOptional : undefined}>
+        <select id="country" className={cn(fieldClass, "cursor-pointer")} defaultValue={prev?.country ?? ""} {...aria("country", errorFor("country"))} {...register("country")}>
+          <option value="">{t.countryChoose}</option>
+          {CONTACT_COUNTRIES.map((c) => (
+            <option key={c} value={c}>
+              {t.countries[c]}
+            </option>
+          ))}
+        </select>
+      </Field>
 
       <Field label={t.message} id="message" error={errorFor("message")} hint={topic === "notify" ? t.messageOptional : undefined}>
         <textarea id="message" rows={5} className={cn(fieldClass, "resize-y")} defaultValue={prev?.message} {...aria("message", errorFor("message"))} {...register("message")} />

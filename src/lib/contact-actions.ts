@@ -21,6 +21,7 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     name: text("name"),
     email: text("email"),
     topic: text("topic"),
+    country: text("country"),
     message: text("message"),
     consent: formData.get("consent") === "on",
   };
