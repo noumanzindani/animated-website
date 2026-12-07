@@ -60,6 +60,8 @@ export type ContactMessage = {
   countryLabel: string;
   message: string;
   locale: string;
+  /** Turnstile result: "passed", "failed" or "not set up". */
+  botCheck: string;
 };
 
 /** Emails the team. Throws if Brevo does not accept it. */
@@ -71,6 +73,7 @@ export async function sendContactEmail(config: BrevoConfig, m: ContactMessage) {
     `Topic: ${m.topicLabel}`,
     `Sends from: ${m.countryLabel || "not given"}`,
     `Page language: ${m.locale}`,
+    `Bot check: ${m.botCheck}`,
     "",
     m.message || "(no message)",
   ].join("\n");
@@ -78,7 +81,7 @@ export async function sendContactEmail(config: BrevoConfig, m: ContactMessage) {
     sender: { name: "Fastrans website", email: config.sender },
     to: [{ email: config.to }],
     replyTo: { email: m.email, name: m.name.slice(0, 70) },
-    subject: `Website: ${m.topicLabel} from ${m.name}`.replace(/\s+/g, " ").slice(0, 150),
+    subject: `${m.botCheck === "failed" ? "[Unverified] " : ""}Website: ${m.topicLabel} from ${m.name}`.replace(/\s+/g, " ").slice(0, 150),
     textContent: text,
   });
 }

@@ -79,7 +79,15 @@ was sent.
 4. **Create the confirmation email.** Brevo's double opt-in needs a template that
    contains its confirmation link. Brevo's help centre has the steps; search for
    "double opt-in template". Note the template's ID.
+   **Don't put the contact's name (or any other field the visitor typed) in this
+   template.** The form is public: anyone can enter someone else's address, and a
+   name like "Visit spam.example" would then go out in an email from your domain.
+   Keep it to fixed wording plus the confirmation link.
 5. **Create an API key.** Go to **SMTP & API** → **API keys** and create one.
+5a. **Set up the bot check (Cloudflare Turnstile, free).** In a Cloudflare account, go to
+   **Turnstile** → **Add widget**, name it "Fastrans contact", add the hostnames
+   `fastransfs.com` and `www.fastransfs.com`, and choose **Managed** mode. Note the
+   **site key** and the **secret key**. You don't need to move the domain to Cloudflare.
 6. **Set the environment variables** in hPanel, then **redeploy**. The contact page reads
    them at build time to decide whether to show the "not connected yet" note.
 
@@ -90,6 +98,8 @@ was sent.
    | `CONTACT_TO_EMAIL` | the inbox that receives messages (defaults to the sender) |
    | `BREVO_WAITLIST_LIST_ID` | the list ID from step 2 |
    | `BREVO_DOI_TEMPLATE_ID` | the template ID from step 4. Without it, nobody joins the list. |
+   | `TURNSTILE_SITE_KEY` | the site key from step 5a (public) |
+   | `TURNSTILE_SECRET_KEY` | the secret key from step 5a (secret: never commit it) |
 7. **Test the live form.** Send one message on `/contact` and one "Tell me when it opens"
    with your own address. Check that the message arrives, that the confirmation email
    arrives, and that after you click its link the contact appears in the list. Then set
@@ -98,6 +108,16 @@ was sent.
 
 If Brevo rejects a message, the visitor is told it was not sent and the form stays
 filled in. The error is written to the app's log in hPanel.
+
+**Abuse limits** (`src/lib/rate-limit.ts`, `src/lib/turnstile.ts`). The form can make
+Brevo email any address, so:
+- One connection can send 5 messages an hour; the whole site, 100.
+- A confirmation email goes out only if Turnstile confirmed a person (once it is set
+  up), at most once a day to the same address, and at most 50 an hour site-wide.
+- When no confirmation is sent (no JavaScript, failed check, or a limit), the team
+  email still arrives, so you can add the person by hand. A failed check puts
+  "[Unverified]" in the subject, and every email has a "Bot check:" line.
+The counts live in the app's memory and reset when it restarts.
 
 ## Known limits
 

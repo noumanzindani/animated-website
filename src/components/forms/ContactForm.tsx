@@ -18,6 +18,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { Turnstile } from "./Turnstile";
 
 const initialState: ContactState = { status: "idle" };
 
@@ -33,8 +34,23 @@ const fieldClass =
 type FormText = Dictionary["form"];
 
 /** Strings arrive from the server page (only the form slice of the dictionary ships to the browser). */
-/** `delivers`: Brevo is configured, so messages really go out (src/lib/brevo.ts). */
-export function ContactForm({ locale, t, topics, delivers }: { locale: Locale; t: FormText; topics: ContactTopic[]; delivers: boolean }) {
+/**
+ * `delivers`: Brevo is configured, so messages really go out (src/lib/brevo.ts).
+ * `turnstileKey`: Cloudflare Turnstile's site key, when the bot check is set up (src/lib/turnstile.ts).
+ */
+export function ContactForm({
+  locale,
+  t,
+  topics,
+  delivers,
+  turnstileKey,
+}: {
+  locale: Locale;
+  t: FormText;
+  topics: ContactTopic[];
+  delivers: boolean;
+  turnstileKey?: string;
+}) {
   const [state, formAction, pending] = useActionState(submitContact, initialState);
   const {
     register,
@@ -50,7 +66,7 @@ export function ContactForm({ locale, t, topics, delivers }: { locale: Locale; t
 
   const serverErrors = state.status === "error" ? state.fieldErrors : {};
   // Without JS the form is re-rendered by the server after each submit: refill it.
-  const prev = state.status === "error" || state.status === "failed" ? state.values : undefined;
+  const prev = state.status === "error" || state.status === "failed" || state.status === "limited" ? state.values : undefined;
   const errorFor = (field: ContactField) => errors[field]?.message ?? serverErrors[field]?.[0];
 
   if (state.status === "validated") return <SubmittedMessage title={t.doneTitle} body={t.doneBody} />;
@@ -139,9 +155,11 @@ export function ContactForm({ locale, t, topics, delivers }: { locale: Locale; t
         {errorFor("consent") && <ErrorText id="consent-error">{errorFor("consent")}</ErrorText>}
       </div>
 
-      {state.status === "failed" && (
+      {turnstileKey && <Turnstile siteKey={turnstileKey} locale={locale} resetOn={state} />}
+
+      {(state.status === "failed" || state.status === "limited") && (
         <p role="alert" className="text-sm text-[#9b3b2f] [[data-theme=dark]_&]:text-[#e8a597]">
-          {t.failed}
+          {state.status === "failed" ? t.failed : t.limited}
         </p>
       )}
 

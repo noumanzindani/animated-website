@@ -54,4 +54,6 @@ export type ContactState =
   /** Delivered: the team was emailed. `confirm`: a sign-up was sent the double opt-in email. */
   | { status: "sent"; topic: ContactTopic; confirm: boolean }
   /** Valid, but Brevo did not accept it. The form stays filled in to try again. */
-  | { status: "failed"; values: ContactValues };
+  | { status: "failed"; values: ContactValues }
+  /** Too many messages from this connection, or from the whole site, this hour. */
+  | { status: "limited"; values: ContactValues };

@@ -7,6 +7,9 @@ import { defaultLocale, getDictionary, isLocale } from "@/i18n";
 import { brevoConfig, sendContactEmail, startWaitlistSignup } from "@/lib/brevo";
 import { SITE_URL } from "@/lib/constants";
 import { localePath } from "@/i18n/config";
+import { headers } from "next/headers";
+import { LIMIT, take } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 /**
  * Validates a contact submission on the server. Never trust client validation.
@@ -15,6 +18,12 @@ import { localePath } from "@/i18n/config";
  * "Tell me when it opens" sign-ups also join the waiting list. Until Brevo is
  * configured, a valid submission returns `validated` and the UI says plainly
  * that it was not sent.
+ *
+ * Abuse limits (the form is public and can make Brevo email any address):
+ * - 5 messages an hour per connection, and a site-wide hourly ceiling.
+ * - A confirmation email only when Turnstile confirmed a person (if Turnstile
+ *   is set up), at most one a day per address, and a site-wide hourly ceiling.
+ *   Otherwise the team still gets the request and can add the address by hand.
  */
 export async function submitContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
   // Honeypot: real users never see or fill this field.
@@ -42,6 +51,12 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   const config = brevoConfig();
   if (!config) return { status: "validated" };
 
+  const ip = clientIp(await headers());
+  if (!take(`ip:${ip ?? "unknown"}`, LIMIT.perIp) || !take("site:team", LIMIT.teamEmails)) {
+    return { status: "limited", values };
+  }
+  const human = await verifyTurnstile(text("cf-turnstile-response"), ip);
+
   // The team reads the email in English, whatever the page language.
   const en = getDictionary("en").form;
   const data = parsed.data;
@@ -50,6 +65,7 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     topicLabel: en.topics[data.topic],
     countryLabel: data.country ? en.countries[data.country] : "",
     locale,
+    botCheck: human === null ? "not set up" : human ? "passed" : "failed",
   };
   try {
     await sendContactEmail(config, message);
@@ -58,7 +74,12 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     return { status: "failed", values };
   }
   let confirm = false;
-  if (data.topic === "notify") {
+  const mayConfirm =
+    data.topic === "notify" &&
+    human !== false &&
+    take(`address:${data.email.toLowerCase()}`, LIMIT.perAddress) &&
+    take("site:confirm", LIMIT.confirmEmails);
+  if (mayConfirm) {
     // The team already has the email, so a list failure is logged, not shown.
     // After confirming, the visitor lands on the home page in their language.
     const home = `${SITE_URL}${localePath(locale, "/")}`;
@@ -68,4 +89,10 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     });
   }
   return { status: "sent", topic: data.topic, confirm };
+}
+
+/** The visitor's address as the proxy reports it. It can be faked, which is why the site-wide ceilings exist. */
+function clientIp(h: Headers): string | undefined {
+  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0];
+  return ip?.trim().slice(0, 64) || undefined;
 }

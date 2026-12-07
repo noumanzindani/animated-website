@@ -132,10 +132,11 @@ export const en = {
     doneBody: ["The form is not connected to an inbox yet, so your message was checked but", "not sent", ". Nobody will receive it yet."],
     sentTitle: "Thank you. Your message is on its way.",
     sentBody: "We have received it and will reply to the email address you gave.",
-    sentNotify: "You are on the list. We will write to you once, when you can send from your country.",
+    sentNotify: "We have your request. We will write to you once, when you can send from your country.",
     /** "Tell me when it opens": Brevo has emailed a confirmation link (double opt-in). */
     confirmTitle: "Almost done. Please check your email.",
     confirmBody: "We have sent you a link. Click it to join the list, and we will write to you once, when you can send from your country.",
+    limited: "You have sent several messages in a short time. Please try again in an hour, or email us at the address on this page.",
     failed: "Sorry, your message could not be sent. Please try again in a few minutes, or email us at the address on this page.",
     errors: {
       nameRequired: "Please enter your name.",
