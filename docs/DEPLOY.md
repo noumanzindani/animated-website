@@ -111,7 +111,8 @@ filled in. The error is written to the app's log in hPanel.
 
 **Abuse limits** (`src/lib/rate-limit.ts`, `src/lib/turnstile.ts`). The form can make
 Brevo email any address, so:
-- One connection can send 5 messages an hour; the whole site, 100.
+- One connection can send 5 messages an hour; the whole site, 100 (plus at most 30 that
+  failed the bot check, counted separately so they can't crowd out real visitors).
 - A confirmation email goes out only if Turnstile confirmed a person (once it is set
   up), at most once a day to the same address, and at most 50 an hour site-wide.
 - When no confirmation is sent (no JavaScript, failed check, or a limit), the team

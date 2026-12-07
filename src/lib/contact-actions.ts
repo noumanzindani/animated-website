@@ -20,7 +20,8 @@ import { verifyTurnstile } from "@/lib/turnstile";
  * that it was not sent.
  *
  * Abuse limits (the form is public and can make Brevo email any address):
- * - 5 messages an hour per connection, and a site-wide hourly ceiling.
+ * - 5 messages an hour per connection, and site-wide hourly ceilings (a smaller,
+ *   separate one for submissions that fail the bot check).
  * - A confirmation email only when Turnstile confirmed a person (if Turnstile
  *   is set up), at most one a day per address, and a site-wide hourly ceiling.
  *   Otherwise the team still gets the request and can add the address by hand.
@@ -52,10 +53,12 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   if (!config) return { status: "validated" };
 
   const ip = clientIp(await headers());
-  if (!take(`ip:${ip ?? "unknown"}`, LIMIT.perIp) || !take("site:team", LIMIT.teamEmails)) {
-    return { status: "limited", values };
-  }
+  if (!take(`ip:${ip ?? "unknown"}`, LIMIT.perIp)) return { status: "limited", values };
+  // Check first, then charge the matching site-wide ceiling: traffic that fails
+  // the check has its own smaller one and can't use up the verified visitors'.
   const human = await verifyTurnstile(text("cf-turnstile-response"), ip);
+  const ceiling = human === false ? take("site:team-unverified", LIMIT.teamEmailsUnverified) : take("site:team", LIMIT.teamEmails);
+  if (!ceiling) return { status: "limited", values };
 
   // The team reads the email in English, whatever the page language.
   const en = getDictionary("en").form;
@@ -91,8 +94,13 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   return { status: "sent", topic: data.topic, confirm };
 }
 
-/** The visitor's address as the proxy reports it. It can be faked, which is why the site-wide ceilings exist. */
+/**
+ * The visitor's address as the host's proxy reports it: X-Real-IP, or else the
+ * last X-Forwarded-For hop (added by the nearest proxy; earlier hops are
+ * whatever the client sent). It can still be wrong behind an unknown proxy
+ * chain, which is why the site-wide ceilings and Turnstile exist.
+ */
 function clientIp(h: Headers): string | undefined {
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0];
+  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",").at(-1);
   return ip?.trim().slice(0, 64) || undefined;
 }
